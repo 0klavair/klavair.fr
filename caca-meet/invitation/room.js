@@ -13,11 +13,14 @@ const query = new URLSearchParams(location.search);
 const omeOrigin = isExtension && /^https:\/\/([a-z0-9-]+\.)*ome\.tv$/.test(query.get('ome') || '') ? query.get('ome') : null;
 let omeLink;
 try { invitation = fragment.has('room') && fragment.has('key') ? { room: fragment.get('room'), key: fragment.get('key') } : null; } catch { invitation = null; }
-const saved = (() => { try { return JSON.parse(localStorage.getItem('caca-meet:settings') || '{}'); } catch { return {}; } })();
+const read = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
+// Settings from the first test builds keep the name and password, but not their local test addresses.
+const previous = read('caca-meet:settings') || {};
+const saved = read('caca-meet:settings:v2') || { name: previous.name, hostPassword: previous.hostPassword, passwordServer: previous.signalUrl };
 $('name').value = saved.name || '';
-$('host-password-field').hidden = !isExtension || !!invitation;
-$('host-password').value = saved.hostPassword || '';
 $('server-url').value = fragment.get('server') || (isExtension ? query.get('server') : '') || saved.signalUrl || (local ? `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws` : settings.signalUrl);
+// The password field stays hidden until the server asks for one. A remembered password is only reused with its own server.
+$('host-password').value = saved.passwordServer === $('server-url').value ? saved.hostPassword || '' : '';
 $('invite-base').value = (isExtension ? query.get('invitation') : '') || saved.invitationUrl || (isExtension ? settings.invitationUrl : new URL('./', location.href).href.split('#')[0]);
 if (invitation) { $('setup-title').textContent = 'Ta place t’attend.'; $('invitation-note').textContent = 'Choisis ton pseudo et demande à entrer dans le salon.'; $('join-button').textContent = 'Demander à entrer'; }
 if (!isExtension && !invitation) {
@@ -63,7 +66,7 @@ $('join-form').addEventListener('submit', async event => {
     // AudioContext starts in the user gesture, before asynchronous camera permission.
     audioContext = new AudioContext(); await audioContext.resume();
     await media();
-    try { localStorage.setItem('caca-meet:settings', JSON.stringify({ name, signalUrl, invitationUrl: invitationUrl.href, hostPassword: isExtension ? $('host-password').value : undefined })); } catch {}
+    try { localStorage.setItem('caca-meet:settings:v2', JSON.stringify({ name, signalUrl, invitationUrl: invitationUrl.href, hostPassword: isExtension ? $('host-password').value : undefined, passwordServer: signalUrl })); localStorage.removeItem('caca-meet:settings'); } catch {}
     room = new RoomClient({ name, signalUrl, stream, canvas: $('mosaic'), audioContext, password: $('host-password').value, ome: !!omeOrigin });
     room.addEventListener('waiting', () => status('Demande envoyée. L’hôte doit t’accepter : garde cette page ouverte.'));
     room.addEventListener('joined', event => {
@@ -91,7 +94,9 @@ $('join-form').addEventListener('submit', async event => {
     room.addEventListener('error', event => { if (!joined) { leave(event.detail); } else toast(event.detail); });
     room.addEventListener('ended', event => leave(event.detail));
     await room.connect(invitation ? 'join' : 'create', invitation);
-  } catch (error) { room?.close(); room = null; stream?.getTracks().forEach(track => track.stop()); audioContext?.close().catch(() => {}); busy = false; $('join-button').disabled = false; status(explain(error)); }
+  } catch (error) { room?.close(); room = null; stream?.getTracks().forEach(track => track.stop()); audioContext?.close().catch(() => {}); busy = false; $('join-button').disabled = false; status(explain(error));
+    if (isExtension && !invitation && error.message?.startsWith('Mot de passe hôte')) { $('host-password-field').hidden = false; $('host-password').focus(); }
+  }
 });
 function renderMembers(state) {
   currentState = state; $('room-count').textContent = `${state.members.length} / 12`;
