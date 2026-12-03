@@ -30,7 +30,8 @@ export class RoomClient extends EventTarget {
           if (m.type === 'created') {
             this.id = m.id; this.room = m.room; this.key = m.key; this.rtcConfig = m.rtcConfig;
             this.mixer = new AudioMixer(this.audioContext); this.mixer.setSource(this.id, this.stream.getAudioTracks()[0]);
-            this.composer = new VideoComposer(this.canvas, this.id); this.composer.setStream(this.id, this.stream);
+            // On OmeTV the stranger must see the host the right way round, like a normal camera.
+            this.composer = new VideoComposer(this.canvas, this.id, { mirrorSelf: !this.ome }); this.composer.setStream(this.id, this.stream);
             if (this.ome) this.guestView = new GuestView(this.canvas);
             this.emit('joined', { host: true });
           }
@@ -67,6 +68,7 @@ export class RoomClient extends EventTarget {
   }
   // 'ometv' is both a mix source and a recipient, so the stranger never hears themself.
   groupStream() { return new MediaStream([...this.composer.stream.getVideoTracks(), ...this.mixer.forRecipient('ometv').getAudioTracks()]); }
+  setCameraSize(width, height) { if (!this.closed) this.composer?.resize(width, height); }
   setStranger(video, audio) {
     if (this.closed) return;
     this.guestView?.setStranger(video); this.mixer?.setSource('ometv', audio);

@@ -5,6 +5,13 @@ const gathered = pc => new Promise(resolve => {
   setTimeout(resolve, 3000);
 });
 
+// This link never leaves the computer: no reason to start blurry and ramp up.
+async function keepSharp(sender) {
+  const params = sender.getParameters(); if (!params.encodings?.length) return;
+  params.encodings[0].maxBitrate = 6000000; params.degradationPreference = 'maintain-resolution';
+  await sender.setParameters(params).catch(() => {});
+}
+
 export function connectOme(room, origin, notify) {
   const pc = new RTCPeerConnection(), group = room.groupStream();
   let closed = false;
@@ -14,9 +21,10 @@ export function connectOme(room, origin, notify) {
   async function receive(event) {
     if (closed || event.source !== parent || event.origin !== origin || event.data?.type !== 'caca-meet:ome') return;
     const data = event.data.data;
-    if (data?.type === 'answer') await pc.setRemoteDescription({ type: 'answer', sdp: data.sdp });
+    if (data?.type === 'answer') { await pc.setRemoteDescription({ type: 'answer', sdp: data.sdp }); await keepSharp(video.sender); }
     if (data?.type === 'live') { clearTimeout(timer); notify('OmeTV relié : le groupe passe à la caméra et au micro.'); }
     if (data?.type === 'failed') { clearTimeout(timer); notify('La liaison avec OmeTV a échoué.'); }
+    if (data?.type === 'camera') room.setCameraSize(data.width, data.height);
     if (data?.type === 'stranger') room.setStranger(data.video ? video.receiver.track : null, data.audio ? audio.receiver.track : null);
   }
   const listener = event => receive(event).catch(error => notify(`Liaison OmeTV : ${error.message}`));

@@ -41,8 +41,8 @@ export function gridCells(count, width, height) {
 }
 
 export class VideoComposer {
-  constructor(canvas, selfId) {
-    this.canvas = canvas; this.selfId = selfId; this.members = []; this.videos = new Map();
+  constructor(canvas, selfId, { mirrorSelf = true } = {}) {
+    this.canvas = canvas; this.selfId = selfId; this.mirrorSelf = mirrorSelf; this.members = []; this.videos = new Map();
     canvas.width = 960; canvas.height = 540;
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.draw(); this.stream = canvas.captureStream(15);
@@ -52,6 +52,14 @@ export class VideoComposer {
     let video = this.videos.get(id);
     if (!video) { video = document.createElement('video'); video.muted = true; video.autoplay = true; video.playsInline = true; this.videos.set(id, video); }
     video.srcObject = stream; video.play().catch(() => {});
+  }
+  // Same shape as the given camera, at most 960 pixels on the long side.
+  resize(width, height) {
+    if (!(width > 0 && height > 0)) return;
+    const scale = 960 / Math.max(width, height);
+    const w = Math.round(width * scale / 2) * 2, h = Math.round(height * scale / 2) * 2;
+    if (w === this.canvas.width && h === this.canvas.height) return;
+    this.canvas.width = w; this.canvas.height = h; this.draw();
   }
   remove(id) { const video = this.videos.get(id); if (video) { video.srcObject = null; this.videos.delete(id); } }
   draw() {
@@ -66,7 +74,7 @@ export class VideoComposer {
       if (member.video && video?.readyState >= 2 && video.videoWidth) {
         const ratio = member.sharing ? Math.min(w / video.videoWidth, h / video.videoHeight) : Math.max(w / video.videoWidth, h / video.videoHeight);
         const dw = video.videoWidth * ratio, dh = video.videoHeight * ratio;
-        if (member.id === this.selfId && !member.sharing) { g.translate(x + w, y); g.scale(-1, 1); g.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh); g.setTransform(1, 0, 0, 1, 0, 0); }
+        if (this.mirrorSelf && member.id === this.selfId && !member.sharing) { g.translate(x + w, y); g.scale(-1, 1); g.drawImage(video, (w - dw) / 2, (h - dh) / 2, dw, dh); g.setTransform(1, 0, 0, 1, 0, 0); }
         else g.drawImage(video, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
       } else {
         g.fillStyle = ['#d5e789', '#f4cc76', '#b6d9ce', '#d2c8e9'][index % 4];
@@ -82,6 +90,12 @@ export class VideoComposer {
     });
   }
   close() { clearInterval(this.timer); this.stream.getTracks().forEach(track => track.stop()); for (const id of [...this.videos.keys()]) this.remove(id); }
+}
+
+// Draws a whole picture inside a box without distorting it.
+function fit(g, source, width, height, x, y, w, h) {
+  const ratio = Math.min(w / width, h / height), dw = width * ratio, dh = height * ratio;
+  g.drawImage(source, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
 // What guests receive during an OmeTV session: the group alone, or the stranger
@@ -100,13 +114,12 @@ export class GuestView {
     this.video.srcObject = new MediaStream([track]); this.video.play().catch(() => {});
   }
   draw() {
-    const { ctx: g, canvas: c, video } = this;
-    if (!video || video.readyState < 2 || !video.videoWidth) { g.drawImage(this.group, 0, 0, c.width, c.height); return; }
+    const { ctx: g, canvas: c, video, group } = this;
     g.fillStyle = '#0c0e0e'; g.fillRect(0, 0, c.width, c.height);
-    const half = c.width / 2, ratio = Math.min(half / video.videoWidth, c.height / video.videoHeight);
-    const w = video.videoWidth * ratio, h = video.videoHeight * ratio;
-    g.drawImage(video, (half - w) / 2, (c.height - h) / 2, w, h);
-    g.drawImage(this.group, half, c.height / 4, half, c.height / 2);
+    if (!video || video.readyState < 2 || !video.videoWidth) { fit(g, group, group.width, group.height, 0, 0, c.width, c.height); return; }
+    const half = c.width / 2;
+    fit(g, video, video.videoWidth, video.videoHeight, 0, 0, half, c.height);
+    fit(g, group, group.width, group.height, half, 0, half, c.height);
     g.fillStyle = '#000a'; g.fillRect(10, c.height - 39, 90, 29);
     g.fillStyle = '#fff'; g.font = '500 16px system-ui'; g.textBaseline = 'middle'; g.fillText('OmeTV', 17, c.height - 24);
   }
