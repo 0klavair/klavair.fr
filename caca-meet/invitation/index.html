@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Caca Meet — entre nous</title>
+  <link rel="stylesheet" href="room.css">
+  <link rel="stylesheet" href="host-panel.css">
+  <script type="module" src="room.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Caca Meet, accueil"><span class="brand-mark" aria-hidden="true">cm</span><span>caca meet<span class="brand-dot">.</span></span></a>
+    <span class="edition">VERSION DE TEST</span>
+    <div class="private-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Entre amis, sur invitation</div>
+  </header>
+
+  <main id="lobby" class="lobby">
+    <section class="intro">
+      <p class="eyebrow">TON SALON. TES GENS.</p>
+      <h1>Les mêmes têtes.<br><span>Un seul lien.</span></h1>
+      <p class="intro-text">Retrouve tes amis dans un salon vidéo privé.<br>Jusqu’à 12 ensemble, sans abonnement.</p>
+      <div class="pills"><span>12 places</span><span>Caméras en mosaïque</span><span>Audio de groupe</span></div>
+      <div class="how"><span class="tiny-mark">cm</span><p>Tu crées. Tu invites.<br><strong>L’hôte choisit qui entre.</strong></p></div>
+    </section>
+    <section class="setup" aria-labelledby="setup-title">
+      <div class="preview-wrap">
+        <video id="preview" autoplay playsinline muted></video>
+        <div id="preview-empty" class="preview-empty"><span class="avatar-big">toi</span><p>Fais coucou à ta caméra.</p></div>
+        <span class="preview-tag">TON APERÇU · PRIVÉ</span>
+        <button id="preview-button" type="button" class="preview-button">Tester caméra et micro</button>
+      </div>
+      <form id="join-form" class="setup-form">
+        <h2 id="setup-title">On se retrouve ici ?</h2>
+        <p id="invitation-note" class="muted">Crée un salon et partage le lien à tes amis.</p>
+        <label for="name">Ton pseudo</label>
+        <input id="name" name="name" maxlength="28" autocomplete="nickname" placeholder="Comment on t’appelle ?" required>
+        <div id="host-password-field" hidden><label for="host-password">Mot de passe hôte</label>
+          <input id="host-password" type="password" maxlength="128" autocomplete="current-password" placeholder="Celui de ton serveur"></div>
+        <div class="media-options"><label><input id="start-camera" type="checkbox" checked> Caméra</label><label><input id="start-mic" type="checkbox" checked> Micro</label></div>
+        <details class="settings"><summary>Connexion au serveur</summary>
+          <label for="server-url">Adresse du service de connexion</label>
+          <input id="server-url" type="url" spellcheck="false" placeholder="wss://meet.klavair.fr/ws" required>
+          <label for="invite-base">Page d’invitation</label>
+          <input id="invite-base" type="url" spellcheck="false" placeholder="https://meet.klavair.fr/invitation/" required>
+          <p>Pour les tests locaux : ws://127.0.0.1:8787/ws. Sur Internet, utilise WSS et HTTPS.</p>
+        </details>
+        <button id="join-button" class="button primary" type="submit">Créer mon salon <span aria-hidden="true">＋</span></button>
+        <p id="lobby-status" role="status" class="status"></p>
+        <p class="privacy-note">Ta caméra ne s’active qu’après ton accord.<br>Aucun enregistrement intégré.</p>
+      </form>
+    </section>
+  </main>
+
+  <main id="meeting" class="meeting" hidden>
+    <div class="room-heading"><div><p class="eyebrow">ON EST BIEN LÀ</p><h1>Le salon <span id="room-count">1 / 12</span></h1></div><button id="invite-open" class="button secondary">Inviter des amis</button></div>
+    <div class="host-invite-inline"><label for="inline-invite">LE LIEN POUR TES AMIS</label><div><input id="inline-invite" readonly aria-label="Lien d’invitation privé"><button id="inline-copy" type="button">Copier</button></div></div>
+    <div class="meeting-layout">
+      <section class="stage-area" aria-label="Appel vidéo">
+        <div id="stage" class="stage"><canvas id="mosaic" aria-label="Mosaïque des participants"></canvas><video id="remote-video" autoplay playsinline hidden></video><div id="connecting" class="connecting" hidden>Connexion aux caméras…</div></div>
+        <div class="controls" aria-label="Contrôles de l’appel">
+          <button id="toggle-mic" class="control" aria-pressed="true">Micro activé</button>
+          <button id="toggle-camera" class="control" aria-pressed="true">Caméra activée</button>
+          <button id="share-screen" class="control" aria-pressed="false">Partager l’écran</button>
+          <button id="fullscreen" class="control">Plein écran</button>
+          <button id="leave" class="control danger">Quitter</button>
+        </div>
+        <button id="resume-audio" class="button secondary audio-resume" hidden>Activer le son de l’appel</button>
+        <p class="stage-note">Les liens restent privés tant que tu les partages à tes amis. Utilisez des écouteurs pour limiter l’écho.</p>
+      </section>
+      <aside class="sidebar">
+        <section id="admission-panel" hidden><div class="section-title"><h2>À la porte</h2><span id="pending-count">0</span></div><ul id="requests" class="requests"></ul></section>
+        <section><div class="section-title"><h2>Dans le salon</h2><button id="lock-room" class="text-button" aria-pressed="false" hidden>Verrouiller</button></div><ul id="members" class="members"></ul></section>
+        <section class="chat-section"><div class="section-title"><h2>Le petit chat</h2><span>éphémère</span></div><ol id="messages" class="messages" aria-live="polite" aria-label="Messages du salon"></ol><form id="chat-form" class="chat-form"><label class="sr-only" for="chat-text">Message</label><input id="chat-text" maxlength="500" placeholder="Écris un petit mot…" autocomplete="off" required><button aria-label="Envoyer le message" type="submit">Envoyer</button></form></section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="invite-dialog"><div class="dialog-header"><span class="eyebrow">LA BANDE AU COMPLET</span><button id="invite-close" class="close" aria-label="Fermer">×</button></div><h2>Fais-les venir.</h2><p>Envoie ce lien à tes amis. Tu recevras leurs demandes d’entrée dans le salon.</p><label for="invite-link">Lien privé du salon</label><input id="invite-link" readonly spellcheck="false"><button id="copy-invite" class="button primary">Copier le lien</button><button id="share-invite" class="button secondary" hidden>Partager l’invitation</button><p class="muted">12 personnes maximum, toi compris.<br>Le salon ferme quand l’hôte quitte l’appel.</p></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <footer id="footer">caca meet. <span>Le nom est discutable. La compagnie, beaucoup moins.</span></footer>
+</body>
+</html>

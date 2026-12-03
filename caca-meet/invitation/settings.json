@@ -1,0 +1,5 @@
+{
+  "signalUrl": "wss://meet.klavair.fr/ws",
+  "invitationUrl": "https://meet.klavair.fr/invitation/",
+  "maxParticipants": 12
+}
