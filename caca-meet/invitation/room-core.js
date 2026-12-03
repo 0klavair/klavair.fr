@@ -1,9 +1,12 @@
 import { AudioMixer, VideoComposer, GuestView } from './mixer.js';
 
+// Upload ceilings in bits per second (host to each friend, friend to host) and frames per second.
+const QUALITY = { eco: { host: 600000, guest: 250000, fps: 10 }, normal: { host: 1100000, guest: 500000, fps: 15 }, high: { host: 2500000, guest: 1200000, fps: 24 } };
+
 export class RoomClient extends EventTarget {
   constructor({ signalUrl, stream, name, canvas, audioContext, password = '', ome = false }) {
     super(); Object.assign(this, { signalUrl, stream, name, canvas, audioContext, password, ome });
-    this.links = new Map(); this.members = []; this.closed = false; this.isHost = false;
+    this.links = new Map(); this.members = []; this.closed = false; this.isHost = false; this.quality = QUALITY.normal; this.deafened = false;
   }
   emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
   send(value) { if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(value)); }
@@ -73,6 +76,14 @@ export class RoomClient extends EventTarget {
     if (this.closed) return;
     this.guestView?.setStranger(video); this.mixer?.setSource('ometv', audio);
   }
+  setQuality(name) {
+    this.quality = QUALITY[name] || QUALITY.normal;
+    this.composer?.setRate(this.quality.fps); this.guestView?.setRate(this.quality.fps);
+    for (const link of this.links.values()) this.limitVideo(link);
+  }
+  setGroupShare(share) { this.guestView?.setShare(share); }
+  // Host side: silence the speakers. The microphones keep reaching the mix.
+  setDeafened(on) { this.deafened = on; for (const link of this.links.values()) if (link.audio) link.audio.muted = on; }
   makeLink(id) {
     if (this.links.has(id)) return this.links.get(id);
     const pc = new RTCPeerConnection(this.rtcConfig);
@@ -94,7 +105,7 @@ export class RoomClient extends EventTarget {
         this.composer.setStream(id, link.remote);
         if (event.track.kind === 'audio') {
           this.mixer.setSource(id, event.track);
-          link.audio = document.createElement('audio'); link.audio.autoplay = true; link.audio.srcObject = new MediaStream([event.track]);
+          link.audio = document.createElement('audio'); link.audio.autoplay = true; link.audio.muted = this.deafened; link.audio.srcObject = new MediaStream([event.track]);
           link.audio.play().catch(() => this.emit('autoplay'));
         }
       } else this.emit('stream', link.remote);
@@ -139,8 +150,8 @@ export class RoomClient extends EventTarget {
       if (sender.track?.kind !== 'video') continue;
       try {
         const params = sender.getParameters(); if (!params.encodings?.length) continue;
-        params.encodings[0].maxBitrate = this.isHost ? 1100000 : 500000;
-        params.encodings[0].maxFramerate = 15; params.degradationPreference = 'maintain-framerate';
+        params.encodings[0].maxBitrate = this.isHost ? this.quality.host : this.quality.guest;
+        params.encodings[0].maxFramerate = this.quality.fps; params.degradationPreference = 'maintain-framerate';
         await sender.setParameters(params);
       } catch { /* Older browsers use their built-in rate control. */ }
     }

@@ -35,6 +35,7 @@ export function connectOme(room, origin, notify) {
     if (!closed) post({ type: 'offer', sdp: pc.localDescription.sdp });
   })().catch(error => notify(`Liaison OmeTV : ${error.message}`));
   return {
+    options(value) { if (!closed) post({ type: 'options', ...value }); },
     close() {
       if (closed) return; closed = true; clearTimeout(timer);
       window.removeEventListener('message', listener); post({ type: 'stop' }); pc.close();

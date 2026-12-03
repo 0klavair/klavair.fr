@@ -3,6 +3,7 @@ import { connectOme } from './ome.js';
 const $ = id => document.getElementById(id);
 let room, stream, cameraTrack, screenTrack, audioContext, invitation, toastTimer;
 let micOn = true, cameraOn = true, busy = false, joined = false, currentState;
+let deafened = false, mirrored = false, invisible = false, flipped = false;
 const settings = await fetch('./settings.json').then(r => r.json());
 const fragment = new URLSearchParams(location.hash.slice(1));
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -10,7 +11,8 @@ const isExtension = location.protocol === 'chrome-extension:';
 if (isExtension) document.documentElement.classList.add('host-panel');
 else document.documentElement.classList.add('guest-page');
 const query = new URLSearchParams(location.search);
-const omeOrigin = isExtension && /^https:\/\/([a-z0-9-]+\.)*ome\.tv$/.test(query.get('ome') || '') ? query.get('ome') : null;
+// The random video chat site the panel sits on, if any.
+const omeOrigin = isExtension && /^https:\/\/([a-z0-9-]+\.)*(ome\.tv|azarlive\.com)$/.test(query.get('ome') || '') ? query.get('ome') : null;
 let omeLink;
 try { invitation = fragment.has('room') && fragment.has('key') ? { room: fragment.get('room'), key: fragment.get('key') } : null; } catch { invitation = null; }
 const read = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
@@ -74,6 +76,8 @@ $('join-form').addEventListener('submit', async event => {
       $('lobby').hidden = true; $('meeting').hidden = false; $('footer').hidden = true;
       $('mosaic').hidden = !event.detail.host; $('remote-video').hidden = event.detail.host; $('connecting').hidden = event.detail.host;
       $('lock-room').hidden = !event.detail.host;
+      $('invisible').hidden = event.detail.host; $('flip-preview').hidden = !(event.detail.host && omeOrigin); $('group-size-field').hidden = !(event.detail.host && omeOrigin);
+      room.setQuality($('quality').value); room.setGroupShare($('group-size').value);
       renderControls(); room.send({ type: 'state', audio: micOn, video: cameraOn });
       if (event.detail.host && omeOrigin) omeLink = connectOme(room, omeOrigin, toast);
       if (event.detail.host) {
@@ -107,7 +111,7 @@ function renderMembers(state) {
     const li = document.createElement('li'); li.className = 'member';
     const avatar = document.createElement('span'); avatar.className = 'member-avatar'; avatar.textContent = member.name.slice(0, 1).toUpperCase();
     const label = document.createElement('span'); label.className = 'member-name'; label.textContent = `${member.name}${member.id === room.id ? ' (toi)' : ''}`;
-    const badge = document.createElement('small'); badge.textContent = member.id === state.hostId ? 'HÔTE' : member.audio ? '' : 'MICRO COUPÉ';
+    const badge = document.createElement('small'); badge.textContent = member.id === state.hostId ? 'HÔTE' : [member.invisible ? 'INVISIBLE' : '', member.audio ? '' : 'MICRO COUPÉ'].filter(Boolean).join(' · ');
     li.append(avatar, label, badge);
     if (room.isHost && member.id !== room.id) { const kick = document.createElement('button'); kick.className = 'kick'; kick.textContent = 'Retirer'; kick.setAttribute('aria-label', `Retirer ${member.name}`); kick.addEventListener('click', () => { if (confirm(`Retirer ${member.name} du salon ?`)) room.send({ type: 'kick', id: member.id }); }); li.append(kick); }
     $('members').append(li);
@@ -135,9 +139,28 @@ function renderControls() {
   $('toggle-mic').textContent = micOn ? 'Micro activé' : 'Micro coupé'; $('toggle-mic').setAttribute('aria-pressed', String(micOn));
   $('toggle-camera').textContent = cameraOn ? 'Caméra activée' : 'Caméra coupée'; $('toggle-camera').setAttribute('aria-pressed', String(cameraOn));
   $('share-screen').textContent = screenTrack ? 'Arrêter le partage' : 'Partager l’écran'; $('share-screen').setAttribute('aria-pressed', String(!!screenTrack));
+  $('deafen').textContent = deafened ? 'Son coupé' : 'Son activé'; $('deafen').setAttribute('aria-pressed', String(deafened));
+  $('invisible').textContent = invisible ? 'Redevenir visible' : 'Me rendre invisible'; $('invisible').setAttribute('aria-pressed', String(invisible));
+  $('mirror').setAttribute('aria-pressed', String(mirrored)); $('flip-preview').setAttribute('aria-pressed', String(flipped));
 }
+function applySound() {
+  $('remote-video').muted = !room.isHost && deafened; room.setDeafened(deafened);
+  omeLink?.options({ deafen: deafened, flip: flipped });
+}
+$('deafen').addEventListener('click', () => { deafened = !deafened; applySound(); renderControls(); });
+$('mirror').addEventListener('click', () => { mirrored = !mirrored; room.send({ type: 'state', mirror: mirrored }); renderControls(); });
+$('flip-preview').addEventListener('click', () => { flipped = !flipped; omeLink?.options({ deafen: deafened, flip: flipped }); renderControls(); });
+// Invisible: watches and listens without a tile. The mic goes off and can be switched back on.
+$('invisible').addEventListener('click', () => {
+  invisible = !invisible;
+  if (invisible && micOn) { micOn = false; stream?.getAudioTracks().forEach(track => { track.enabled = false; }); }
+  if (cameraTrack) cameraTrack.enabled = cameraOn && !invisible;
+  room.send({ type: 'state', invisible, audio: micOn }); renderControls();
+});
+$('quality').addEventListener('change', () => room?.setQuality($('quality').value));
+$('group-size').addEventListener('change', () => room?.setGroupShare($('group-size').value));
 $('toggle-mic').addEventListener('click', () => { if (!stream?.getAudioTracks().length) return toast('Aucun micro actif. Rejoins à nouveau le salon avec le micro coché.'); micOn = !micOn; stream.getAudioTracks().forEach(track => { track.enabled = micOn; }); room.send({ type: 'state', audio: micOn }); renderControls(); });
-$('toggle-camera').addEventListener('click', () => { if (screenTrack) return toast('Arrête le partage d’écran pour changer l’état de la caméra.'); if (!cameraTrack) return toast('Aucune caméra active. Rejoins à nouveau le salon avec la caméra cochée.'); cameraOn = !cameraOn; cameraTrack.enabled = cameraOn; room.send({ type: 'state', video: cameraOn }); renderControls(); });
+$('toggle-camera').addEventListener('click', () => { if (screenTrack) return toast('Arrête le partage d’écran pour changer l’état de la caméra.'); if (!cameraTrack) return toast('Aucune caméra active. Rejoins à nouveau le salon avec la caméra cochée.'); cameraOn = !cameraOn; cameraTrack.enabled = cameraOn && !invisible; room.send({ type: 'state', video: cameraOn }); renderControls(); });
 async function stopScreen() {
   if (!screenTrack) return;
   const old = screenTrack; screenTrack = null; old.onended = null; old.stop();
@@ -168,6 +191,7 @@ if (navigator.share) { $('share-invite').hidden = false; $('share-invite').addEv
 function leave(message = 'Tu as quitté le salon.') {
   omeLink?.close(); omeLink = null; screenTrack?.stop(); screenTrack = null; cameraTrack?.stop(); room?.close(); room = null; stream = null; audioContext = null;
   busy = false; joined = false; $('join-button').disabled = false;
+  deafened = mirrored = invisible = flipped = false; $('remote-video').muted = false;
   $('invite-dialog').close(); $('meeting').hidden = true; $('lobby').hidden = false; $('footer').hidden = false;
   $('remote-video').srcObject = null; $('preview').srcObject = null; $('preview-empty').hidden = false; $('resume-audio').hidden = true;
   $('members').replaceChildren(); $('messages').replaceChildren(); $('requests').replaceChildren(); status(message);

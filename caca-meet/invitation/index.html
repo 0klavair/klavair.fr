@@ -67,6 +67,14 @@
           <button id="fullscreen" class="control">Plein écran</button>
           <button id="leave" class="control danger">Quitter</button>
         </div>
+        <div class="extras" aria-label="Réglages">
+          <button id="deafen" class="control" aria-pressed="false">Son activé</button>
+          <button id="mirror" class="control" aria-pressed="false">Retourner ma caméra</button>
+          <button id="invisible" class="control" aria-pressed="false" hidden>Me rendre invisible</button>
+          <button id="flip-preview" class="control" aria-pressed="false" hidden>Retourner l’aperçu du site</button>
+          <label>Qualité <select id="quality"><option value="eco">Économe</option><option value="normal" selected>Normale</option><option value="high">Haute</option></select></label>
+          <label id="group-size-field" hidden>Groupe chez les amis <select id="group-size"><option value="0.25" selected>Petit</option><option value="0.35">Moyen</option><option value="0.5">Moitié</option></select></label>
+        </div>
         <button id="resume-audio" class="button secondary audio-resume" hidden>Activer le son de l’appel</button>
         <p class="stage-note">Les liens restent privés tant que tu les partages à tes amis. Utilisez des écouteurs pour limiter l’écho.</p>
       </section>
