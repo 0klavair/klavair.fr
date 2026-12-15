@@ -483,7 +483,7 @@ const Ecrans = (() => {
     // recomposer la photo entière à 120 ou 180 ne se voit pas et coûte trois fois plus
     const cle = `${c.cle} ${el.type} ${innerHeight}`;
     const film = el.type === 'eteint' ? 0 : el.type?.startsWith('fw:') ? Math.floor((t + el.phase) * 1000 / (cadences[el.type.slice(3)]?.pas ?? 100)) : null;
-    if (cle === el.peintCle && !el.voileDepuis && !el.fondu && (film === null ? maintenant - el.peintA < 15 : film === el.peintFilm)) return;
+    if (cle === el.peintCle && !el.voileDepuis && !el.fondu && (film === null ? maintenant - el.peintA < (tactile ? 32 : 24) : film === el.peintFilm)) return;
     el.peintCle = cle; el.peintA = maintenant; el.peintFilm = film;
     // il s'arrête : la dernière image de mouvement s'efface peu à peu sur la nette, sans à-coup de netteté
     const mouvement = /^[vr]-?\d/, avant = el.peinte;
@@ -546,6 +546,7 @@ const Ecrans = (() => {
   function auto(el) {
     if (!automatiques.size) requestAnimationFrame(function boucle(ms) {
       requestAnimationFrame(boucle);
+      if (document.hidden) return;
       for (const a of automatiques) {
         if (!a.isConnected) { automatiques.delete(a); continue; }
         const r = a.getBoundingClientRect();

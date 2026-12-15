@@ -836,7 +836,7 @@
   let suiviCharge = '';
   async function prechargerSuivi() {
     const liste = [...vuesSuivi(), ...vuesSuivi('t')], cle = choix.forme + choix.peau + liste.length;
-    if (cle === suiviCharge || cible > 3 || !liste.length) return;
+    if (cle === suiviCharge || cible < 1 || cible > 3 || !liste.length) return;
     suiviCharge = cle;
     const { forme, peau } = choix;
     const proches = liste.sort((a, b) => Math.abs(a[1]) + Math.abs(a[2] - 8) - Math.abs(b[1]) - Math.abs(b[2] - 8)).slice(0, 6);
@@ -950,6 +950,7 @@
   const mesures = [];
   function image(ms) {
     requestAnimationFrame(image);
+    if (document.hidden) { avant = ms; return; }
     if (document.getElementById('emballage')) return;  // le carton anime seul le badge copié
     const debutCalcul = performance.now();
     const dt = Math.min(.05, Math.max(0, (ms - avant) / 1000));
