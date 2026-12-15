@@ -456,7 +456,7 @@
   <div id="mesure" hidden></div>
 </main>
 
-<script src="ecrans.js"></script>
+<script src="ecrans.js?v=3"></script>
 <script src="effets.js"></script>
 <script src="vision.js"></script>
 <script src="perso.js"></script>
@@ -697,6 +697,13 @@
   // en mouvement : une image floue tous les 2 degrés (4 sur téléphone), assez pour 60 à 120 images par seconde
   const fluidesDe = (forme, peau) => (catalogue[forme]?.[peau] ?? []).filter(v => v[0] === 'v' && (!tactile || +v.slice(1) % 4 === 0));
   const FLUIDE_COMPLET = tactile ? 80 : 160;  // sur 90 et 180
+  const vuesDemandees = new Set();
+  function demanderVue(forme, peau, vue) {
+    const cle = `${forme}/${peau}/${vue}`;
+    if (vuesDemandees.has(cle)) return;
+    vuesDemandees.add(cle);
+    Ecrans.precharger(forme, peau, vue).catch(() => {});
+  }
   // une seule photo à la fois : avec deux photos fondues, l'écran (collé sur une seule) semblait décrocher
   function vueDe(angle, vitesse, vif) {
     angle = ((angle + 180) % 360 + 360) % 360 - 180;
@@ -705,8 +712,14 @@
     const nette = proche(ANGLES);
     if (!vif && ecart(nette[1]) < 6) return { vue:nette[0], fondu:null };
     // entre deux photos nettes : les images tous les 2 degrés, grandes ; jamais les anciennes petites
-    const flous = fluidePrete === choix.forme + choix.peau ? fluidesDe(choix.forme, choix.peau) : [];
-    if (flous.length >= FLUIDE_COMPLET) return { vue:proche(flous.map(v => [v, +v.slice(1)]))[0], fondu:null };
+    const flous = fluidesDe(choix.forme, choix.peau);
+    if (vif && flous.length >= FLUIDE_COMPLET) {
+      const angles = flous.map(v => [v, +v.slice(1)]);
+      const vue = proche(angles)[0];
+      demanderVue(choix.forme, choix.peau, vue);
+      demanderVue(choix.forme, choix.peau, proche(angles.map(v => [v[0], v[1] + 4]))[0]);
+      if (Ecrans.disponible(choix.forme, choix.peau, vue)) return { vue, fondu:null };
+    }
     const tour = toursDe(choix.forme, choix.peau);
     if (!vif || !tactile && !vitesse || tour.length < TOUR_COMPLET) return { vue:nette[0], fondu:null };
     return { vue:proche(tour.map(v => [v, +v.slice(1)]))[0], fondu:null };
@@ -727,7 +740,9 @@
   function vueOrbite(liste) {
     const azimut = a => Math.abs(((a - orbite.az + 540) % 360) - 180);
     const ecart = v => azimut(v[1]) + Math.abs(v[2] - orbite.el) * 1.2;
-    return { vue:(liste.length >= 24 ? liste : REPLI).reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0] };  // 24 : un tour complet
+    const vue = (liste.length >= 24 ? liste : REPLI).reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0];
+    if (cible >= DEDANS - 1) demanderVue(choix.forme, peauDedans(), vue);
+    return { vue };  // 24 : un tour complet
   }
   const deFace = () => Math.abs(((orbite.az + 540) % 360) - 180) < 12 && Math.abs(orbite.el - 5) < 14;
   function nomVue() {
@@ -806,7 +821,9 @@
     tete.el += (haut - tete.el) * suite;
     const liste = [...vues, ...vuesSuivi('t')];  // t : les vues entre celles du suivi, une tous les 3,5°
     const ecart = v => Math.abs(v[1] - tete.az) + Math.abs(v[2] - tete.el) * 1.3;
-    return liste.reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0];
+    const vue = liste.reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0];
+    demanderVue(choix.forme, choix.peau, vue);
+    return vue;
   }
   // ce qui reste entre la photo affichée et l'angle voulu
   function incliner_tete(el) {
@@ -822,7 +839,8 @@
     if (cle === suiviCharge || cible > 3 || !liste.length) return;
     suiviCharge = cle;
     const { forme, peau } = choix;
-    for (const [vue] of liste) { if (forme !== choix.forme || peau !== choix.peau) return; await Ecrans.precharger(forme, peau, vue); }
+    const proches = liste.sort((a, b) => Math.abs(a[1]) + Math.abs(a[2] - 8) - Math.abs(b[1]) - Math.abs(b[2] - 8)).slice(0, 6);
+    for (const [vue] of proches) { if (forme !== choix.forme || peau !== choix.peau) return; await Ecrans.precharger(forme, peau, vue); }
   }
   setInterval(prechargerSuivi, 1200);
   setInterval(() => cible >= N - 2 && Carton.preparer().catch(() => {}), 900);  // le carton est prêt avant qu'on clique
@@ -1229,24 +1247,22 @@
   };
 
   // tout ce que montre le badge choisi est chargé et décodé d'avance : rien n'apparaît flou puis net
-  let chargement = 0, enCours = null, cleEnCours = '', avancement = null, fluidePrete = '';
+  let chargement = 0, enCours = null, cleEnCours = '', avancement = null;
   function precharger(progres) {
     if (progres) avancement = progres;
     const { forme, peau } = choix;
-    const tour = toursDe(forme, peau), flous = fluidesDe(forme, peau);
-    const vues = [...new Set([...ANGLES.map(v => v[0]), 'dos', 'dessus', ...(tour.length >= TOUR_COMPLET ? tour : []),
-      ...(flous.length >= FLUIDE_COMPLET ? flous : []), ...(tactile ? [] : vuesSuivi().map(v => v[0]))])];
+    const vues = ['face', 'trois_quarts', 'profil', 'profil_g', 'dos', 'dessus'];
     const cle = forme + peau + vues.length;
     if (cle === cleEnCours) return enCours;
     cleEnCours = cle;
     const moi = ++chargement;
     let k = 0, fait = 0;
-    return enCours = Promise.all(Array.from({ length:6 }, async () => {
+    return enCours = Promise.all(Array.from({ length:2 }, async () => {
       while (k < vues.length && moi === chargement) {  // sinon le visiteur a changé d'avis
         await Ecrans.precharger(forme, peau, vues[k++]).catch(() => {});
         avancement?.(++fait / vues.length);
       }
-    })).then(() => { if (moi === chargement) fluidePrete = forme + peau; });
+    }));
   }
   let orbiteChargee = '';
   async function prechargerOrbite() {
@@ -1255,7 +1271,7 @@
     if (cle === orbiteChargee || cible < DEDANS - 1) return;
     orbiteChargee = cle;
     const { forme } = choix, peau = peauDedans();
-    for (const [vue, , el] of [...liste].sort((u, v) => Math.abs(u[2] - 5) - Math.abs(v[2] - 5))) {
+    for (const [vue, , el] of [...liste].sort((u, v) => Math.abs(u[1]) + Math.abs(u[2] - 5) - Math.abs(v[1]) - Math.abs(v[2] - 5)).slice(0, 8)) {
       if (forme !== choix.forme || peau !== peauDedans() || cible < DEDANS - 1) return;
       if (!tactile || el === 5) await Ecrans.precharger(forme, peau, vue);
     }
@@ -1275,9 +1291,7 @@
   (async () => {
     await Ecrans.liste;
     await lireCatalogue();
-    await precharger();                                                  // ses vues décodées
-    await Ecrans.reserver(Ecrans.duBadge(choix.forme, choix.peau), null, 4);  // tous ses fichiers en mémoire
-    if (!tactile) Ecrans.reserver(Ecrans.tout(), null, 2);              // puis le reste, doucement : changer de forme ne charge plus rien
+    await precharger();  // vues proches ; les autres arrivent à la demande
   })().catch(() => {});
 
   // ---- personnalisation : il réagit à chaque choix ----

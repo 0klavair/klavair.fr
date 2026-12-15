@@ -293,7 +293,7 @@ const Ecrans = (() => {
     t[2] = c.uv.naturalWidth * c.uv.naturalHeight * 8;
     enCarte.set(cle, t);
     enGPU += t[2];
-    while (enGPU > (tactile ? 90 : 700) * 1048576 && enCarte.size > 2) {
+    while (enGPU > (tactile ? 64 : 256) * 1048576 && enCarte.size > 2) {
       const [vieux, ts] = enCarte.entries().next().value;
       ts.slice(0, 2).forEach(x => gl.deleteTexture(x));
       enGPU -= ts[2];
@@ -309,12 +309,12 @@ const Ecrans = (() => {
   const flou = vue => /^v-?\d/.test(vue);  // images de rotation : une seule taille
   const suivi = vue => /^[st]-?\d+_/.test(vue);  // la tête qui suit la souris : s et t, tous les 3,5°
   const images = new Map();
-  // les fichiers eux-mêmes, gardés en mémoire : une fois chargés, plus rien ne repasse par le réseau
+  // Ne garder que les requêtes en cours : le cache HTTP conserve les fichiers compressés.
   const fichiers = new Map();
   function fichier(src) {
     let f = fichiers.get(src);
     if (!f) fichiers.set(src, f = fetch(src + '?2').then(r => r.ok ? r.blob() : Promise.reject())  // ?2 : oublier les anciennes petites photos
-      .catch(e => { fichiers.delete(src); throw e; }));
+      .finally(() => fichiers.delete(src)));
     return f;
   }
   // toutes les images sont décodées une fois pour toutes (ImageBitmap) et gardées : une <img> décodée peut être
@@ -345,7 +345,7 @@ const Ecrans = (() => {
     return e;
   }
   function liberer() {  // au-delà du budget, les plus anciennes qu'aucun badge n'affiche (rechargées vite : le fichier reste en mémoire)
-    const budget = (tactile ? 260 : 1600) * 1048576, limite = performance.now() - 3000;
+    const budget = (tactile ? 128 : 512) * 1048576, limite = performance.now() - 3000;
     if (poids <= budget) return;
     for (const [src, e] of [...images].filter(([, e]) => e.ok && e.i.entree && e.vu < limite).sort((a, b) => a[1].vu - b[1].vu)) {
       poids -= e.i.width * e.i.height * 4;
@@ -385,11 +385,21 @@ const Ecrans = (() => {
     const jeux = [jeu('img', forme, peau, vue), ...(enGrand() && !flou(vue) ? [jeu('img/hd', forme, peau, vue)] : [])];
     return Promise.all(jeux.flatMap(j => [j.base, j.uv, j.off]).filter(Boolean).map(e => e.fini));
   }
+  // Consulte les vues déjà décodées sans lancer de téléchargement supplémentaire.
+  function disponible(forme, peau, vue) {
+    const dossier = 'img', prefixe = `${dossier}/${forme}/`;
+    const base = images.get(leger(`${prefixe}${peau}_${vue}.webp`));
+    const horsEcran = 'rov'.includes(vue[0]) && !Number.isNaN(parseInt(vue.slice(1), 10)) && Math.abs(parseInt(vue.slice(1), 10)) > 80;
+    if (!base?.ok) return false;
+    if (horsEcran) return true;
+    return !!images.get(leger(carteDe(`${prefixe}_uv_${vue}`)))?.ok && !!images.get(leger(`${prefixe}_off_${vue}.webp`))?.ok;
+  }
 
   // ---- tout charger d'avance ----
   let dispo = new Map();  // chemin -> poids
   let listee = false;  // sans liste (hébergement simple), on tente les grandes images comme avant
-  const lister = () => fetch('images', { cache:'no-store' }).then(r => r.json()).then(l => dispo = new Map(Object.entries(l))).catch(() => dispo).finally(() => listee = true);
+  const lister = () => fetch('img/manifest.json').then(r => r.ok ? r.json() : fetch('images', { cache:'no-store' }).then(x => x.json()))
+    .then(l => dispo = new Map(Object.entries(l))).catch(() => dispo).finally(() => listee = true);
   const liste = lister();
   // les fichiers d'un badge (cette forme, cette peau) et ce qui sert à tous
   function duBadge(forme, peau) {
@@ -547,5 +557,5 @@ const Ecrans = (() => {
 
   // DESSINS : une page peut y ajouter son propre écran (x = contexte 2D de T × T pixels)
   const tout = () => [...dispo.keys()].filter(c => (enGrand() || !c.startsWith('img/hd/')) && !c.startsWith('img/tel/') && !doublon(c)).map(leger);
-  return { badge, poser, peindre, auto, precharger, reserver, duBadge, tout, liste, lister, enGrand, oeil, TYPES, VISAGES, reglage, DESSINS, T };
+  return { badge, poser, peindre, auto, precharger, disponible, reserver, duBadge, tout, liste, lister, enGrand, oeil, TYPES, VISAGES, reglage, DESSINS, T };
 })();
