@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge — applications</title>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:#fff; color:#0d0d0d; font-family:'Interphases',sans-serif; font-weight:500; padding-bottom:90px;}
+  button{font:inherit; font-weight:700; cursor:pointer; border:0; border-radius:100px; touch-action:manipulation;}
+  button:focus-visible, a:focus-visible{outline:3px solid #2f6bff; outline-offset:3px;}
+  header{position:sticky; top:0; z-index:5; background:#fffffff0; backdrop-filter:blur(8px); display:flex; justify-content:space-between; align-items:center; padding:16px max(20px,4vw);}
+  header a{font-weight:700; font-size:14px; color:#6b6b66; text-decoration:none;} header a:hover{color:#0d0d0d;}
+  #lien{text-decoration:none; display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#6b6b66; background:#f0f0ee; border-radius:100px; padding:8px 14px;}
+  #lien i{width:9px; height:9px; border-radius:50%; background:#c9c9c4;}
+  #lien.vu{color:#0d0d0d;} #lien.vu i{background:#20c060; box-shadow:0 0 10px #20c060;}
+  .page{max-width:1240px; margin:0 auto; padding:0 max(20px,4vw);}
+  h1{font-weight:900; font-size:clamp(36px,5vw,80px); line-height:1; letter-spacing:-.03em; margin:3vh 0 10px;}
+  .chapeau{font-size:clamp(16px,1.3vw,20px); color:#6b6b66; margin:0 0 26px; max-width:38em; line-height:1.4;}
+  #rayons{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;}
+  #rayons button{background:#f0f0ee; color:#0d0d0d; padding:11px 18px; font-size:15px;}
+  #rayons button[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
+  h2{font-weight:900; font-size:22px; letter-spacing:-.01em; margin:30px 0 6px;}
+  h2 + p{color:#6b6b66; margin:0 0 16px; font-size:15px;}
+  .grille{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(170px,calc(50% - 6px)),1fr)); gap:12px;}
+  .appli{display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px; padding:6px 2px 10px;}
+  .appli .vue{position:relative; overflow:hidden; width:100%; max-width:170px; aspect-ratio:1; border-radius:50%; background:#0b0b0c; display:grid; place-items:center;
+    box-shadow:0 0 0 6px var(--c,#ff7a1a), 0 10px 22px #0002; margin:6px 0 8px; transition:scale .25s cubic-bezier(.3,2,.5,1);}
+  .appli:hover .vue{scale:1.07;}
+  .appli .vue[style]::before{content:""; position:absolute; inset:0; background:var(--film) 80% 33.3% / 600% 400%;}
+  .appli:hover .vue::before, .appli:focus-within .vue::before{animation:film 2.4s steps(1) infinite;}
+  @keyframes film{0%{background-position:0% 0%} 12%{background-position:60% 0%} 25%{background-position:0% 33.3%} 37%{background-position:60% 33.3%}
+    50%{background-position:0% 66.6%} 62%{background-position:60% 66.6%} 75%{background-position:0% 100%} 87%{background-position:60% 100%}}
+  .appli .vue svg{width:34%; fill:none; stroke:#f4f2ea; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
+  .appli b{font-size:17px;} .appli span{font-size:13px; color:#6b6b66; line-height:1.3;}
+  .appli .action{margin-top:auto; display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap;}
+  .appli .action button{background:#0d0d0d; color:#fff; padding:10px 16px; font-size:14px; min-height:40px;}
+  .appli .action button.retirer{background:#e4e4e1; color:#0d0d0d;}
+  .appli .action button:disabled{background:#e4e4e1; color:#8a8a85; cursor:default;}
+  .appli .etiquette{font-size:12px; font-weight:700; color:#6b6b66; background:#e9e9e6; border-radius:100px; padding:6px 10px;}
+  .appli .etiquette.ok{background:#d9f7e3; color:#127a3c;}
+  .raison{font-size:12px; color:#8a8a85; width:100%;}
+  #autres{font-size:14px; line-height:1.6; color:#6b6b66; max-width:62em;}
+  #message{position:fixed; left:50%; bottom:58px; translate:-50% 0; background:#0d0d0d; color:#fff; font-weight:700; font-size:14px; border-radius:100px; padding:11px 18px; z-index:20; max-width:92vw; text-align:center;}
+  #message[hidden]{display:none;}
+  @media (max-width:600px){ .appli b{font-size:15px;} .appli .action button{padding:9px 13px;} }
+
+  /* menus carrés et sobres ; la couleur est dans les écrans */
+  #rayons{gap:0; display:inline-flex; flex-wrap:wrap; border:2px solid #0d0d0d;}
+  #rayons button{border-radius:0; background:#fff; border-right:1px solid #e0e0dc;} #rayons button:last-child{border-right:0;}
+  .appli .action button, .appli .etiquette, #message, #lien{border-radius:0;}
+</style>
+<link rel="stylesheet" href="relief.css">
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<header>
+  <a href="index.html">← menu</a>
+  <a id="lien" href="configurer.html"><i></i><span>aucun badge branché</span></a>
+</header>
+<div class="page">
+  <h1>applications.</h1>
+  <p class="chapeau">tout ce qu'il sait déjà faire, et ce que tu peux lui ajouter. branche ton badge pour installer.</p>
+  <nav id="rayons" aria-label="familles"></nav>
+  <div id="contenu"></div>
+</div>
+<p id="message" role="status" hidden></p>
+
+<script src="badge-usb.js"></script>
+<script>
+  'use strict';
+  const ICONES = {
+    balle:'<circle cx="12" cy="12" r="9"/><path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0"/>',
+    capteurs:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  };
+  // dans le logiciel : filmé dans le simulateur (img/firmware) ; à installer : les exemples du SDK (sim_pc/sdk)
+  const APPLIS = [
+    ['spinner', 'hand spinner', 'fais tourner du doigt', 'anti-stress'], ['bulles', 'bulles', 'éclate les bulles', 'anti-stress'],
+    ['sable', 'sable', 'dessine, le sable tombe', 'anti-stress'], ['kaleido', 'kaléidoscope', 'dessine sur le disque', 'anti-stress'],
+    ['orbites', 'orbites', 'déplace l\'astre', 'anti-stress'],
+    ['serpent', 'serpent', 'tape un côté pour tourner', 'jeux'], ['briques', 'casse-briques', 'glisse la raquette', 'jeux'],
+    ['sudoku', 'sudoku', 'pose les chiffres 1 à 4', 'jeux'], ['demineur', 'démineur', 'ouvre les cases sûres', 'jeux'],
+    ['dames', 'dames', 'à deux, sur le même badge', 'jeux'],
+    ['dictaphone', 'dictaphone', 'enregistre et réécoute', 'outils'], ['lecteur', 'lecteur', 'ta musique, sur la carte', 'outils'],
+    ['fichiers', 'fichiers', 'textes, sons, musique', 'outils'], ['compagnon', 'compagnon', 'nourris-le, joue avec lui', 'outils'],
+    ['rencontres', 'rencontres', 'il repère les autres badges', 'outils'], ['lampe', 'lampe', 'l\'écran en lumière', 'outils'],
+    ['niveau', 'niveau', 'à bulle, avec son capteur', 'outils'], ['ia', 'assistant IA', 'appuie et parle (bientôt)', 'outils'],
+  ].map(([id, nom, detail, rayon]) => ({ id, nom, detail, rayon, inclus:true }));
+  APPLIS.push(
+    { id:'exemple_balle', nom:'balle', detail:'exemple du kit de développement', rayon:'à installer', ico:'balle' },
+    { id:'exemple_capteurs', nom:'capteurs', detail:'exemple du kit : accéléromètre en direct', rayon:'à installer', ico:'capteurs' },
+  );
+  const AUTRES = ['balle rebond', 'pendule', 'ondes', 'vol de luciole', 'esquive', 'raquettes', 'labyrinthe', 'alunissage', 'météores',
+    'suite de nombres', 'paires', 'lumières', 'taquin', 'sommes', 'picross', 'bâton par bâton', 'reversi', 'quatre en ligne',
+    'points et cases', 'flotte', 'hexagone', 'isolement', 'calcul mental', 'plus haut, plus bas', 'intrus', 'tir sur cible',
+    'chrono à l\'aveugle', 'ordre croissant', 'chemin secret', 'mélange RVB', 'réflexe', 'bille', 'taupe', 'duel', 'morpion'];
+  const RAYONS = ['tout', 'anti-stress', 'jeux', 'outils', 'à installer'];
+  let rayon = 'tout', lien = BadgeUSB.etat();
+
+  const $ = id => document.getElementById(id);
+  for (const r of RAYONS) {
+    const b = Object.assign(document.createElement('button'), { type:'button', textContent:r });
+    b.onclick = () => { rayon = r; afficher(); };
+    $('rayons').appendChild(b);
+  }
+  let attente;
+  function dire(texte) { Object.assign($('message'), { textContent:texte, hidden:false }); clearTimeout(attente); attente = setTimeout(() => $('message').hidden = true, 3500); }
+
+  function carte(a) {
+    const d = document.createElement('article');
+    d.className = 'appli';
+    d.style.setProperty('--c', ['#ffd23f', '#ff7a59', '#ff5c8a', '#c77dff', '#8b7bff', '#4ea8ff', '#35c9e0', '#2fd3a6', '#6fd36b'][APPLIS.indexOf(a) % 9]);
+    const vue = a.inclus ? `<div class="vue" style="--film:url(img/firmware/${a.id}.webp)" role="img" aria-label="${a.nom}, sur l'écran du badge"></div>`
+      : `<div class="vue" role="img" aria-label=""><svg viewBox="0 0 24 24">${ICONES[a.ico]}</svg></div>`;
+    d.innerHTML = `${vue}<b>${a.nom}</b><span>${a.detail}</span><div class="action"></div>`;
+    const action = d.querySelector('.action');
+    if (a.inclus) action.innerHTML = '<span class="etiquette ok">déjà dans le badge</span>';
+    else {
+      const installee = lien.info?.applis?.includes(a.id);
+      if (installee) action.innerHTML = '<span class="etiquette ok">installée</span>';
+      const b = Object.assign(document.createElement('button'), { type:'button', textContent:installee ? 'retirer' : 'installer' });
+      if (installee) b.className = 'retirer';
+      b.disabled = !lien.branche || !lien.info;
+      b.onclick = async () => {
+        b.disabled = true;
+        b.textContent = installee ? 'retrait…' : 'envoi…';
+        const r = await BadgeUSB.demander({ op:installee ? 'retirer' : 'installer', id:a.id });
+        dire(r?.ok ? (installee ? `${a.nom} retirée du badge.` : `${a.nom} est sur ton badge.`) : 'le badge n\'a pas répondu. reste branché et réessaie.');
+        lien = BadgeUSB.etat();
+        afficher();
+      };
+      action.appendChild(b);
+      if (b.disabled) action.insertAdjacentHTML('beforeend', `<span class="raison">${!lien.branche ? 'branche ton badge pour installer' : 'son logiciel ne sait pas encore installer'}</span>`);
+    }
+    return d;
+  }
+
+  function afficher() {
+    for (const b of $('rayons').children) b.setAttribute('aria-pressed', b.textContent === rayon);
+    const zone = $('contenu');
+    zone.textContent = '';
+    const groupes = rayon === 'tout' ? ['anti-stress', 'jeux', 'outils', 'à installer'] : [rayon];
+    for (const g of groupes) {
+      const titres = { 'anti-stress':['anti-stress', 'à toucher sans réfléchir.'], jeux:['jeux', 'des parties courtes, au doigt.'],
+        outils:['outils', 'ce qui sert tous les jours.'], 'à installer':['à installer', 'les premières applis du kit de développement. d\'autres arriveront avec la boutique.'] };
+      zone.insertAdjacentHTML('beforeend', `<h2>${titres[g][0]}</h2><p>${titres[g][1]}</p>`);
+      const grille = document.createElement('div');
+      grille.className = 'grille';
+      APPLIS.filter(a => a.rayon === g).forEach(a => grille.appendChild(carte(a)));
+      zone.appendChild(grille);
+      if (g === 'jeux') zone.insertAdjacentHTML('beforeend', `<p id="autres"><b>et ${AUTRES.length} autres, déjà dedans :</b> ${AUTRES.join(', ')}.</p>`);
+    }
+  }
+
+  BadgeUSB.ecouter(e => {
+    lien = e;
+    $('lien').classList.toggle('vu', e.branche);
+    $('lien').querySelector('span').textContent = e.branche ? (e.test ? 'badge simulé branché' : 'badge branché') : 'aucun badge branché';
+    afficher();
+  });
+  document.body.append(BadgeUSB.panneauTest());
+</script>
+<script src="relief.js"></script>
+<script src="ombres.js"></script>
+</body>
+</html>

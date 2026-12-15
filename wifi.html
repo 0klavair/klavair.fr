@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge : son wi-fi</title>
+<!-- Maquette de la page que le badge servirait lui-même après le QR code. Tout tient dans ce fichier
+     (le badge n'aura pas internet à ce moment-là). Rien n'est envoyé : les réseaux sont des exemples. -->
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Interphases', system-ui, sans-serif; background:#fff; color:#0d0d0d; min-height:100dvh;
+    padding:calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));}
+  main{max-width:420px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
+  .note{background:#fff6cc; font-size:13px; line-height:1.35; padding:8px 12px; border-radius:10px;}
+  h1{font-size:clamp(34px,10vw,44px); line-height:1; letter-spacing:-.01em;}
+  p{font-size:15px; line-height:1.4; color:#55554f;}
+  fieldset{border:1.5px solid #0d0d0d; box-shadow:0 18px 34px -18px #0006;}
+  legend{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);}
+  .reseau{display:flex; align-items:center; gap:12px; min-height:52px; padding:0 14px; border-bottom:1px solid #e6e6e2; font-size:17px; cursor:pointer;}
+  .reseau:last-child{border-bottom:0;}
+  .reseau input{appearance:none; width:16px; height:16px; flex:none; border-radius:3px; background:#d6d6d1;}
+  .reseau input:checked{background:var(--c); rotate:45deg;}
+  .reseau:has(input:checked){background:#0d0d0d; color:#fff;}
+  .reseau small{margin-left:auto; font-size:12px; opacity:.6;}
+  label.champ{display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700;}
+  .ligne{display:flex; gap:8px;}
+  input.texte{flex:1; min-width:0; height:50px; padding:0 14px; font:inherit; font-size:17px; border:1.5px solid #0d0d0d; border-radius:0; background:#fff;}
+  button{font:700 16px/1.2 'Interphases', system-ui, sans-serif; border:0; cursor:pointer; background:#f0f0ee; color:#0d0d0d; min-height:50px; padding:0 16px;}
+  button.envoyer{background:#0d0d0d; color:#fff; min-height:56px; font-size:19px; box-shadow:0 6px 0 #3b3b40, 0 14px 22px #0003;}
+  button.envoyer:disabled{background:#8a8a85; box-shadow:none;}
+  :focus-visible{outline:3px solid #00c2ff; outline-offset:2px;}
+  #etat{min-height:22px; font-weight:700; font-size:15px; line-height:1.4;}
+  #etat.rate{color:#c4122f;} #etat.reussi{color:#0a7a3d;}
+  [hidden]{display:none !important;}
+</style>
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<main>
+  <p class="note">maquette : les réseaux sont des exemples et rien n'est envoyé. n'y tape pas ton vrai mot de passe.</p>
+  <h1>son wi-fi.</h1>
+  <p>tu es connecté à ton badge. choisis le réseau de chez toi : il s'en souviendra.</p>
+  <form id="f" autocomplete="off">
+    <main>
+      <fieldset>
+        <legend>réseau</legend>
+        <label class="reseau" style="--c:#ff7a1a"><input type="radio" name="reseau" value="Maison" checked>Maison<small>fort</small></label>
+        <label class="reseau" style="--c:#00c2ff"><input type="radio" name="reseau" value="Voisins-5G">Voisins-5G<small>moyen</small></label>
+        <label class="reseau" style="--c:#8bd100"><input type="radio" name="reseau" value="Café" data-ouvert>Café<small>sans mot de passe</small></label>
+        <label class="reseau" style="--c:#8e6bff"><input type="radio" name="reseau" value="" data-autre>un autre réseau<small>caché</small></label>
+      </fieldset>
+      <label class="champ" id="autre" hidden>nom du réseau<input class="texte" id="nom" maxlength="32"></label>
+      <label class="champ" id="secret">mot de passe
+        <span class="ligne"><input class="texte" id="mdp" type="password" maxlength="63" autocapitalize="off" spellcheck="false">
+        <button type="button" id="voir" aria-pressed="false">voir</button></span>
+      </label>
+      <button class="envoyer" type="submit">connecter le badge</button>
+      <p id="etat" role="status"></p>
+      <button type="button" id="refus">voir ce qui s'affiche si le mot de passe est faux</button>
+    </main>
+  </form>
+</main>
+<script>
+  const f = document.getElementById('f'), etat = document.getElementById('etat'), mdp = document.getElementById('mdp'), envoyer = f.querySelector('.envoyer');
+  const choisi = () => f.querySelector('[name=reseau]:checked');
+  const dire = (texte, genre = '') => { etat.textContent = texte; etat.className = genre; };
+  f.addEventListener('change', e => {
+    if (e.target.name !== 'reseau') return;
+    document.getElementById('autre').hidden = !('autre' in e.target.dataset);
+    document.getElementById('secret').hidden = 'ouvert' in e.target.dataset;
+    dire('');
+  });
+  document.getElementById('voir').onclick = e => {
+    const montrer = mdp.type === 'password';
+    mdp.type = montrer ? 'text' : 'password';
+    e.target.textContent = montrer ? 'cacher' : 'voir';
+    e.target.setAttribute('aria-pressed', montrer);
+  };
+  function essayer(rate) {
+    const r = choisi(), nom = 'autre' in r.dataset ? document.getElementById('nom').value.trim() : r.value;
+    if (!nom) return dire('écris le nom du réseau.', 'rate');
+    if (!('ouvert' in r.dataset) && mdp.value.length < 8 && !rate) return dire('un mot de passe wi-fi fait au moins 8 caractères.', 'rate');
+    envoyer.disabled = true;
+    dire(`le badge essaie « ${nom} »…`);
+    setTimeout(() => {
+      envoyer.disabled = false;
+      if (rate) return dire('mot de passe refusé. vérifie les majuscules et réessaie.', 'rate');
+      dire(`il est connecté. reviens sur « ${nom} » : son adresse s'affiche sur son écran pour le régler.`, 'reussi');
+    }, 1600);
+  }
+  f.addEventListener('submit', e => { e.preventDefault(); essayer(false); });
+  document.getElementById('refus').onclick = () => essayer(true);
+</script>
+</body>
+</html>

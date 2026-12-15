@@ -1,0 +1,155 @@
+// Liaison avec le badge, partagée par toutes les pages : vraie carte en USB (Web Serial), ou badge simulé (mode test).
+//
+// Protocole (brouillon de site_proto/dev.html) : une ligne JSON par message, 115200 bauds.
+//   {"op":"hello"}                      -> {"ok":true, nom, version, serie, premiere, visage, applis:[id]}
+//   {"op":"visage","visage":{...}}      -> {"ok":true}
+//   {"op":"installer","id":"..."}        -> {"ok":true}      {"op":"retirer","id":"..."} -> {"ok":true}
+// Le logiciel du badge ne répond pas encore à ces messages : seul le mode test les joue en entier.
+'use strict';
+const BadgeUSB = (() => {
+  const ESPRESSIF = 0x303a;
+  const ecouteurs = new Set();
+  let port = null, lecteur = null, tampon = '', attentes = [];
+  let info = null;        // réponse à hello, null si muet ou débranché
+  let branche = false;
+
+  // ---- mode test : un faux badge gardé dans le navigateur, pour essayer sans carte ----
+  const ETAT_NEUF = { premiere:true, visage:null, applis:[], serie:'TEST-0001' };
+  const lireTest = () => JSON.parse(localStorage.getItem('badge_test') || 'null');   // { actif, branche, etat }
+  const ecrireTest = t => { localStorage.setItem('badge_test', JSON.stringify(t)); signaler(); };
+  function repondreTest(m) {
+    const t = lireTest(), e = t.etat;
+    if (m.op === 'hello') return { ok:true, nom:'badge', version:'0.3 (simulé)', serie:e.serie, premiere:e.premiere, visage:e.visage, applis:e.applis };
+    if (m.op === 'visage') { e.visage = m.visage; e.premiere = false; }
+    else if (m.op === 'installer') e.applis = [...new Set([...e.applis, m.id])];
+    else if (m.op === 'retirer') e.applis = e.applis.filter(id => id !== m.id);
+    else return { ok:false, err:'op' };
+    ecrireTest(t);
+    return { ok:true };
+  }
+
+  function signaler() {
+    const t = lireTest();
+    if (t?.actif) { branche = !!t.branche; info = branche ? repondreTest({ op:'hello' }) : null; }
+    for (const f of ecouteurs) f(etat());
+  }
+  const etat = () => ({ branche, info, test:!!lireTest()?.actif, reel:!!port, possible:possible() });
+  const possible = () => !!lireTest()?.actif || ('serial' in navigator && isSecureContext);
+
+  // ---- vraie carte ----
+  async function lire() {
+    const decodeur = new TextDecoder();
+    while (port?.readable) {
+      lecteur = port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await lecteur.read();
+          if (done) break;
+          tampon += decodeur.decode(value, { stream:true });
+          let fin;
+          while ((fin = tampon.indexOf('\n')) >= 0) {
+            const ligne = tampon.slice(0, fin).trim();
+            tampon = tampon.slice(fin + 1);
+            if (!ligne.startsWith('{')) continue;  // ses journaux de démarrage passent aussi par là
+            try { attentes.shift()?.(JSON.parse(ligne)); } catch {}
+          }
+        }
+      } catch { break; } finally { lecteur.releaseLock(); }
+    }
+  }
+
+  async function demander(message, delai = 1500) {
+    if (lireTest()?.actif) {
+      await new Promise(r => setTimeout(r, 180));  // un badge met un peu de temps à répondre
+      return lireTest().branche ? repondreTest(message) : null;
+    }
+    if (!port) return null;
+    const w = port.writable.getWriter();
+    await w.write(new TextEncoder().encode(JSON.stringify(message) + '\n'));
+    w.releaseLock();
+    return new Promise(ok => {
+      const rep = m => { clearTimeout(t); ok(m); };
+      const t = setTimeout(() => { attentes = attentes.filter(a => a !== rep); ok(null); }, delai);
+      attentes.push(rep);
+    });
+  }
+
+  async function ouvrir(p) {
+    try {
+      await p.open({ baudRate:115200 });
+      // ne pas tirer sur les lignes de contrôle : sur l'ESP32-S3 elles redémarrent la puce
+      await p.setSignals?.({ dataTerminalReady:false, requestToSend:false }).catch(() => {});
+    } catch {
+      throw new Error('occupe');
+    }
+    port = p;
+    branche = true;
+    lire();
+    info = await demander({ op:'hello' });
+    signaler();
+  }
+
+  // bouton « chercher mon badge » : seule une action du visiteur peut ouvrir la liste des appareils
+  async function chercher() {
+    const t = lireTest();
+    if (t?.actif) { ecrireTest({ ...t, branche:true }); return etat(); }
+    if (!possible()) throw new Error('impossible');
+    await ouvrir(await navigator.serial.requestPort({ filters:[{ usbVendorId:ESPRESSIF }] }));
+    return etat();
+  }
+
+  async function deconnecter() {
+    const t = lireTest();
+    if (t?.actif) return ecrireTest({ ...t, branche:false });
+    try { await lecteur?.cancel(); } catch {}
+    try { await port?.close(); } catch {}
+    port = null; branche = false; info = null;
+    signaler();
+  }
+
+  if ('serial' in navigator && isSecureContext) {
+    // autorisé lors d'une visite précédente : reconnu dès qu'il est branché
+    navigator.serial.addEventListener('connect', e => !port && !lireTest()?.actif && ouvrir(e.target).catch(() => {}));
+    navigator.serial.addEventListener('disconnect', e => { if (e.target === port) { port = null; branche = false; info = null; signaler(); } });
+    navigator.serial.getPorts().then(p => p[0] && !port && !lireTest()?.actif && ouvrir(p[0]).catch(() => {}));
+  }
+  addEventListener('storage', e => e.key === 'badge_test' && signaler());  // autre onglet
+
+  const test = {
+    actif: () => !!lireTest()?.actif,
+    activer(oui) { ecrireTest(oui ? { actif:true, branche:false, etat:{ ...ETAT_NEUF } } : null); if (!oui) localStorage.removeItem('badge_test'), signaler(); },
+    brancher(oui) { const t = lireTest(); if (t) ecrireTest({ ...t, branche:oui }); },
+    remettreANeuf() { const t = lireTest(); if (t) ecrireTest({ ...t, etat:{ ...ETAT_NEUF } }); },
+  };
+
+  // petit panneau « mode test », à poser sur n'importe quelle page : document.body.append(BadgeUSB.panneauTest())
+  function panneauTest() {
+    const p = document.createElement('div');
+    p.className = 'mode-test';
+    const style = document.createElement('style');
+    style.textContent = `.mode-test{position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+      font:700 11px/1 Interphases,sans-serif; background:#ffd84d; color:#111; border-radius:100px; padding:4px; box-shadow:0 2px 10px #0003; max-width:calc(100vw - 24px);}
+      .mode-test[data-actif="false"]{background:#f0f0ee; color:#555;}
+      .mode-test button{font:inherit; border:0; border-radius:100px; padding:0 11px; min-height:30px; cursor:pointer; background:#111; color:#fff;}
+      .mode-test[data-actif="false"] button{background:#fff; color:#111;}
+      .mode-test span{padding:0 4px;}`;
+    p.append(style);
+    const maj = () => {
+      const t = lireTest();
+      p.dataset.actif = !!t?.actif;
+      p.querySelectorAll('button, span').forEach(e => e.remove());
+      const bouton = (texte, f) => p.appendChild(Object.assign(document.createElement('button'), { type:'button', textContent:texte, onclick:f }));
+      if (!t?.actif) return bouton('mode test', () => test.activer(true));
+      p.appendChild(Object.assign(document.createElement('span'), { textContent:'test' }));
+      bouton(t.branche ? 'débrancher' : 'brancher', () => test.brancher(!t.branche));
+      bouton('à neuf', () => test.remettreANeuf()).title = 'badge simulé remis comme sorti de la boîte';
+      bouton('×', () => test.activer(false)).setAttribute('aria-label', 'quitter le mode test');
+    };
+    ecouteurs.add(maj);
+    maj();
+    return p;
+  }
+
+  setTimeout(signaler, 0);
+  return { chercher, deconnecter, demander, etat, test, panneauTest, ecouter:f => (ecouteurs.add(f), f(etat())) };
+})();

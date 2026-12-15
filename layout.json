@@ -1,0 +1,42 @@
+{
+  "largeur": 4570,
+  "items": [
+    {
+      "type": "texte",
+      "texte": "badge",
+      "taille": 400,
+      "x": 1588,
+      "y": 90
+    },
+    {
+      "type": "badge",
+      "forme": "G",
+      "finition": "chrome",
+      "vue": "trois_quarts",
+      "h": 1025.3333740234375,
+      "x": 1170,
+      "y": 289,
+      "ecran": "yeux_bleus"
+    },
+    {
+      "type": "badge",
+      "forme": "L",
+      "finition": "chrome",
+      "vue": "trois_quarts",
+      "h": 893.4701326921653,
+      "x": 2504,
+      "y": 401,
+      "ecran": "menu"
+    },
+    {
+      "type": "badge",
+      "forme": "N10_etoile",
+      "finition": "chrome",
+      "vue": "trois_quarts",
+      "h": 1042.7084805816146,
+      "x": 1837,
+      "y": 280,
+      "ecran": "yeux"
+    }
+  ]
+}

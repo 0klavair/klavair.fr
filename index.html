@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge</title>
+<style>
+  /* TT Interphases Pro TRIAL : licence perso uniquement, acheter la licence avant publication */
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%; overflow:hidden; background:#fff; color:#0d0d0d; font-family:'Interphases',sans-serif; font-weight:500;}
+  a{color:inherit; text-decoration:none; touch-action:manipulation;}
+  a:focus-visible{outline:2px dashed #0d0d0d; outline-offset:6px; border-radius:100px;}
+
+  header{position:fixed; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; padding:16px max(18px,3vw); z-index:5;}
+  .marque{font-weight:900; font-size:22px; letter-spacing:-.02em;}
+  #lien{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#6b6b66; background:#f0f0ee; border-radius:100px; padding:9px 14px;}
+  #lien i{width:9px; height:9px; border-radius:50%; background:#c9c9c4;}
+  #lien.vu{color:#0d0d0d;} #lien.vu i{background:#20c060; box-shadow:0 0 10px #20c060;}
+
+  main{height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:min(2.4vh,26px); padding:64px 16px 24px; text-align:center;}
+  h1{font-weight:900; font-size:clamp(34px,min(6vw,7.4vh),104px); line-height:.95; letter-spacing:-.035em; margin:0; max-width:14em; text-wrap:balance;}
+  #scene{flex:1; min-height:0; width:100%; display:flex; justify-content:center; align-items:center; container-type:size;}
+  #scene .badge{height:min(100cqh, 124cqw); cursor:pointer; transform-origin:50% 8%; animation:arrive .8s cubic-bezier(.2,1.4,.4,1) backwards, flotte 5s ease-in-out .8s infinite;}
+  @keyframes arrive{from{translate:0 -60vh; rotate:-14deg}}
+  @keyframes flotte{50%{translate:0 -10px; rotate:-1.4deg}}
+  #scene .badge.saute{animation:saute .45s cubic-bezier(.3,1.7,.5,1);}
+  @keyframes saute{35%{scale:1.06 .94; translate:0 -12px} 70%{scale:.97 1.03}}
+
+  /* trois bulles, comme les trois choix du menu du badge */
+  nav{display:flex; justify-content:center; gap:clamp(14px,4vw,64px); flex:none;}
+  nav a{display:flex; flex-direction:column; align-items:center; gap:10px; font-weight:700; font-size:clamp(13px,1.2vw,18px); width:clamp(92px,11vw,170px); border-radius:24px;
+    animation:surgit .5s cubic-bezier(.3,1.8,.5,1) backwards; animation-delay:calc(var(--n) * 90ms + .35s);}
+  @keyframes surgit{from{scale:0; rotate:-25deg}}
+  nav i{width:clamp(64px,9.4vh,104px); aspect-ratio:1; border-radius:50%; background:var(--c); display:grid; place-items:center; transition:scale .22s cubic-bezier(.3,2,.5,1), box-shadow .2s;}
+  nav svg{width:44%; height:44%; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+  nav a:hover i, nav a:focus-visible i, nav a.actif i{scale:1.12; box-shadow:0 0 0 4px #fff, 0 0 0 7px var(--c);}
+  nav a:active i{scale:.9;}
+  #acheter{flex:none; background:#0d0d0d; color:#fff; font-weight:700; font-size:clamp(17px,1.5vw,22px); border-radius:100px; padding:clamp(16px,2vh,22px) clamp(30px,3vw,52px); margin-top:4px;
+    animation:surgit .5s cubic-bezier(.3,1.8,.5,1) .7s backwards;}
+
+  /* au départ vers une page : sa couleur inonde l'écran depuis la bulle */
+  .flot{position:fixed; z-index:30; border-radius:50%; translate:-50% -50%; width:20px; height:20px; pointer-events:none; transition:scale .42s cubic-bezier(.6,0,.4,1);}
+
+  @media (max-aspect-ratio:1/1){ main{padding-bottom:58px; gap:14px;} #acheter{width:min(100%,380px);} nav{width:100%; justify-content:space-around; gap:6px;} }
+  @media (max-height:520px){ #scene{padding-top:10px;} main{gap:8px; padding-top:50px; padding-bottom:10px;} h1{font-size:24px;} nav i{width:46px;} nav a{gap:4px; font-size:12px;} #acheter{padding:10px 24px; font-size:15px;} }
+</style>
+<link rel="stylesheet" href="relief.css">
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<header>
+  <span class="marque">badge</span>
+  <a id="lien" href="configurer.html"><i></i><span>aucun badge branché</span></a>
+</header>
+
+<main>
+  <h1>un petit être pour tes clés.</h1>
+  <div id="scene"><div class="badge" role="img" aria-label="le badge"></div></div>
+  <nav aria-label="autres entrées"></nav>
+  <a id="acheter" href="recit.html#0">découvrir et réserver le mien →</a>
+</main>
+
+<script src="ecrans.js"></script>
+<script src="badge-usb.js"></script>
+<script src="version.js"></script>
+<script>
+  'use strict';
+  // icônes : jeu Lucide (licence ISC), le même que dans le firmware
+  const CHOIX = [
+    { nom:'ma commande', couleur:'#9b5bff', lien:'commande.html', traits:['m7.5 4.27 9 5.15', 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z', 'm3.3 7 8.7 5 8.7-5', 'M12 22V12'] },
+    { nom:'applications', couleur:'#1aa9f0', lien:'applis.html', traits:['M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z', 'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z'] },
+    { nom:'configurer', couleur:'#12b357', lien:'configurer.html', traits:['M11 7a1 1 0 1 1-2 0a1 1 0 1 1 2 0', 'M5 20a1 1 0 1 1-2 0a1 1 0 1 1 2 0', 'M4.7 19.3 19 5', 'm21 3-3 1 2 2Z', 'M9.26 7.68 5 12l2 5', 'm10 14 5 2 3.5-3.5', 'm18 12 1-1 1 1-1 1Z'] },
+  ];
+  const calme = matchMedia('(prefers-reduced-motion:reduce)').matches && localStorage.getItem('badge_calme') === '1';
+  const garde = JSON.parse(localStorage.getItem('badge_mien') || 'null');
+  const choix = { forme:'N10_etoile', peau:'chrome', ...JSON.parse(localStorage.getItem('badge_choix') || '{}'), ...(garde?.choix ?? {}) };
+  if (!['N10_etoile', 'G', 'L', 'N1_galet'].includes(choix.forme)) choix.forme = 'N10_etoile';
+  Object.assign(Ecrans.reglage.perso, choix);
+  Ecrans.reglage.eveil = 1;
+
+  // ---- son écran : son visage ; quand on vise une bulle, il la montre ----
+  let vise = null, depuis = 0;
+  Ecrans.DESSINS.accueil = (x, t, a) => {
+    Ecrans.DESSINS.perso(x, t, a);
+    if (vise === null) return;
+    const T = Ecrans.T, c = CHOIX[vise], p = Math.min(1, (performance.now() - depuis) / 260), k = 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2;
+    x.fillStyle = c.couleur; x.beginPath(); x.arc(T / 2, T / 2, T * .75 * Math.max(0, k), 0, 7); x.fill();
+    x.save();
+    x.translate(T / 2, T / 2 - 16); x.scale(5 * k, 5 * k); x.translate(-12, -12);
+    x.strokeStyle = '#fff'; x.lineWidth = 2; x.lineCap = x.lineJoin = 'round';
+    for (const d of c.traits) x.stroke(new Path2D(d));
+    x.restore();
+    x.fillStyle = '#fff'; x.font = '900 28px Interphases, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(c.nom, T / 2, T * .73);
+  };
+  const el = document.querySelector('#scene .badge');
+  Ecrans.badge(el);
+  el.forme = choix.forme;
+  Ecrans.poser(el, choix.forme, choix.peau, 'face', 'accueil');
+  Ecrans.auto(el);
+  addEventListener('pointermove', e => {  // ses yeux suivent le pointeur
+    const r = el.getBoundingClientRect(), borne = v => Math.max(-1, Math.min(1, v));
+    el.regard = { x:borne((e.clientX - r.left - r.width / 2) / (innerWidth * .28)), y:borne((e.clientY - r.top - r.height * .65) / (innerHeight * .3)) };
+  });
+  function sauter() { el.classList.remove('saute'); void el.offsetWidth; el.classList.add('saute'); }
+  el.onclick = () => { sauter(); el.parle = true; setTimeout(() => el.parle = false, 700); };
+
+  function viser(k) {
+    if (vise === k) return;
+    vise = k; depuis = performance.now();
+    if (k !== null) sauter();
+  }
+  function partir(e, couleur, lien) {
+    if (calme || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    const r = (e.currentTarget.querySelector('i') ?? e.currentTarget).getBoundingClientRect();
+    const flot = Object.assign(document.createElement('div'), { className:'flot' });
+    Object.assign(flot.style, { left:r.left + r.width / 2 + 'px', top:r.top + r.height / 2 + 'px', background:couleur });
+    document.body.appendChild(flot);
+    requestAnimationFrame(() => requestAnimationFrame(() => flot.style.scale = Math.hypot(innerWidth, innerHeight) / 8));
+    setTimeout(() => location.href = lien, 430);
+  }
+  CHOIX.forEach((c, k) => {
+    const a = Object.assign(document.createElement('a'), { href:c.lien });
+    a.style.setProperty('--c', c.couleur); a.style.setProperty('--n', k);
+    a.innerHTML = `<i><svg viewBox="0 0 24 24">${c.traits.map(d => `<path d="${d}"/>`).join('')}</svg></i><span>${c.nom}</span>`;
+    a.onpointerenter = a.onfocus = () => viser(k);
+    a.onpointerleave = a.onblur = () => viser(null);
+    a.onclick = e => { viser(k); partir(e, c.lien === 'configurer.html' ? '#000' : c.couleur, c.lien); };
+    document.querySelector('nav').appendChild(a);
+  });
+  document.getElementById('acheter').onclick = e => partir(e, '#fff', 'recit.html#0');
+  addEventListener('pageshow', () => { document.querySelectorAll('.flot').forEach(f => f.remove()); viser(null); });  // retour arrière
+
+  BadgeUSB.ecouter(e => {  // le badge branché se voit dès l'accueil
+    const lien = document.getElementById('lien');
+    lien.classList.toggle('vu', e.branche);
+    lien.querySelector('span').textContent = e.branche ? (e.test ? 'badge simulé branché' : 'badge branché') : 'aucun badge branché';
+    document.querySelector('nav a:last-child')?.classList.toggle('actif', e.branche);
+  });
+  document.body.append(BadgeUSB.panneauTest());
+</script>
+<script src="relief.js"></script>
+<script src="ombres.js"></script>
+</body>
+</html>

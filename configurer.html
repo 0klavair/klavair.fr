@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge — configurer le mien</title>
+<style>
+  /* TT Interphases Pro TRIAL : licence perso uniquement, acheter la licence avant publication */
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; min-height:100%; background:#000; color:#f4f2ea; font-family:'Interphases',sans-serif; font-weight:500;}
+  body{animation:noir .5s ease-out both;}
+  @keyframes noir{from{opacity:0}}
+  button{font:inherit; font-weight:700; cursor:pointer; border:0; border-radius:100px; background:#f4f2ea; color:#000; padding:14px 26px; font-size:17px; touch-action:manipulation;}
+  button.discret{background:#1c1c1e; color:#f4f2ea;}
+  button:disabled{opacity:.35; cursor:default;}
+  button:focus-visible{outline:3px solid #00e5ff; outline-offset:3px;}
+  a{color:inherit;}
+
+  header{display:flex; justify-content:space-between; align-items:center; padding:18px max(20px,3vw);}
+  header a{font-weight:700; font-size:14px; text-decoration:none; color:#8a8a85;}
+  header a:hover{color:#f4f2ea;}
+  #etat-lien{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:#8a8a85;}
+  #etat-lien i{width:9px; height:9px; border-radius:50%; background:#3a3a3d;}
+  #etat-lien.vu i{background:#5ce08a; box-shadow:0 0 12px #5ce08a;}
+
+  main{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4vw; align-items:center; max-width:1300px; margin:0 auto; padding:2vh max(20px,4vw) 6vh; min-height:calc(100dvh - 70px);}
+  #photo{display:flex; justify-content:center; align-items:center; position:relative;}
+  #photo .badge{height:min(62vh,520px); transition:filter .6s, opacity .6s;}
+  #photo.absent .badge{filter:brightness(.35) saturate(.4); opacity:.8;}
+  #photo::after{content:""; position:absolute; inset:auto 18% 2%; height:8%; border-radius:50%; background:radial-gradient(#00e5ff55, transparent 70%); opacity:0; transition:opacity .6s;}
+  #photo.present::after{opacity:1;}
+
+  h1{font-weight:900; font-size:clamp(34px,4.6vw,72px); line-height:1; letter-spacing:-.025em; margin:0 0 14px;}
+  .sous{font-size:clamp(16px,1.3vw,20px); line-height:1.4; color:#a8a8a2; margin:0 0 30px; max-width:34em;}
+  ol{list-style:none; margin:0 0 30px; padding:0; display:grid; gap:10px;}
+  ol li{display:grid; grid-template-columns:34px 1fr; gap:14px; align-items:start; padding:14px 16px; border-radius:16px; background:#0f0f10; border:1px solid #1f1f22; color:#8a8a85; transition:background .3s, color .3s, border-color .3s;}
+  ol li b{display:block; color:inherit; font-size:17px; margin-bottom:3px;}
+  ol li span{font-size:14px; line-height:1.35;}
+  ol li em{font-style:normal; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; border:2px solid #3a3a3d; font-weight:900; font-size:14px;}
+  ol li.ici{background:#161618; border-color:#3a3a3d; color:#f4f2ea;}
+  ol li.ici em{border-color:#f4f2ea;}
+  ol li.fait{color:#f4f2ea;} ol li.fait em{background:#5ce08a; border-color:#5ce08a; color:#000;}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  #message{margin:18px 0 0; min-height:1.4em; font-size:15px; line-height:1.4; color:#a8a8a2;}
+  #message.bon{color:#5ce08a;} #message.mal{color:#ff7e7e;}
+  #fiche-badge{display:none; grid-template-columns:auto 1fr; gap:4px 16px; font-size:14px; margin:0 0 24px; padding:14px 16px; border-radius:14px; background:#0f0f10; border:1px solid #1f1f22;}
+  #fiche-badge.visible{display:grid;}
+  #fiche-badge dt{color:#8a8a85;} #fiche-badge dd{margin:0; font-weight:700;}
+
+  /* réglage du visage, une fois branché */
+  #perso{display:none; background:#f4f2ea; color:#0d0d0d; border-radius:20px; padding:16px; margin:0 0 20px; flex-direction:column; gap:12px;}
+  #perso.visible{display:flex;}
+  #perso button{background:#e4e2da; color:#0d0d0d; font-size:14px; padding:8px 12px;}
+  #perso button[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
+  #onglets{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+  .volet{display:flex; flex-direction:column; gap:10px;} .volet[hidden]{display:none;}
+
+  /* branché : les étapes se resserrent pour laisser la place au réglage */
+  body.branche .sous{display:none;}
+  body.branche ol{grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:16px;}
+  body.branche ol li{grid-template-columns:24px 1fr; gap:8px; padding:9px 10px; align-items:center;}
+  body.branche ol li span{display:none;} body.branche ol li b{font-size:14px; margin:0;}
+  body.branche ol li em{width:22px; height:22px; font-size:11px;}
+  body.branche #fiche-badge{margin-bottom:14px; padding:10px 14px;}
+  body.branche h1{font-size:clamp(30px,3.2vw,52px);}
+  @media (max-width:820px){
+    main{grid-template-columns:1fr; gap:0; padding-top:0;}
+    #photo .badge{height:min(36vh,300px);}
+    h1{text-align:left;}
+  }
+
+  /* menus carrés et sobres */
+  #perso, ol li, #fiche-badge, button{border-radius:0;}
+  #perso button{border-radius:0;}
+</style>
+<link rel="stylesheet" href="relief.css">
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<header>
+  <a href="index.html">← menu</a>
+  <div id="etat-lien" role="status"><i></i><span>aucun badge branché</span></div>
+</header>
+
+<main>
+  <div id="photo" class="absent"><div class="badge" role="img" aria-label="ton badge"></div></div>
+
+  <section>
+    <h1>configure ton badge.</h1>
+    <p class="sous">branche-le à cet ordinateur. on le reconnaît, puis tu règles son visage ici.</p>
+
+    <ol>
+      <li data-etape="1"><em>1</em><div><b>branche-le</b><span>avec un câble USB‑C qui transporte les données (certains ne font que charger).</span></div></li>
+      <li data-etape="2"><em>2</em><div><b>autorise l'accès</b><span>le navigateur te montre les appareils branchés : choisis ton badge.</span></div></li>
+      <li data-etape="3"><em>3</em><div><b>règle-le</b><span>son visage part directement dans le badge.</span></div></li>
+    </ol>
+
+    <dl id="fiche-badge"></dl>
+    <div id="perso" aria-label="visage du badge">
+      <div id="onglets"><button data-volet="yeux" aria-pressed="true">yeux</button><button data-volet="couleur" aria-pressed="false">couleur</button></div>
+      <div class="volet" data-volet="yeux" id="choix-yeux"></div>
+      <div class="volet" data-volet="couleur" id="choix-couleur" hidden></div>
+    </div>
+
+    <div class="actions">
+      <button id="chercher">chercher mon badge</button>
+      <button id="envoyer" hidden>envoyer au badge</button>
+      <button id="debrancher" class="discret" hidden>déconnecter</button>
+    </div>
+    <p id="message" aria-live="polite"></p>
+  </section>
+</main>
+
+<script src="ecrans.js"></script>
+<script src="perso.js"></script>
+<script src="badge-usb.js"></script>
+<script>
+  'use strict';
+  // ---- le badge, tel que le visiteur l'a choisi sur le site ----
+  const garde = JSON.parse(localStorage.getItem('badge_mien') || 'null');
+  const choix = { forme:'N10_etoile', peau:'chrome', ...JSON.parse(localStorage.getItem('badge_choix') || '{}'), ...(garde?.choix ?? {}) };
+  for (const [cle, valeur] of Object.entries(Perso.DEFAUT)) choix[cle] ??= valeur;
+  if (!['N10_etoile', 'G', 'L', 'N1_galet'].includes(choix.forme)) choix.forme = 'N10_etoile';
+  const el = document.querySelector('#photo .badge');
+  Ecrans.badge(el);
+  el.forme = choix.forme;
+  el.perso = choix;
+  Ecrans.reglage.perso = choix;
+  Ecrans.reglage.eveil = 0;
+  Ecrans.poser(el, choix.forme, choix.peau, 'face', 'eteint');
+  Ecrans.auto(el);
+
+  const $ = id => document.getElementById(id);
+  const etapes = [...document.querySelectorAll('ol li')];
+  function etape(n) { etapes.forEach((li, k) => { li.classList.toggle('fait', k + 1 < n); li.classList.toggle('ici', k + 1 === n); }); }
+  function dire(texte, ton = '') { $('message').textContent = texte; $('message').className = ton; }
+  etape(1);
+
+  // ---- liaison : badge-usb.js (vraie carte en Web Serial, ou badge simulé en mode test) ----
+  let vu = false;
+  function presenter(e) {
+    $('photo').className = e.branche ? 'present' : 'absent';
+    document.body.classList.toggle('branche', e.branche);
+    $('etat-lien').classList.toggle('vu', e.branche);
+    $('etat-lien').querySelector('span').textContent = e.branche ? (e.test ? 'badge simulé branché' : 'badge branché') : 'aucun badge branché';
+    Ecrans.poser(el, choix.forme, choix.peau, 'face', e.branche ? 'perso' : 'eteint');
+    Ecrans.reglage.eveil = e.branche ? 1 : 0;
+    $('chercher').hidden = e.branche;
+    $('chercher').disabled = !e.possible;
+    $('envoyer').hidden = $('debrancher').hidden = !e.branche;
+    $('perso').classList.toggle('visible', e.branche);
+    $('fiche-badge').classList.toggle('visible', e.branche);
+    if (!e.branche) {
+      etape(1);
+      if (vu) dire('badge débranché.');
+      else if (!e.possible) dire(/iPhone|iPad|iPod/.test(navigator.userAgent) || !('serial' in navigator)
+        ? 'ce navigateur ne sait pas parler à un appareil USB. ouvre cette page sur un ordinateur, avec Chrome ou Edge. (ou essaie le mode test, en bas)'
+        : 'cette page doit être ouverte en https pour accéder à l\'USB.', 'mal');
+      vu = false;
+      return;
+    }
+    const nouveau = !vu;
+    vu = true;
+    etape(3);
+    const i = e.info;
+    const lignes = [['appareil', e.test ? 'badge simulé (mode test)' : 'ESP32‑S3 · USB Espressif']];
+    if (i) {
+      lignes.unshift(['nom', i.nom ?? 'badge']);
+      if (i.version) lignes.push(['logiciel', i.version]);
+      if (i.serie) lignes.push(['numéro', i.serie]);
+      if (nouveau && i.visage) { Object.assign(choix, i.visage); majVisage(); }
+      if (nouveau) dire(i.premiere ? 'bonjour ! c\'est la première fois qu\'il est branché. choisis son visage.'
+        : 'te revoilà. il porte le visage que tu lui as donné.', 'bon');
+    } else if (nouveau) dire('badge trouvé, mais son logiciel ne répond pas encore à cette page : le réglage par USB arrive avec une prochaine version.');
+    $('fiche-badge').innerHTML = lignes.map(([a, b]) => `<dt>${a}</dt><dd>${String(b).replace(/[<&]/g, '')}</dd>`).join('');
+    $('envoyer').disabled = !i;
+    $('envoyer').title = i ? '' : 'son logiciel ne sait pas encore recevoir un visage';
+  }
+
+  $('chercher').onclick = async () => {
+    etape(2);
+    try { await BadgeUSB.chercher(); }
+    catch (err) {
+      etape(1);
+      dire(err.message === 'occupe' ? 'impossible d\'ouvrir le badge : un autre programme l\'utilise peut-être (moniteur série, Arduino…).'
+        : 'aucun badge choisi. vérifie qu\'il est branché avec un câble de données, puis réessaie.', 'mal');
+    }
+  };
+  $('debrancher').onclick = async () => { await BadgeUSB.deconnecter(); dire('badge déconnecté. tu peux le débrancher.'); };
+  $('envoyer').onclick = async () => {
+    const visage = Object.fromEntries(Object.keys(Perso.DEFAUT).map(k => [k, choix[k]]));
+    const r = await BadgeUSB.demander({ op:'visage', visage });
+    dire(r?.ok ? 'c\'est dans le badge.' : 'il n\'a pas confirmé. reste branché et réessaie.', r?.ok ? 'bon' : 'mal');
+  };
+
+  // ---- visage, le même panneau que sur le site ----
+  function garder() {
+    localStorage.setItem('badge_mien', JSON.stringify({ date:Date.now(), choix:{ ...choix }, reserve:!!garde?.reserve }));
+  }
+  const majVisage = Perso.installer($('choix-yeux'), $('choix-couleur'), choix, garder);
+  BadgeUSB.ecouter(presenter);
+  document.body.append(BadgeUSB.panneauTest());
+  for (const b of $('onglets').children) b.onclick = () => {
+    for (const autre of $('onglets').children) autre.setAttribute('aria-pressed', autre === b);
+    for (const v of document.querySelectorAll('.volet')) v.hidden = v.dataset.volet !== b.dataset.volet;
+  };
+</script>
+<script src="relief.js"></script>
+<script src="ombres.js"></script>
+</body>
+</html>

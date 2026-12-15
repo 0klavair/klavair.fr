@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge — il dormait</title>
+<style>
+  /* TT Interphases Pro TRIAL : licence perso uniquement, acheter la licence avant publication */
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#fff; color:#0d0d0d; font-family:'Interphases',sans-serif; font-weight:500;}
+  button{font:inherit; font-weight:700; cursor:pointer; border:0; background:#0d0d0d; color:#fff; border-radius:100px; touch-action:manipulation;}
+  button:focus-visible{outline:3px solid #2f6bff; outline-offset:3px;}
+
+  #scene{position:fixed; inset:0; overflow:hidden; overflow:clip; touch-action:pan-y; --rx:0deg; --ry:0deg;}
+  .badge{position:absolute; transform:translate(-50%,-50%); transform-origin:50% 8%; will-change:transform; z-index:1;}  /* pivote sur son anneau */
+  .badge.secoue{animation:secoue .7s ease-in-out;}
+  @keyframes secoue{20%{rotate:-9deg} 40%{rotate:8deg} 60%{rotate:-5deg} 80%{rotate:3deg}}
+
+  .dit{position:absolute; left:0; width:100%; top:5.5vh; padding:0 4vw; text-align:center; z-index:10; pointer-events:none;
+    font-weight:900; font-size:clamp(34px,min(7vw,10vh),150px); line-height:1; letter-spacing:-0.025em;}
+  .dit p{margin:0; text-wrap:balance;}
+  .dit.long{font-size:clamp(32px,min(5.6vw,8.5vh),118px);}
+  .dit.cote{width:40vw; left:0; top:8vh; padding:0 0 0 calc(2.5vw + 84px); text-align:left; font-size:clamp(34px,min(5.2vw,8vh),104px);}
+  .dit.cote .detail{margin-top:10px;}
+  #reveil{position:absolute; left:0; right:0; top:5.5vh; z-index:10; pointer-events:none; text-align:center; padding:0 4vw;
+    font-weight:900; font-size:clamp(34px,min(7vw,10vh),150px); line-height:1; letter-spacing:-0.025em;}
+  #reveil p{margin:0; opacity:0; translate:0 34px; transition:opacity .3s, translate .4s cubic-bezier(.2,.8,.2,1);}
+  #reveil p.visible{opacity:1; translate:0 0;}
+  #reveil p:not(.visible){transition-duration:.18s;}
+  #prise{position:absolute; z-index:12; translate:-50% 0; display:flex; gap:10px; align-items:center; white-space:nowrap; font-weight:700; font-size:clamp(12px,1.1vw,18px);}
+  #prise[hidden]{display:none;}
+  #prise span{background:#0d0d0d; color:#fff; border-radius:100px; padding:8px 16px;}
+  #prise button{background:#f0f0ee; color:#0d0d0d; padding:8px 14px; font-size:inherit;}
+  #prise button[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
+  .badge.prenable{cursor:grab; touch-action:none;} .badge.prenable:active{cursor:grabbing;}
+  .dit .suite{opacity:0; translate:30px 0; transition:opacity .45s, translate .45s;}
+  .dit .suite.visible{opacity:1; translate:0 0;}
+  .dit .detail{font-size:max(19px,.27em); font-weight:700; letter-spacing:0; line-height:1.3; color:#6b6b66; margin-top:14px;}
+  .dit.gauche .suite{margin-top:.22em;}
+  .dit.gauche{width:40vw; font-size:clamp(34px,min(4.6vw,7.5vh),100px); top:30vh; padding:0 0 0 calc(2.5vw + 84px); text-align:left;}  /* à droite de la flèche */
+  .dit.decale{width:62vw;}
+
+  .bulle{position:absolute; z-index:11; translate:-50% -100%; width:max-content; max-width:min(72vw, 420px); text-align:center; line-height:1.2; pointer-events:none;
+    background:#0d0d0d; color:#fff; border-radius:22px; padding:12px 20px; font-weight:700; font-size:clamp(14px,1.6vw,24px);
+    animation:pop .25s cubic-bezier(.2,1.6,.4,1);}
+  .bulle::after{content:""; position:absolute; left:50%; bottom:-7px; width:16px; height:16px; background:#0d0d0d; rotate:45deg; translate:-50% 0;}
+  @keyframes pop{from{scale:.4; opacity:0}}
+
+  #boutique{position:absolute; right:calc(2.5vw + 84px); top:50%; translate:0 -50%; max-height:84vh; width:min(640px,46vw); z-index:15; display:flex; flex-direction:column; gap:16px;
+    overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; --teinte:#14b8a6; background:color-mix(in srgb, var(--teinte) 13%, #fff); border-radius:36px; padding:18px; transition:background .35s;}
+  #boutique[hidden]{display:none;}
+  #boutique:not([hidden]){animation:monte .45s cubic-bezier(.2,1.3,.4,1) backwards;}
+  #rayons{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; flex:none;}
+  #rayons button{background:none; color:#0d0d0d; padding:4px 0 0; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:14px; border-radius:18px;}
+  #rayons i{width:52px; height:52px; border-radius:50%; background:var(--c); display:grid; place-items:center; transition:scale .25s cubic-bezier(.3,2,.5,1), box-shadow .25s;}
+  #rayons svg{width:54%; height:54%; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+  #rayons button[aria-pressed="true"] i{scale:1.12; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c);}
+  #rayons button[aria-pressed="true"] svg{animation:frime .5s cubic-bezier(.3,1.8,.5,1);}
+  #rayons button:active i, #vignettes button:active i{scale:.9;}
+  /* chaque application est son écran rond, dans un anneau à sa couleur */
+  #vignettes{display:grid; grid-template-columns:repeat(3,1fr); gap:18px 10px; padding:6px 4px;}
+  #vignettes button{background:none; color:#0d0d0d; border-radius:20px; padding:0; display:flex; flex-direction:column; align-items:center; gap:8px; font-size:clamp(13px,1.1vw,18px); line-height:1.15;
+    animation:surgit .42s cubic-bezier(.3,1.3,.5,1) backwards; animation-delay:calc(var(--n) * 40ms);}
+  #vignettes i{position:relative; overflow:hidden; width:min(100%,150px); aspect-ratio:1; border-radius:50%; background:#0b0b0c; box-shadow:0 0 0 5px var(--c), 0 8px 18px #0002;
+    transition:scale .22s cubic-bezier(.3,2,.5,1), box-shadow .2s;}
+  #vignettes i::before{content:""; position:absolute; inset:0; background-image:inherit; background:var(--film) 80% 33.3% / 600% 400%;}
+  #vignettes button[aria-pressed="true"] i{scale:1.08; box-shadow:0 0 0 4px #fff, 0 0 0 9px var(--c), 0 10px 22px #0003;}
+  #vignettes button:hover i::before, #vignettes button[aria-pressed="true"] i::before{animation:film 2.4s steps(1) infinite;}
+  @keyframes film{0%{background-position:0% 0%} 12%{background-position:60% 0%} 25%{background-position:0% 33.3%} 37%{background-position:60% 33.3%}
+    50%{background-position:0% 66.6%} 62%{background-position:60% 66.6%} 75%{background-position:0% 100%} 87%{background-position:60% 100%}}
+  #boutique p{margin:auto 0 0; font-size:12px; color:#6b6b66; line-height:1.3; text-align:center;}
+  #perso{position:absolute; right:calc(2.5vw + 84px); top:50%; translate:0 -50%; height:min(680px,80vh); width:min(480px,40vw); z-index:15; display:flex; flex-direction:column; gap:14px;
+    --teinte:#ff7a1a; background:color-mix(in srgb, var(--teinte) 13%, #fff); border-radius:36px; padding:16px; transition:background .35s;}
+  #perso[hidden], #fiche[hidden]{display:none;}
+  #perso:not([hidden]){animation:monte .45s cubic-bezier(.2,1.3,.4,1) backwards;}
+  @keyframes monte{from{opacity:0; transform:translateY(60px) scale(.94)}}
+  #onglets{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; flex:none;}
+  #perso button{background:#fff; color:#0d0d0d; font-size:14px; padding:10px 8px; transition:scale .18s cubic-bezier(.3,2,.5,1), box-shadow .2s;}
+  #perso button:active{scale:.88;}
+  #perso #onglets button{--c:#ff7a1a; background:none; padding:4px 0 0; display:flex; flex-direction:column; align-items:center; gap:5px; font-size:13px; border-radius:18px;}
+  #perso #onglets button:nth-child(2){--c:#9b5bff;} #perso #onglets button:nth-child(3){--c:#1aa9f0;} #perso #onglets button:nth-child(4){--c:#ff3d8b;}
+  #onglets i{width:48px; height:48px; border-radius:50%; background:var(--c); display:grid; place-items:center; transition:scale .25s cubic-bezier(.3,2,.5,1), box-shadow .25s;}
+  #perso svg{width:54%; height:54%; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+  #onglets button[aria-selected="true"] i{scale:1.12; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c);}
+  #onglets button[aria-selected="true"] svg{animation:frime .5s cubic-bezier(.3,1.8,.5,1);}
+  @keyframes frime{from{transform:rotate(-140deg) scale(.3)}}
+  .volet{flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; container-type:size; display:flex; flex-direction:column; justify-content:center; gap:12px; padding:6px;}
+  .volet[hidden]{display:none;}
+  /* bulles : chacune sa couleur, elles surgissent puis flottent */
+  .volet button{animation:surgit .42s cubic-bezier(.3,1.3,.5,1) backwards; animation-delay:calc(var(--n, 0) * 30ms);}
+  @keyframes surgit{from{transform:scale(0) rotate(-30deg)}}
+  #choix-forme{display:grid; grid-template-columns:repeat(4,auto); justify-content:space-evenly; align-content:space-evenly; height:100%;}
+  #perso #choix-forme button{background:var(--c); width:min(calc((100cqw - 36px) / 4), calc((100cqh - 30px) / 3)); aspect-ratio:1; border-radius:50%; padding:6px; min-height:0;}
+  /* la forme choisie est partie sur la scène : sa case est vide */
+  #perso #choix-forme button[aria-pressed="true"]{background:color-mix(in srgb, var(--c) 22%, #fff); box-shadow:inset 0 6px 14px #0002; scale:1;}
+  #choix-forme button[aria-pressed="true"]::after{content:""; position:absolute; inset:16%; border:3px dashed var(--c); border-radius:50%; animation:tourne 9s linear infinite;}
+  @keyframes tourne{to{rotate:360deg}}
+  #choix-forme button{position:relative;}
+  #choix-forme button[aria-pressed="true"] img{visibility:hidden;}
+  #choix-forme canvas.pixels{position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); image-rendering:pixelated; pointer-events:none;}
+  #choix-forme img{position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); object-fit:contain; pointer-events:none; animation:flotte 3.2s ease-in-out infinite; animation-delay:calc(var(--n) * -.41s);}
+  @keyframes flotte{50%{translate:0 -4px; rotate:4deg}}
+  #perso .pastille[aria-pressed="true"]{box-shadow:0 0 0 3px #fff, 0 0 0 7px #0d0d0d; scale:1.07;}
+  #choix-peau{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; justify-items:center;}
+  #perso .pastille{width:74px; height:74px; padding:0; border:4px solid #fff; box-shadow:0 6px 14px #0002;}
+  #perso .rang{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; flex:none;}
+  #scene #perso .oeil{width:60px; height:60px; padding:0; border-radius:50%; background:var(--c); display:flex; align-items:center; justify-content:center;}
+  #scene #perso .oeil[aria-pressed="true"]{box-shadow:0 0 0 3px #fff, 0 0 0 7px #0d0d0d; scale:1.08;}
+  #scene #perso .oeil canvas{width:46px; height:39px;}
+  #perso label{font-size:15px; grid-template-columns:96px 1fr 36px; flex:none;}
+  #perso input[type=range]{accent-color:var(--teinte);}
+  #choix-couleur{--roue:min(calc(100cqh - 132px), calc(100cqw - 150px));}
+  #perso .pied{display:flex; gap:10px; flex:none;}
+  #perso #hasard{width:54px; height:54px; flex:none; padding:0; border-radius:50%; background:#fff; display:grid; place-items:center;}
+  #perso #hasard svg{stroke:#0d0d0d;}
+  #hasard.lance svg{animation:frime .5s cubic-bezier(.3,1.8,.5,1);}
+  #perso #valider{flex:1; height:54px; background:#0d0d0d; color:#fff; font-size:18px;}
+  #perso button:focus-visible{outline:2px dashed #0d0d0d; outline-offset:9px;}
+  /* ce qu'on choisit sort du menu et vole vers le badge */
+  .envol{position:absolute; z-index:25; pointer-events:none; margin:0; object-fit:contain; border-radius:50%;}
+  .eclat{position:absolute; z-index:24; width:12px; height:12px; pointer-events:none;}
+  .badge.gobe{animation:gobe .5s cubic-bezier(.3,1.6,.5,1);}
+  @keyframes gobe{25%{scale:1.14 .88} 55%{scale:.93 1.08} 80%{scale:1.03 .98}}
+
+  /* fiche : la liste des pièces détectées, à gauche du badge */
+  #fiche li{pointer-events:auto;}
+  #fiche{position:absolute; left:calc(2.5vw + 84px); top:31vh; bottom:9vh; width:31vw; z-index:8; margin:0; padding:0; list-style:none;
+    display:flex; flex-direction:column; justify-content:center; gap:min(1.5vh,14px); pointer-events:none;}
+  #fiche li{display:grid; grid-template-columns:16px 1fr; gap:2px 14px; font-size:clamp(13px,min(1.15vw,1.9vh),20px); line-height:1.25; color:#6b6b66;
+    animation:entre .4s ease-out both; animation-delay:calc(var(--n) * .26s + .25s);}
+  #fiche i{width:16px; height:16px; margin-top:3px; border-radius:50%; background:var(--c,#d8d8d4);}
+  #fiche b{color:#0d0d0d; font-weight:900; font-size:1.25em; letter-spacing:-.01em;}
+  #fiche span{grid-column:2;}
+  @keyframes entre{from{opacity:0; translate:-24px 0}}
+
+  #entree{position:absolute; left:0; right:0; bottom:9vh; z-index:12; display:flex; justify-content:center; flex-wrap:wrap; gap:10px; padding:0 12px;}
+  #entree[hidden]{display:none;}
+  #entree button{background:#f0f0ee; color:#0d0d0d; padding:12px 22px; font-size:clamp(14px,1.2vw,19px);} #entree #reprendre{background:#0d0d0d; color:#fff;}
+  #mouvement{position:absolute; left:2vw; top:2vh; z-index:20; background:#f0f0ee; color:#0d0d0d; font-size:12px; padding:7px 12px;}
+  #mouvement[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
+  #memo{position:absolute; left:50%; translate:-50% 0; bottom:7vh; z-index:16; width:max-content; max-width:92vw; text-align:center; font-weight:700; font-size:14px; line-height:1.35; background:#0d0d0d; color:#fff; border-radius:100px; padding:11px 18px;}
+  #memo[hidden]{display:none;}
+  #reserver{position:absolute; left:50%; bottom:13vh; translate:-50% 0; z-index:10; white-space:nowrap; font-size:18px; padding:16px 34px;}
+  #calme{position:absolute; right:2vw; top:2vh; z-index:20; background:#f0f0ee; color:#0d0d0d; font-size:12px; padding:7px 12px;}
+
+  /* repères : où aller, et où on en est */
+  .fleche{position:absolute; top:50%; translate:0 -50%; z-index:20; width:64px; height:64px; font-size:28px;}
+  #suivant{right:2.5vw;} #precedent{left:2.5vw; background:#f0f0ee; color:#0d0d0d;}
+  .fleche[disabled]{opacity:0; pointer-events:none;}
+  #suivant.appelle{animation:appelle 1.1s ease-in-out infinite;}
+  @keyframes appelle{50%{transform:translateX(-9px)}}
+  /* la barre des étapes : une réglette ; celle où tu es porte son nom */
+  #etapes{position:absolute; left:50%; bottom:2.4vh; translate:-50% 0; display:flex; gap:2px; align-items:center; z-index:20;
+    background:#fff; padding:4px; border-radius:11px; box-shadow:0 12px 26px #0000001f, 0 1px 4px #00000026;}
+  #etapes button{width:22px; height:30px; padding:0; min-height:0; display:flex; align-items:center; justify-content:center; gap:8px; position:relative;
+    background:none; color:#0d0d0d; border-radius:8px; box-shadow:none; font-size:13px; font-weight:700; white-space:nowrap;}
+  #etapes button i{width:8px; height:8px; flex:none; border-radius:2px; background:#d6d6d1; transition:background .2s, rotate .35s;}
+  #etapes button b{display:none;}
+  #etapes button[aria-current="step"]{width:auto; padding:0 13px 0 11px; background:#0d0d0d; color:#fff;}
+  #etapes button[aria-current="step"] i{background:var(--c); rotate:45deg;}
+  #etapes button[aria-current="step"] b{display:block; animation:nomme .35s cubic-bezier(.2,.9,.3,1);}
+  @keyframes nomme{from{opacity:0; translate:0 7px}}
+  @media (hover:hover){
+    #etapes button:hover i{background:var(--c);}
+    #etapes button:hover:not([aria-current]) b{display:block; position:absolute; bottom:calc(100% + 11px); left:50%; translate:-50% 0;
+      background:#0d0d0d; color:#fff; padding:7px 11px; border-radius:8px; pointer-events:none;}
+  }
+  #etapes button.verrou i{opacity:.3;} #etapes button.verrou:hover i{background:#d6d6d1;}
+  #molette{position:absolute; right:2.5vw; bottom:3.5vh; z-index:20; font-weight:700; font-size:15px; white-space:nowrap; transition:opacity .4s;}
+  #mesure{position:absolute; left:8px; top:8px; z-index:30; font:700 12px/1.3 monospace; background:#0d0d0d; color:#00e5ff; padding:6px 9px; white-space:pre;}
+
+  @media (max-aspect-ratio:1/1){
+    .dit{top:6dvh; padding:0 5vw; font-size:clamp(34px,11vw,84px);}
+    .dit.gauche, .dit.decale{width:100%; top:6dvh; padding:0 6vw; text-align:center;}
+    .dit.cote{width:100%; top:5dvh; padding:0 6vw; text-align:center; font-size:clamp(28px,8vw,60px);}
+    .dit.compact{font-size:clamp(26px,8vw,54px); top:4.5dvh;} .dit.compact .suite, .dit.cote .suite{display:none;}
+    #reveil{top:6dvh;}
+    #perso{left:8px; right:8px; width:auto; top:auto; translate:none; height:min(372px,45dvh); bottom:calc(70px + var(--sur-bas)); gap:8px; padding:10px; border-radius:28px;}
+    #onglets i{width:40px; height:40px;} #perso #onglets span{display:none;}
+    #perso, #boutique{transform:perspective(900px) rotateY(calc(var(--mx, 0) * 2.5deg)) rotateX(calc(var(--my, 0) * -2deg));}
+    #perso .pied button{height:46px;} #perso #hasard{width:46px; height:46px;} #perso #valider{font-size:17px;}
+    #choix-peau{gap:16px;} #perso .pastille{width:60px; height:60px;}
+    #choix-couleur{--roue:min(calc(100cqh - 96px), calc(100cqw - 140px));} #perso .couleur{gap:6px;} #perso .couleur .qui{gap:4px;} #perso .couleur .qui i{width:32px; height:32px;} #perso .couleur .qui button{font-size:10px; gap:2px;} #perso .couleur .billes{gap:6px;} #perso .couleur .billes .pastille{width:28px; height:28px;} #perso .couleur input.lumiere{height:18px;} #perso .couleur input.lumiere::-webkit-slider-thumb{width:24px; height:24px;}
+    #scene #perso .oeil{width:48px; height:48px;} #scene #perso .oeil canvas{width:36px; height:31px;} #perso .rang{gap:8px;}
+    #perso label{font-size:13px; grid-template-columns:82px 1fr 32px;}
+    .volet{gap:6px; padding:5px;}
+    #boutique{left:8px; right:8px; width:auto; top:auto; translate:none; max-height:none; height:min(372px,45dvh); bottom:calc(70px + var(--sur-bas)); gap:10px; padding:10px; border-radius:28px;}
+    #rayons i{width:38px; height:38px;} #rayons button{font-size:11px; gap:3px;}
+    #vignettes{grid-template-columns:repeat(3,1fr); gap:10px 8px; padding:4px 2px;} #vignettes i{width:min(100%,9.4dvh); box-shadow:0 0 0 4px var(--c);} #vignettes button{font-size:11px; gap:6px;} #boutique p{display:none;}
+    .fleche{top:auto; bottom:calc(14px + var(--sur-bas)); translate:none; width:48px; height:48px; font-size:20px;}
+    #suivant{right:12px;} #precedent{left:12px;}
+    #etapes{bottom:calc(18px + var(--sur-bas)); gap:0;}
+    #etapes button{width:min(20px,3.6vw);} #etapes button[aria-current="step"]{padding:0 9px; gap:6px;}
+    #molette{display:none;}
+    #reserver{bottom:calc(100px + var(--sur-bas));}
+    #calme{font-size:11px; padding:0 11px; min-height:34px; top:4px; right:4px;}
+    #mouvement{font-size:11px; padding:0 11px; min-height:34px; top:4px; left:4px;}
+    #perso input[type=range]{height:30px;} #perso input.teinte{height:22px;}
+    .dit, .dit.gauche, .dit.decale, #reveil{top:max(46px,6dvh);} .dit.cote{top:max(44px,5dvh);} .dit.compact{top:max(44px,4.5dvh);}
+    #entree{bottom:calc(76px + var(--sur-bas));}
+    #memo{bottom:calc(86px + min(360px,43dvh) + var(--sur-bas)); font-size:13px;}
+    /* détection : une carte à la fois, en bas */
+    #fiche{left:8px; right:8px; width:auto; top:auto; bottom:calc(74px + var(--sur-bas)); display:block;}
+    #fiche li{display:none; grid-template-columns:16px 1fr; gap:2px 12px; font-size:15px; background:color-mix(in srgb, var(--c,#8a8a85) 16%, #fff); border-radius:20px; padding:12px 14px; animation:none;}
+    #fiche li.active{display:grid;} #fiche i{width:16px; height:16px;} #fiche b{font-size:1.35em;}
+    #vision span{font-size:12px; padding:4px 6px;} #vision div{border-width:2px;}
+    #prise span{font-size:12px; padding:6px 12px;}
+  }
+  .dit p{translate:calc(var(--gx,0) * 7px) calc(var(--gy,0) * 4px);}
+  .panneau, #fiche li.active{rotate:calc(var(--gx,0) * .6deg);}
+  body.vers-noir{background:#000; transition:background .45s;} body.vers-noir #scene{opacity:0; transition:opacity .4s;}
+  @media (pointer:coarse){ #perso input[type=range]{height:30px;} #perso input.lumiere{height:28px;} }
+  #vignettes i{width:min(100%,13vh); margin:0 auto;}
+  /* téléphone couché : peu de hauteur */
+  @media (min-aspect-ratio:1/1) and (max-height:520px){
+    .dit, .dit.long, .dit.decale, #reveil{top:10px; padding:0 150px; font-size:clamp(22px,min(4.6vw,9vh),44px);}
+    .dit.gauche{top:22vh; font-size:clamp(22px,min(4vw,8vh),40px);}
+    .dit.cote{top:12px; padding-left:80px; font-size:clamp(22px,min(4vw,8vh),40px);}
+    .dit .suite.detail{font-size:13px; margin-top:6px;} .dit.cote .suite, .dit.compact .suite{display:none;}
+    #calme, #mouvement{font-size:11px; padding:0 10px; min-height:30px; top:4px;} #calme{right:4px;} #mouvement{left:4px;}
+    .fleche{width:44px; height:44px; font-size:18px;} #suivant{right:10px;} #precedent{left:10px;}
+    #etapes{bottom:4px;} #molette{display:none;}
+    #perso{right:64px; width:min(400px,46vw); height:calc(100dvh - 60px); top:46px; translate:none; padding:10px; gap:8px;}
+    #perso .pastille{width:46px; height:46px;} #perso .oeil{width:44px; height:40px;} #choix-forme{gap:6px;}
+    #perso .volet[data-volet="couleur"]{padding:6px 10px;} #perso .couleur{gap:4px 8px;} #perso .couleur .note{display:none;}
+    #choix-couleur{--roue:min(calc(100cqh - 68px), calc(100cqw - 140px));} #perso .couleur .qui{gap:2px;} #perso .couleur .qui i{width:28px; height:28px;}
+    #perso .couleur .billes{gap:4px;} #perso .couleur .billes .pastille{width:26px; height:26px;} #perso .couleur input.lumiere{height:20px;} #perso .couleur .image button{height:28px;}
+    #boutique{right:64px; width:min(560px,50vw); top:46px; translate:none; max-height:calc(100dvh - 92px); padding:10px;}
+    #vignettes{grid-template-columns:repeat(5,1fr); gap:6px;} #vignettes button{font-size:11px; padding:5px 4px 7px; gap:3px;} #vignettes i{width:min(100%,15vh);} #boutique p{display:none;}
+    #fiche{left:64px; right:auto; width:min(320px,40vw); top:auto; bottom:44px; display:block;}
+    #fiche li{display:none; grid-template-columns:16px 1fr; gap:2px 12px; font-size:13px; background:color-mix(in srgb, var(--c,#8a8a85) 16%, #fff); border-radius:20px; padding:10px 12px; animation:none;}
+    #fiche li.active{display:grid;}
+    #entree{bottom:40px;} #reserver{bottom:48px;}
+  }
+  /* téléphone debout : la détection devient un viseur sombre, avec zoom sur la pièce repérée */
+  #viseur{position:absolute; left:8px; right:8px; top:17dvh; bottom:calc(212px + var(--sur-bas)); z-index:0; border-radius:30px; overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 40%, #23262d, #0a0b0d 70%); animation:entre-viseur .45s cubic-bezier(.2,1.2,.4,1) backwards;}
+  #viseur[hidden], #pieces[hidden]{display:none;}
+  @keyframes entre-viseur{from{opacity:0; scale:.86}}
+  #viseur::before{content:""; position:absolute; inset:14px; border:2px solid #fff9; border-radius:18px;
+    -webkit-mask:conic-gradient(#000 0 0) top left/26px 26px no-repeat, conic-gradient(#000 0 0) top right/26px 26px no-repeat, conic-gradient(#000 0 0) bottom left/26px 26px no-repeat, conic-gradient(#000 0 0) bottom right/26px 26px no-repeat;
+    mask:conic-gradient(#000 0 0) top left/26px 26px no-repeat, conic-gradient(#000 0 0) top right/26px 26px no-repeat, conic-gradient(#000 0 0) bottom left/26px 26px no-repeat, conic-gradient(#000 0 0) bottom right/26px 26px no-repeat;}
+  #viseur i{position:absolute; left:0; right:0; top:0; height:70px; background:linear-gradient(transparent, #00e5ff26 80%, #00e5ff); animation:balaie 2.6s linear infinite;}
+  @keyframes balaie{from{translate:0 -70px} to{translate:0 70dvh}}
+  #viseur span, #viseur b{position:absolute; top:24px; color:#fff; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;}
+  #viseur span{left:28px;} #viseur b{right:28px; color:#00e5ff;}
+  #viseur span::before{content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#ff3b3b; margin-right:7px; animation:clignote 1.2s steps(2) infinite;}
+  @keyframes clignote{50%{opacity:0}}
+  #pieces{position:absolute; left:8px; right:8px; bottom:calc(156px + var(--sur-bas)); z-index:9; display:flex; justify-content:space-between; padding:0 6px;}
+  #pieces button{width:48px; height:48px; padding:0; border-radius:50%; background:var(--c); display:grid; place-items:center; transition:scale .25s cubic-bezier(.3,2,.5,1), box-shadow .25s;
+    animation:surgit .45s cubic-bezier(.3,1.3,.5,1) backwards; animation-delay:calc(var(--n) * 55ms + .15s);}
+  #pieces button[aria-pressed="true"]{scale:1.14; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c);}
+  #pieces svg{width:26px; height:26px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+  #scene.labo .badge{transition:scale .7s cubic-bezier(.3,1.15,.4,1), translate .7s cubic-bezier(.3,1.15,.4,1);}
+  #scene.labo #prise span{background:#fff; color:#0d0d0d;} #scene.labo #prise button{background:#2a2d33; color:#fff;}
+  #scene.labo #fiche{bottom:calc(70px + var(--sur-bas));}
+  #scene.labo #fiche li{height:76px; align-content:center; border:0; box-shadow:none; background:color-mix(in srgb, var(--c,#8a8a85) 16%, #fff); padding:8px 16px;}
+  #scene.labo #fiche li.active{animation:carte .35s cubic-bezier(.2,1.4,.4,1);}
+  @keyframes carte{from{translate:40px 0; opacity:0}}
+  #scene.labo #vision div{border-radius:10px;} #scene.labo #vision span{border-radius:6px; bottom:calc(100% + 4px);}
+  #scene.labo #vision div.bas span{bottom:auto; top:calc(100% + 4px);}
+  .badge.dit-un-mot{animation:dit-un-mot .38s cubic-bezier(.3,1.7,.5,1);}
+  @keyframes dit-un-mot{35%{scale:1.05 .95; translate:0 -8px}}
+  /* message de réservation : au-dessus du bouton, jamais dessous */
+  /* tablette couchée : les titres passent sous les boutons du haut et à gauche du panneau */
+  @media (pointer:coarse) and (min-aspect-ratio:1/1) and (min-height:521px){ .dit, .dit.long, #reveil{top:max(60px,6vh);} .dit.decale{width:48vw;} }
+  @media (min-aspect-ratio:1/1) and (max-height:520px){
+    .dit.cote{width:34vw; font-size:clamp(18px,3.2vw,30px); top:40px;} #scene #fiche li{font-size:12px; padding:8px 10px;} #fiche li b{font-size:1.15em;}
+    #fiche li.active{max-height:calc(100dvh - 200px); overflow:hidden;}
+  }
+  /* relief : épaisseur et inclinaison des menus, billes, ombres */
+  #perso, #boutique{transform:perspective(1100px) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg));
+    box-shadow:0 1px 0 #fff inset, 0 9px 0 color-mix(in srgb, var(--teinte) 30%, #fff),
+      calc(var(--mx, 0) * -22px) calc(26px - var(--my, 0) * 16px) 46px color-mix(in srgb, var(--teinte) 34%, #0000);}
+  #choix-forme button, #perso .pastille, #perso .oeil, #onglets i, #rayons i, #pieces button, #perso #hasard{
+    background-image:radial-gradient(circle at calc(34% + var(--mx, 0) * 16%) calc(26% + var(--my, 0) * 12%), #fffc 0, #fff5 14%, #fff0 42%), radial-gradient(circle at 50% 38%, #0000 55%, #0003 100%);}
+  /* les bulles flottent à des profondeurs différentes : elles glissent un peu les unes par rapport aux autres */
+  #choix-forme button, #vignettes button, #choix-peau .pastille{translate:calc(var(--mx, 0) * var(--z, 4px)) calc(var(--my, 0) * var(--z, 4px));
+    box-shadow:calc(var(--mx, 0) * -7px) calc(9px - var(--my, 0) * 5px) 12px #0000002e;}
+  #choix-forme button:nth-child(3n), #vignettes button:nth-child(3n), #choix-peau .pastille:nth-child(odd){--z:8px;}
+  #choix-forme button:nth-child(4n+1), #vignettes button:nth-child(2n){--z:2px;}
+  #vignettes button{box-shadow:none;}
+  #vignettes i{box-shadow:0 0 0 5px var(--c), calc(var(--mx, 0) * -8px) calc(12px - var(--my, 0) * 6px) 16px #0004;}
+  #perso #valider{box-shadow:0 6px 0 #3b3b40, 0 14px 22px #0004; translate:0 0; transition:translate .1s, box-shadow .1s;}
+  #perso #valider:active{translate:0 5px; box-shadow:0 1px 0 #3b3b40, 0 4px 8px #0004;}
+  #perso #hasard{box-shadow:0 5px 0 #cfcfca, 0 10px 16px #0002;}
+  /* quatre formes : quatre grandes billes, sur une ligne ou en carré selon la place */
+  #scene #choix-forme{grid-template-columns:repeat(2,auto); align-content:center; row-gap:12px;}
+  #scene #perso #choix-forme button{width:min(calc((100cqw - 40px) / 2), calc((100cqh - 30px) / 2));}
+  @container (min-aspect-ratio:2.2/1){ #scene #choix-forme{grid-template-columns:repeat(4,auto);} #scene #perso #choix-forme button{width:min(calc((100cqw - 56px) / 4), calc(100cqh - 24px));} }
+  @media (min-aspect-ratio:1/1) and (min-height:521px){ #perso{height:min(580px,68vh);} }
+  @media (min-aspect-ratio:1/1) and (min-height:521px){ .dit.gauche{top:11vh;} }
+  @media (min-aspect-ratio:1/1) and (max-height:520px){ .dit.gauche{top:44px; font-size:clamp(18px,3.4vw,30px);} #scene #reserver{bottom:calc(10px + var(--sur-bas));} }
+  @media (max-aspect-ratio:1/1){ .dit .suite.detail{font-size:14px; line-height:1.28; margin-top:8px;} }
+  .calme .badge.dit-un-mot,
+  .calme .badge.secoue, .calme #suivant.appelle, .calme #fiche li{animation:none;}
+
+  /* ---- menus : sobres et carrés, comme un instrument ; la couleur est dedans ---- */
+  #perso, #boutique{background:#fff; border:2px solid #0d0d0d; border-radius:0; padding:0; gap:0;
+    box-shadow:calc(var(--mx, 0) * -10px) calc(9px - var(--my, 0) * 6px) 0 #0d0d0d12, calc(var(--mx, 0) * -20px) calc(24px - var(--my, 0) * 14px) 44px #00000014;}
+  #perso #onglets, #boutique #rayons{gap:0; border-bottom:2px solid #0d0d0d; flex:none;}
+  #perso #onglets button, #boutique #rayons button{border-radius:0; background:#fff; color:#0d0d0d; padding:11px 4px 9px; gap:7px; box-shadow:none; border-right:1px solid #e0e0dc; scale:1;}
+  #perso #onglets button:last-child, #boutique #rayons button:last-child{border-right:0;}
+  #perso #onglets button[aria-selected="true"], #boutique #rayons button[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
+  #perso #onglets i, #boutique #rayons i{width:34px; height:34px; border-radius:0; background-image:none; box-shadow:none; scale:1;}
+  #perso .volet{padding:14px;}
+  #perso .pied{gap:0; border-top:2px solid #0d0d0d;}
+  #perso #hasard{width:62px; height:58px; border-radius:0; border-right:2px solid #0d0d0d; background:#fff; background-image:none; box-shadow:none;}
+  #perso #valider{height:58px; border-radius:0; box-shadow:none; translate:0 0;}
+  #perso #valider:active, #perso #hasard:active{translate:0 0; box-shadow:none; scale:1;}
+  #perso #valider:hover{background:#26262a;} #perso #hasard:hover{background:#f0f0ee;}
+  #boutique #vignettes{padding:18px 14px;}
+  #boutique p{margin:auto 0 0; border-top:1px solid #e0e0dc; padding:10px 14px;}
+  #perso .couleur input.lumiere, #perso .couleur input.lumiere::-webkit-slider-thumb{border-radius:0;}
+  @media (max-aspect-ratio:1/1), (max-height:520px){  /* la carte unique, sur téléphone ; la liste du grand écran reste nue */
+    #scene #fiche li.active, #scene.labo #fiche li{background:#fff; border:2px solid #0d0d0d; border-left:10px solid var(--c, #8a8a85); border-radius:0; box-shadow:none;}
+  }
+  #scene #pieces button{border-radius:0;} #scene #pieces button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff, 0 0 0 4px #0d0d0d;}
+  #viseur, #viseur::before{border-radius:0;}
+  @media (max-aspect-ratio:1/1){
+    #perso, #boutique{padding:0; gap:0; border-radius:0;}
+    #perso #onglets button{padding:6px 0;} #perso #onglets i{width:32px; height:32px;} #boutique #rayons button{padding:6px 0;} #boutique #rayons i{width:30px; height:30px;}
+    #perso .volet{padding:8px 10px;} #boutique #vignettes{padding:10px 8px;}
+    #perso #hasard{width:52px; height:48px;} #perso #valider{height:48px;}
+  }
+
+  /* ---- relief : tout est posé par-dessus, avec des ombres douces qui glissent avec le point de vue ---- */
+  #scene{--bas:0 1px 2px #0000002e, calc(var(--mx, 0) * -5px) calc(7px - var(--my, 0) * 3px) 12px -2px #00000040, calc(var(--mx, 0) * -10px) calc(18px - var(--my, 0) * 7px) 28px -8px #00000045;
+    --haut:0 2px 4px #0000002e, calc(var(--mx, 0) * -9px) calc(13px - var(--my, 0) * 6px) 20px -4px #0000004d, calc(var(--mx, 0) * -18px) calc(32px - var(--my, 0) * 13px) 46px -14px #00000059;}
+  #perso, #boutique{border:1.5px solid #0d0d0d;
+    box-shadow:0 3px 8px #00000021, calc(var(--mx, 0) * -20px) calc(30px - var(--my, 0) * 14px) 50px -10px #00000042, calc(var(--mx, 0) * -38px) calc(66px - var(--my, 0) * 26px) 100px -22px #00000047;}
+  /* les onglets sont des pavés posés sur la carte */
+  #perso #onglets, #boutique #rayons{gap:10px; border:0; padding:12px 12px 6px;}
+  #perso #onglets button, #boutique #rayons button, #perso #onglets button:last-child, #boutique #rayons button:last-child{border:1px solid #e6e6e2; box-shadow:var(--bas);
+    translate:calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px); text-shadow:0 2px 3px #00000030;}
+  #perso #onglets button[aria-selected="true"], #boutique #rayons button[aria-pressed="true"]{border-color:#0d0d0d; box-shadow:var(--haut); translate:calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 5px - 3px); text-shadow:0 2px 3px #0009;}
+  #perso #onglets i, #boutique #rayons i{box-shadow:0 2px 3px #0004, calc(var(--mx, 0) * -4px) calc(5px - var(--my, 0) * 2px) 8px -1px #0006;
+    translate:calc(var(--mx, 0) * 3px) calc(var(--my, 0) * 2px);}
+  #perso .volet{padding:16px;}
+  /* les billes et les écrans, à des hauteurs différentes */
+  #perso #choix-forme button:not([aria-pressed="true"]), #perso #choix-peau .pastille:not([aria-pressed="true"]), #scene #perso .oeil:not([aria-pressed="true"]), #perso .couleur .billes .pastille{box-shadow:var(--bas);}
+  #choix-forme img{filter:drop-shadow(0 5px 4px #00000055);}
+  #vignettes i, #vignettes button[aria-pressed="true"] i{box-shadow:0 0 0 5px var(--c), var(--haut);}
+  .couleur .roue{box-shadow:0 0 0 3px #fff, var(--haut);} .couleur .qui i, .couleur input.lumiere{box-shadow:var(--bas);}
+  #perso label span, #vignettes span, #perso .couleur .qui span, #boutique p{text-shadow:0 2px 3px #0000002b;}
+  /* les boutons du bas, posés eux aussi ; ils s'enfoncent quand on appuie */
+  #perso .pied{gap:12px; border:0; padding:8px 14px 16px;}
+  #perso #hasard{border:1px solid #e6e6e2; box-shadow:var(--haut); translate:calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px);}
+  #perso #valider{box-shadow:var(--haut); translate:calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px); text-shadow:0 2px 3px #000a;}
+  #perso #valider:active, #perso #hasard:active{translate:0 5px; box-shadow:0 1px 3px #0004;}
+  /* le reste de la page */
+  .dit p, #reveil p{text-shadow:0 1px 1px #00000030, calc(var(--mx, 0) * -7px) calc(11px - var(--my, 0) * 5px) 18px #00000040;}
+  .dit .suite{text-shadow:0 1px 1px #00000021, 0 7px 12px #00000033;}
+  .fleche, #reserver, #calme, #mouvement, #prise span, #prise button, #entree button{box-shadow:var(--haut); text-shadow:0 1px 2px #0000002e;}
+  .bulle{filter:drop-shadow(0 9px 12px #00000047);}
+  @media (max-aspect-ratio:1/1), (max-height:520px){
+    #scene #fiche li.active, #scene.labo #fiche li, #scene #pieces button{box-shadow:var(--haut);}
+    #perso #onglets, #boutique #rayons{gap:7px; padding:8px 8px 2px;} #perso .volet{padding:8px 10px;} #perso .pied{padding:6px 10px 10px; gap:9px;}
+  }
+  #scene.labo .ombre-badge{display:none;}
+  html[data-mise="debout"] #scene #choix-forme{grid-template-columns:repeat(2,minmax(0,1fr)); justify-items:center;}
+  html[data-mise="debout"] #scene #perso #choix-forme button{width:min(100%, calc(var(--lh) * .085px));}
+  @container (min-aspect-ratio:2.2/1){
+    html[data-mise="debout"] #scene #choix-forme{grid-template-columns:repeat(4,minmax(0,1fr));}
+    html[data-mise="debout"] #scene #perso #choix-forme button{width:min(100%, calc(var(--lh) * .13px));}
+  }
+  :root{--sur-haut:env(safe-area-inset-top, 0px); --sur-bas:env(safe-area-inset-bottom, 0px); --sur-gauche:env(safe-area-inset-left, 0px); --sur-droite:env(safe-area-inset-right, 0px);}
+  /* rien sous l'encoche, l'îlot, la barre d'accueil ni dans les coins */
+  @media (max-aspect-ratio:1/1){
+    html #calme, html #mouvement{top:calc(4px + var(--sur-haut));}
+    html .dit, html .dit.gauche, html .dit.decale, html #reveil{top:calc(max(48px, 6dvh) + var(--sur-haut));}
+    html .dit.cote{top:calc(max(52px, 5dvh) + var(--sur-haut));} html .dit.compact{top:calc(max(48px, 4.5dvh) + var(--sur-haut));}
+  }
+  @media (min-aspect-ratio:1/1) and (max-height:520px){
+    html #calme{right:calc(4px + var(--sur-droite));} html #mouvement{left:calc(4px + var(--sur-gauche));}
+    html #suivant{right:calc(10px + var(--sur-droite));} html #precedent{left:calc(10px + var(--sur-gauche));}
+    html #perso, html #boutique{right:calc(64px + var(--sur-droite));}
+    html #perso{height:calc(100dvh - 48px - var(--sur-bas));} html #boutique{max-height:calc(100dvh - 92px - var(--sur-bas));}
+    /* les cartes toujours à gauche (le badge est à droite), au-dessus de la pastille d'étape */
+    html .fiches.gauche, html .fiches.droite{left:calc(64px + var(--sur-gauche)); right:auto;}
+    html .fiches.gauche.bas:not(.rang){top:auto; bottom:calc(58px + var(--sur-bas));}
+    html .fiches.bas.rang{left:calc(64px + var(--sur-gauche)); right:calc(64px + var(--sur-droite)); bottom:calc(58px + var(--sur-bas));}
+    html #scene #fiche{left:calc(64px + var(--sur-gauche)); bottom:calc(58px + var(--sur-bas));}
+    html .dit.gauche, html .dit.cote{padding-left:calc(64px + var(--sur-gauche));}
+    /* les deux boutons du labo à droite, l'un sur l'autre : la fiche garde la gauche */
+    html #prise{left:auto !important; top:auto !important; right:calc(64px + var(--sur-droite)); bottom:calc(8px + var(--sur-bas)); translate:none; flex-direction:column; align-items:flex-end; gap:6px;}
+    html #entree{left:calc(150px + var(--sur-gauche));}  /* la pastille d'étape est à sa gauche */
+    html #perso .couleur input.lumiere{height:24px;}
+    html #scene #perso .oeil{width:42px; height:37px;}
+    html #entree, html #reserver{bottom:calc(10px + var(--sur-bas));}
+  }
+  /* petits écrans : les trois boutons du haut tiennent sur une ligne */
+  @media (max-width:430px), (max-height:520px){ #calme .long, #mouvement .long{display:none;} }
+  @media (max-aspect-ratio:1/1){
+    .dit.cote{top:max(52px,5dvh);}
+    #viseur{top:max(17dvh, calc(62px + 2.1 * clamp(28px, 8vw, 60px)));}  /* sous le titre, jamais dessus */
+  }
+  /* téléphone couché : les titres restent entre les boutons du haut */
+  @media (min-aspect-ratio:1/1) and (max-height:520px){ .dit, .dit.long, .dit.decale, #reveil{padding:0 190px 0 110px;} }
+</style>
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+
+<main id="scene">
+  <div class="dit long"><p>quelque chose pend à tes clés.</p><p class="suite detail">un porte‑clés à écran rond : il te regarde, t'écoute et repère les autres.</p></div>
+  <div class="dit decale"><p>fais-le à toi.</p><p class="suite detail">forme, peau, yeux, couleurs. bientôt, tu pourras aussi le changer en le branchant au site.</p></div>
+  <div class="dit gauche"><p>il a pas grand‑chose à dire.</p><p class="suite">il regarde beaucoup.</p></div>
+  <div class="dit long"><p>il donne aussi l'heure.</p><p class="suite detail">une vraie horloge à bord, et un écran tactile rond.</p></div>
+  <div class="dit"><p>il sent quand tu bouges.</p><p class="suite detail" data-tactile="penche-le avec ton doigt.">penche-le avec ta souris.</p></div>
+  <div class="dit"><p>il t'écoute.</p><p class="suite detail">micro pour enregistrer, haut‑parleur pour te le repasser.</p></div>
+  <div class="dit"><p>il se souvient.</p><p class="suite detail">tes photos, tes sons, tes notes : sur une carte microSD.</p></div>
+  <div class="dit long"><p>il parle à ton téléphone.</p><p class="suite detail">wi‑fi et bluetooth, pour le régler et lui envoyer des choses.</p></div>
+  <div class="dit cote"><p>il a de quoi t'occuper.</p><p class="suite detail">45 petits jeux, des anti‑stress et des applis, déjà dans son logiciel. certains se jouent à deux.</p></div>
+  <div class="dit"><p>il n'est pas le seul.</p><p class="suite detail">quand deux badges se croisent, ils se parlent. la radio entre eux tourne en simulateur, pas encore sur la carte.</p></div>
+  <div class="dit cote"><p>tout ça, au creux de la main.</p><p class="suite detail">ce que la carte sait faire. son logiciel est encore en cours.</p></div>
+  <div class="dit"><p>le tien t'attend.</p><p class="suite detail">ton réglage part avec ta commande. prix et date d'envoi annoncés à l'ouverture. rien n'est prélevé aujourd'hui.</p></div>
+
+  <div id="entree" hidden><button id="mien">j'ai déjà le mien</button><button id="reprendre" hidden></button></div>
+  <button id="mouvement" hidden>bouger<span class="long"> avec le téléphone</span></button>
+  <div id="memo" hidden role="status"></div>
+  <div id="reveil" aria-live="polite"><p>il dormait.</p><p>tu l'as réveillé.</p></div>
+  <div id="prise" hidden><span></span><button id="voir" type="button" aria-pressed="false">voir à travers</button><button id="face" hidden>revenir de face</button></div>
+  <div id="perso" class="panneau" hidden aria-label="personnaliser le badge">
+    <div id="onglets" role="tablist">
+      <button data-volet="forme"><i><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></i><span>forme</span></button><button data-volet="peau"><i><svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.500-4-4-6.500c-.5 2.500-2 4.900-4 6.500C6 11.100 5 13 5 15a7 7 0 0 0 7 7z"/></svg></i><span>peau</span></button><button data-volet="yeux"><i><svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></i><span>yeux</span></button><button data-volet="couleur"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18c-3 0-4.500-4.500 0-9s3-9 0-9z"/></svg></i><span>couleur</span></button>
+    </div>
+    <div class="volet" data-volet="forme"><div id="choix-forme"></div></div>
+    <div class="volet" data-volet="peau"><div id="choix-peau"></div></div>
+    <div class="volet" data-volet="yeux" id="choix-yeux"></div>
+    <div class="volet" data-volet="couleur" id="choix-couleur"></div>
+    <div class="pied"><button id="hasard" aria-label="au hasard" title="au hasard"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg></button><button id="valider">c'est lui →</button></div>
+  </div>
+  <div id="boutique" class="panneau" hidden aria-label="ce qu'il y a dans le badge">
+    <div id="rayons" class="rang"></div>
+    <div id="vignettes"></div>
+    <p>les images viennent du vrai logiciel, dans son simulateur. d'autres applis à installer : la boutique est en préparation.</p>
+  </div>
+  <div id="viseur" hidden><span>analyse en direct</span><b></b><i></i></div>
+  <nav id="pieces" hidden aria-label="les pièces repérées"></nav>
+  <ul id="fiche" hidden>
+    <li style="--n:0; --c:#8e2de2"><i></i><b>son anneau</b><span>tu le pends à tes clés.</span></li>
+    <li style="--n:1; --c:#ff9d00"><i></i><b>sa coque</b><span>six matières, quatre formes.</span></li>
+    <li style="--n:2; --c:#00c2ff"><i></i><b>écran tactile rond</b><span>1,46 pouce, 412 × 412, sous verre.</span></li>
+    <li style="--n:3; --c:#8bd100"><i></i><b>ses yeux</b><span>ils te suivent et réagissent.</span></li>
+    <li style="--n:4; --c:#ff2bd6"><i></i><b>micro + haut‑parleur</b><span>il enregistre et te le repasse.</span></li>
+    <li style="--n:5"><i></i><b>à l'intérieur</b><span>ESP32‑S3 à 240 MHz, 16 Mo et microSD, capteur 6 axes, wi‑fi, bluetooth 5, USB‑C.</span></li>
+  </ul>
+  <button id="calme" aria-pressed="false">calmer<span class="long"> les animations</span></button>
+  <div class="bulle" hidden></div>
+  <button id="reserver" hidden>commander le mien</button>
+  <button class="fleche" id="precedent" aria-label="scène précédente">←</button>
+  <button class="fleche appelle" id="suivant" aria-label="scène suivante">→</button>
+  <nav id="etapes" aria-label="scènes"></nav>
+  <div id="molette">fais tourner la molette →</div>
+  <div id="mesure" hidden></div>
+</main>
+
+<script src="ecrans.js"></script>
+<script src="effets.js"></script>
+<script src="vision.js"></script>
+<script src="perso.js"></script>
+<script src="discussions.js"></script>
+<script src="mue.js"></script>
+<script src="fusee.js"></script>
+<script src="version.js"></script>
+<script src="voisins.js"></script>
+<script src="details.js"></script>
+<script src="mise.js"></script>
+<script src="gestes.js"></script>
+<script src="nuage.js"></script>
+<script src="carton.js"></script>
+<script>
+  // lien Stripe (Produits > Liens de paiement) ; vide = précommande pas ouverte
+  const STRIPE_PAYMENT_LINK = '';
+  const PEAUX = ['chrome', 'noir', 'laiton', 'jaune', 'lilas', 'cristal'];
+  const FORMES = { N10_etoile:'étoile', G:'fleur', L:'papillon', N1_galet:'galet' };
+  const choix = { forme:'N10_etoile', peau:'chrome', ...JSON.parse(localStorage.getItem('badge_choix') || '{}') };
+  for (const [cle, valeur] of Object.entries(Perso.DEFAUT)) choix[cle] ??= valeur;
+  if (!FORMES[choix.forme]) choix.forme = 'N10_etoile';  // une forme retirée, gardée d'une visite précédente
+  const [PERSO, BOUTIQUE, RENCONTRE, DEDANS] = [1, 8, 9, 10];
+
+  const scene = document.getElementById('scene');
+  const dits = [...document.querySelectorAll('.dit')];
+  const bulle = document.querySelector('.bulle');
+  const N = dits.length;
+  const tactile = matchMedia('(pointer:coarse)').matches;
+  if (tactile) {
+    for (const p of document.querySelectorAll('[data-tactile]')) p.textContent = p.dataset.tactile;
+    document.getElementById('molette').textContent = 'glisse →';
+  }
+  // calme : au choix du visiteur (bouton), la page est animée par défaut
+  let reduit = localStorage.getItem('badge_calme') === '1';
+
+  // cible : scène demandée ; pos : position affichée, qui la rejoint en glissant
+  // à la première visite, personne ne dépasse « sur mesure » sans avoir dit « c'est lui »
+  let persoFait = !!(localStorage.getItem('badge_perso') || localStorage.getItem('badge_mien'));
+  let cible = Math.min(persoFait ? N - 1 : PERSO, Math.max(0, +location.hash.slice(1) || 0)), pos = cible;
+  let courante = -1, depuis = 0, tourne = 0, reaction = null, moment = 0, secoue = false, finParole = 0;
+  const souris = { x:innerWidth / 2, y:innerHeight / 2, t:-1e9 };
+
+  function creer(forme) {
+    const el = document.createElement('div');
+    el.className = 'badge';
+    el.forme = forme;
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', `badge ${FORMES[forme]}`);
+    scene.appendChild(el);
+    return Ecrans.badge(el);
+  }
+  const etoile = creer('N10_etoile'), fleur = creer('L'), trefle = creer('N1_galet');
+  const badges = [etoile, fleur, trefle];
+  // ---- à la dernière scène : deux voisins de la famille de TON badge (voisins.js), nouveaux à chaque visite ----
+  let tirage = null, pour = '';
+  function compagnons() {
+    const cle = [choix.forme, choix.peau, choix.couleur, choix.iris, choix.oeil, choix.larg, choix.haut, choix.ecart, choix.fond].join();
+    if (cle !== pour) { pour = cle; tirage = Voisins.tirer(choix); }
+    return tirage.voisins;
+  }
+  const cartes = [...document.querySelectorAll('#fiche li')], PIECES = ['anneau', 'coque', 'ecran', 'yeux', 'micro', null];
+  let piece = 0, pieceChoisie = 0;
+  const choisirPiece = (k, duree = 0) => { piece = k; pieceChoisie = performance.now() + duree; };
+  for (const li of cartes) li.onclick = () => choisirPiece((piece + 1) % PIECES.length, 4000);
+  const ICONES_PIECES = ['<circle cx="12" cy="12" r="7"/>', '<path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/>', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',
+    '<path d="M8.5 8v8M15.5 8v8" style="stroke-width:4"/>', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'];
+  const boutonsPieces = cartes.map((li, k) => {
+    const b = Object.assign(document.createElement('button'), { type:'button', innerHTML:`<svg viewBox="0 0 24 24">${ICONES_PIECES[k]}</svg>` });
+    b.setAttribute('aria-label', li.querySelector('b').textContent);
+    b.style.setProperty('--c', li.style.getPropertyValue('--c') || '#6b6f78');
+    b.style.setProperty('--n', k);
+    b.onclick = () => { Object.assign(orbite, { az:0, el:5, base:{ az:0, el:5 } }); choisirPiece(k, 6000); };
+    document.getElementById('pieces').appendChild(b);
+    return b;
+  });
+  // zoom macro : la pièce repérée vient au milieu du viseur, en plus grand
+  const ZOOM = { anneau:1.75, coque:1, ecran:1.3, yeux:2.1, micro:2.3 };
+  function viser_piece(actif) {
+    const z = actif && Vision.zone(etoile, PIECES[piece]), k = z ? ZOOM[PIECES[piece]] ?? 1 : 1;
+    if (k === 1) { etoile.style.scale = etoile.style.translate = ''; return; }
+    const viseur = document.getElementById('viseur').getBoundingClientRect(), W = etoile.offsetWidth, H = etoile.offsetHeight;
+    let py = (z[1] + z[3]) / 2;
+    if (PIECES[piece] === 'micro') py = z[1] + (z[3] - z[1]) * .5;
+    const px = (z[0] + z[2]) / 2, ox = W * .5, oy = H * .08;
+    const tx = viseur.left + viseur.width / 2 - etoile.offsetLeft - ox - k * (px * W - ox - W / 2);
+    const ty = viseur.top + viseur.height / 2 - etoile.offsetTop - oy - k * (py * H - oy - H / 2);
+    etoile.style.scale = k;
+    etoile.style.translate = `${tx}px ${ty}px`;
+  }
+
+  // ---- la boutique : ce que le logiciel fait déjà, par famille ----
+  const RAYONS = {
+    'anti-stress':[['spinner', 'hand spinner'], ['bulles', 'bulles'], ['sable', 'sable'], ['kaleido', 'kaléidoscope'], ['orbites', 'orbites']],
+    'jeux':[['serpent', 'serpent'], ['briques', 'casse‑briques'], ['sudoku', 'sudoku'], ['demineur', 'démineur'], ['dames', 'dames à deux'], ['jeux', 'et 40 autres']],
+    'applis':[['dictaphone', 'dictaphone'], ['lecteur', 'lecteur'], ['fichiers', 'fichiers'], ['compagnon', 'compagnon'], ['rencontres', 'rencontres'],
+      ['lampe', 'lampe'], ['niveau', 'niveau'], ['ia', 'assistant IA'], ['menu', 'le menu']],
+  };
+  const TEINTE_RAYON = { 'anti-stress':{ c:'#14b8a6', rang:6 }, jeux:{ c:'#ff7a1a', rang:0 }, applis:{ c:'#3b82f6', rang:3 } };
+  const rayon = { nom:'anti-stress', ecran:'spinner', touche:-1e9 };
+  function ouvrirRayon(nom, ecran = RAYONS[nom][0][0]) {
+    Object.assign(rayon, { nom, ecran });
+    for (const b of document.getElementById('rayons').children) b.setAttribute('aria-pressed', b.textContent === nom);
+    document.getElementById('boutique').style.setProperty('--teinte', TEINTE_RAYON[nom].c);
+    const zone = document.getElementById('vignettes');
+    zone.textContent = '';
+    for (const [cle, titre] of RAYONS[nom]) {
+      const b = Object.assign(document.createElement('button'), { type:'button' });
+      b.dataset.ecran = cle;
+      const n = zone.children.length;
+      b.style.setProperty('--n', n);
+      b.style.setProperty('--c', ['#ffd23f', '#ff7a59', '#ff5c8a', '#c77dff', '#8b7bff', '#4ea8ff', '#35c9e0', '#2fd3a6', '#6fd36b'][(n + TEINTE_RAYON[nom].rang) % 9]);
+      b.innerHTML = `<i style="--film:url(img/firmware/${cle}.webp)"></i><span>${titre}</span>`;
+      b.setAttribute('aria-pressed', cle === ecran);
+      b.onclick = () => {
+        rayon.ecran = cle;
+        rayon.touche = performance.now();
+        for (const autre of zone.children) autre.setAttribute('aria-pressed', autre === b);
+      };
+      zone.appendChild(b);
+    }
+  }
+  const ICONE_RAYON = { 'anti-stress':'<path d="M12 12m-2 0a2 2 0 1 0 4 0a4 4 0 1 0-8 0a6 6 0 1 0 12 0a8 8 0 1 0-16 0"/>', 'jeux':'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4A2 2 0 0 1 9.8 15h4.4a2 2 0 0 1 1.4.6L17 17c.5.5 1 1 2 1a3 3 0 0 0 3-3l-.7-6.4a4 4 0 0 0-4-3.6z"/>', 'applis':'<rect width="7" height="7" x="3" y="3" rx="2"/><rect width="7" height="7" x="14" y="3" rx="2"/><rect width="7" height="7" x="14" y="14" rx="2"/><rect width="7" height="7" x="3" y="14" rx="2"/>' };
+  for (const nom of Object.keys(RAYONS)) {
+    const b = Object.assign(document.createElement('button'), { type:'button', innerHTML:`<i><svg viewBox="0 0 24 24">${ICONE_RAYON[nom]}</svg></i><span>${nom}</span>` });
+    b.style.setProperty('--c', TEINTE_RAYON[nom].c);
+    b.onclick = () => { rayon.touche = performance.now(); ouvrirRayon(nom); };
+    document.getElementById('rayons').appendChild(b);
+  }
+  ouvrirRayon('anti-stress');
+  setInterval(() => {  // tant qu'on ne choisit pas, il en essaie un autre
+    if (courante !== BOUTIQUE || performance.now() - rayon.touche < 12000) return;
+    const liste = RAYONS[rayon.nom], k = liste.findIndex(([c]) => c === rayon.ecran);
+    rayon.ecran = liste[(k + 1) % liste.length][0];
+    for (const b of document.getElementById('vignettes').children) b.setAttribute('aria-pressed', b.dataset.ecran === rayon.ecran);
+  }, 3500);
+  Effets.installer(scene);
+  Details.installer(scene);
+  Vision.installer(scene);
+  Nuage.installer(scene);
+  const CORPS = { [PERSO]:'perso', [BOUTIQUE]:'boutique', [DEDANS]:'fiche' };
+  Mise.installer(dits, i => CORPS[i] ? document.getElementById(CORPS[i]) : Details.bloc(i));
+
+  const ETAPES = [['réveil','#ffc42e'], ['sur mesure','#ff7a1a'], ['regard','#00c2ff'], ['tic‑tac','#14b8a6'], ['vertige','#8bd100'], ['murmures','#ff2bd6'],
+    ['souvenirs','#8e6bff'], ['ondes','#48c2f6'], ['récré','#ff4d5a'], ['rencontres','#5ce08a'], ['sous la coque','#b06bff'], ['le tien','#f6c31c']];
+  const etapes = dits.map((_, k) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `${k + 1}. ${ETAPES[k][0]}`);
+    b.style.setProperty('--c', ETAPES[k][1]);
+    b.innerHTML = `<i></i><b>${ETAPES[k][0]}</b>`;
+    b.onclick = () => aller(k, true);
+    document.getElementById('etapes').appendChild(b);
+    return b;
+  });
+
+  addEventListener('hashchange', () => { const k = +location.hash.slice(1); if (Number.isInteger(k) && k !== cible) aller(k); });
+  // un clic (barre, flèches) : la scène change tout de suite et le badge glisse depuis là où il est.
+  // En cliquant en rafale, chaque clic repart de la position en cours : rien à attendre, rien ne saute.
+  let saut = null;
+  const DUREE_SAUT = 240;
+  function aller(k, net) {
+    let but = Math.min(N - 1, Math.max(0, k));
+    const ici = Math.round(pos);
+    if (!persoFait && but > PERSO) { but = PERSO; rappeler(); }
+    // pendant qu'il se réveille la page a l'air immobile : un coup de molette de plus ne saute pas sa page
+    else if (!net && but > PERSO && moment && performance.now() - moment < 2900) return;
+    // depuis le début, le premier pas reste le réveil
+    if (net && but !== ici && !reduit && courante >= 0 && !(ici === 0 && but === PERSO)) {
+      saut = { t:performance.now(), sens:Math.sign(but - ici), de:[...badges].map(el => el.dernier && { ...el.dernier }) };
+      if (Math.abs(but - ici) > 1) Effets.balayer(saut.sens);
+      pos = but;
+      for (const el of badges) Object.assign(el, { angleAvant:null, vifA:-1e9, tete:null });  // ce n'est pas lui qui tourne : pas d'image floue
+    }
+    cible = but;
+    history.replaceState(null, '', '#' + cible);
+  }
+
+  // où se trouve chaque badge dans chaque scène (x, y, h en % de la fenêtre) : [le tien, les deux autres]
+  function plan(i, age) {
+    const large = innerWidth > innerHeight;
+    const droite = { x:135, y:58, h:46, o:0 }, gauche = { x:-35, y:58, h:46, o:0 };
+    let a = { x:50, y:large ? 61 : 57, h:large ? 66 : 50, o:1, angle:0, peau:choix.peau, type:'perso' }, b = droite, c = gauche;
+    switch (i) {
+      case 0: a = { ...a, y:large ? 57 : 53, h:large ? 58 : 46, type:'eteint' }; break;
+      case PERSO: a = { ...a, x:large ? 31 : 50, y:large ? 60 : 29, h:large ? 66 : 31, regard:'curseur' }; break;
+      case 2: a = { ...a, ...(large ? { x:78, y:52, h:88 } : { x:50, y:49, h:40 }), angle:-28, regard:'curseur', suit:true }; break;
+      case 3: a = { ...a, x:large ? 29 : 50, ...(large ? {} : { y:50, h:40 }), type:age < 3.5 ? 'horloge' : 'menu' }; break;
+      case 4: a = { ...a, x:large ? 70 : 50, h:large ? 66 : 38, ...(large ? {} : { y:50 }), type:'niveau', penche:true }; break;
+      case 5: a = { ...a, x:large ? 30 : 50, ...(large ? {} : { y:50, h:40 }), angle:-28, type:age < 4 ? 'micro' : 'lecteur' }; break;
+      case 6: a = { ...a, x:large ? 70 : 50, ...(large ? {} : { y:50, h:40 }), angle:-28, type:'fichiers' }; break;
+      case 7: a = { ...a, x:large ? 30 : 50, ...(large ? {} : { y:50, h:40 }), angle:-28, type:'lien' }; break;
+      case BOUTIQUE: a = { ...a, x:large ? 26 : 50, y:large ? 63 : 29, h:large ? 58 : 28, type:'fw:' + rayon.ecran, regard:null }; break;
+      case RENCONTRE:  // ils se regardent et discutent
+        a = { ...a, x:large ? 31 : 27, y:large ? 49 : 48, h:large ? 46 : 40, angle:-28, bavard:0, regard:{ x:1, y:0 } };
+        b = { ...a, x:large ? 69 : 73, vue:'face', peau:'chrome', type:'yeux_bleus', bavard:1, regard:{ x:-1, y:0 } };
+        break;
+      case DEDANS: {
+        const haut = innerHeight * .17, pied = innerHeight - 212 * Mise.v.k;  // le viseur, sur téléphone debout
+        a = { ...a, x:large ? 68 : 50, y:large ? 49 : (haut + pied) / 2 / innerHeight * 100, h:large ? 70 : (pied - haut) * .84 / innerHeight * 100,
+          peau:transparent ? 'cristal' : choix.peau, regard:{ x:0, y:0 }, detecte:true };
+        break;
+      }
+      default:
+        a = { ...a, y:large ? 52 : 50, h:large ? 54 : 34, z:3, regard:'curseur' };
+        const [gauche_, droite_] = compagnons();
+        b = { x:large ? 74 : 81, y:large ? 57 : 54, h:large ? 48 : 40, o:1, vue:'trois_quarts', type:'perso', regard:{ x:-1, y:0 }, ...droite_ };
+        c = { ...b, x:large ? 26 : 19, regard:{ x:1, y:0 }, ...gauche_ };
+    }
+    Mise.poserPlan(i, a, b, c);  // grand écran et debout : la place se calcule d'après la fenêtre (mise.js)
+    return [a, b, c];
+  }
+
+  const melange = (u, v, f) => u + (v - u) * f;
+
+  // en portrait, un badge seul peut prendre plus de largeur ; deux badges côte à côte, moins
+  const largeurDe = (e, seul) => e.l ?? (innerWidth > innerHeight || e.bavard !== undefined || !seul ? 1.05 : 2);
+  function hauteurDe(e, seul) { return Math.min(e.h * innerHeight / 100, e.h * largeurDe(e, seul) * innerWidth / 100); }
+  function poser(el, etat, x, y, hauteur, o) {
+    Object.assign(el.style, { left:x + '%', top:y + '%', height:hauteur + 'px', opacity:o, zIndex:etat.z || 1 });
+    if (etat.vue) Ecrans.poser(el, el.forme, etat.peau, etat.vue, etat.type, etat.fondu);
+  }
+
+  // direction du regard d'un badge vers le pointeur, de -1 à 1
+  function versPointeur(el) {
+    const r = el.getBoundingClientRect();
+    const borne = v => Math.max(-1, Math.min(1, v));
+    return { x:borne((souris.x - r.left - r.width / 2) / (innerWidth * .28)), y:borne((souris.y - r.top - r.height * .6) / (innerHeight * .3)) };
+  }
+
+  // les angles photographiés ; l'angle demandé affiche le plus proche, ce qui fait pivoter le badge
+  const ANGLES = [['profil_g', -62], ['trois_quarts', -28], ['face', 0], ['profil', 52]];
+  let catalogue = {};
+  const TOUR_COMPLET = 40;  // sur 45 : sans les vues de face il montrerait son dos en pivotant
+  function toursDe(forme, peau) {
+    const tour = (catalogue[forme]?.[peau] ?? []).filter(v => v[0] === 'r');
+    return tactile ? tour.filter(v => Math.abs(+v.slice(1)) % 8 === 0) : tour;  // moitié moins d'images sur téléphone
+  }
+  // en mouvement : une image floue tous les 2 degrés (4 sur téléphone), assez pour 60 à 120 images par seconde
+  const fluidesDe = (forme, peau) => (catalogue[forme]?.[peau] ?? []).filter(v => v[0] === 'v' && (!tactile || +v.slice(1) % 4 === 0));
+  const FLUIDE_COMPLET = tactile ? 80 : 160;  // sur 90 et 180
+  // une seule photo à la fois : avec deux photos fondues, l'écran (collé sur une seule) semblait décrocher
+  function vueDe(angle, vitesse, vif) {
+    angle = ((angle + 180) % 360 + 360) % 360 - 180;
+    const ecart = a => Math.abs(((a - angle + 540) % 360) - 180);
+    const proche = liste => liste.reduce((m, v) => ecart(v[1]) < ecart(m[1]) ? v : m);
+    const nette = proche(ANGLES);
+    if (!vif && ecart(nette[1]) < 6) return { vue:nette[0], fondu:null };
+    // entre deux photos nettes : les images tous les 2 degrés, grandes ; jamais les anciennes petites
+    const flous = fluidePrete === choix.forme + choix.peau ? fluidesDe(choix.forme, choix.peau) : [];
+    if (flous.length >= FLUIDE_COMPLET) return { vue:proche(flous.map(v => [v, +v.slice(1)]))[0], fondu:null };
+    const tour = toursDe(choix.forme, choix.peau);
+    if (!vif || !tactile && !vitesse || tour.length < TOUR_COMPLET) return { vue:nette[0], fondu:null };
+    return { vue:proche(tour.map(v => [v, +v.slice(1)]))[0], fondu:null };
+  }
+
+  // orbite : la coque cristal photographiée de partout ; repli sur le tour horizontal tant qu'elle n'est pas rendue
+  // [taille, hauteur du centre] de l'écran sur la photo de face de chaque forme, en proportion de la photo
+  const ECRAN = { N10_etoile:[.4387,.1539], G:[.3978,.1301], L:[.4519,.1115], N1_galet:[.4935,.1331] };
+  const formeAffichee = el => el.vue?.cle.split('/').at(-2) ?? el.forme;
+  const ECHELLE_ORBITE = { N10_etoile:1.149, G:1.11, L:1.121, N1_galet:1.098 };
+  const orbite = { az:0, el:5, tenu:null, lache:-1e9, base:{ az:0, el:5 } };
+  let transparent = false;  // dedans : sa couleur d'abord, la coque transparente sur demande
+  const peauDedans = () => transparent ? 'cristal' : choix.peau;
+  const toursOrbite = () => (catalogue[choix.forme]?.[peauDedans()] ?? []).filter(v => v[0] === 'o')
+    .map(v => [v, ...v.slice(1).split('_').map(Number)]);
+  // angles fixes et photos nettes uniquement : les vues tout autour, ou à défaut les grandes photos déjà prêtes
+  const REPLI = [['profil_g', -62, 6], ['trois_quarts', -28, 8], ['face', 0, 0], ['profil', 52, 10], ['dos', 180, 6]];
+  function vueOrbite(liste) {
+    const azimut = a => Math.abs(((a - orbite.az + 540) % 360) - 180);
+    const ecart = v => azimut(v[1]) + Math.abs(v[2] - orbite.el) * 1.2;
+    return { vue:(liste.length >= 24 ? liste : REPLI).reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0] };  // 24 : un tour complet
+  }
+  const deFace = () => Math.abs(((orbite.az + 540) % 360) - 180) < 12 && Math.abs(orbite.el - 5) < 14;
+  function nomVue() {
+    const az = Math.abs(((orbite.az + 540) % 360) - 180);
+    if (orbite.el < -18) return 'vu de dessous';
+    if (orbite.el > 25) return 'vu de dessus';
+    return az > 135 ? 'son dos' : az > 60 ? 'sa tranche' : az > 20 ? 'de trois‑quarts' : 'de face';
+  }
+
+  // dedans : on le tourne. La photo la plus proche quand il est posé, son nuage de points quand il bouge.
+  const tourne3d = { force:0, agite:0, az:0, el:5 };
+  const tour = a => ((a + 540) % 360) - 180;
+  const angleDe = vue => {
+    const m = /^o(-?\d+)_(-?\d+)$/.exec(vue ?? '');
+    if (m) return [+m[1], +m[2]];
+    const r = REPLI.find(v => v[0] === vue);
+    return r ? [r[1], r[2]] : null;
+  };
+  function dedans(el, ms, dt, seule) {
+    const [az, haut] = angleDe(el.vue?.vue) ?? [orbite.az, orbite.el], entiere = el.vue?.vue[0] === 'o';
+    const ecart = Math.hypot(tour(orbite.az - az), orbite.el - haut);
+    const vitesse = dt ? (Math.abs(tour(orbite.az - tourne3d.az)) + Math.abs(orbite.el - tourne3d.el)) / dt : 0;
+    Object.assign(tourne3d, { az:orbite.az, el:orbite.el });
+    const vise = reduit ? 0 : Math.max(orbite.tenu ? 1 : 0, Math.min(1, vitesse / 30), Math.min(1, Math.max(0, (ecart - 9) / 8)));
+    tourne3d.force += (vise - tourne3d.force) * (1 - Math.exp(-dt * (vise > tourne3d.force ? 22 : 5)));
+    tourne3d.agite += (Math.min(1, vitesse / 160) - tourne3d.agite) * (1 - Math.exp(-dt * 8));
+    // lâché, où que ce soit : il glisse jusqu'à la photo la plus proche. On finit toujours sur une image nette.
+    const pres = angleDe(vueOrbite(toursOrbite()).vue);
+    if (!orbite.tenu && !penche.actif && pres && Math.hypot(tour(orbite.az - pres[0]), orbite.el - pres[1]) > .05) {
+      const suite = 1 - Math.exp(-dt * 8);
+      orbite.az = tour(orbite.az + tour(pres[0] - orbite.az) * suite);
+      orbite.el += (pres[1] - orbite.el) * suite;
+    }
+    const force = tourne3d.force < .01 ? 0 : tourne3d.force, nuageux = force > .02;  // dès que le nuage se voit, on repère sur lui
+    el.toile.style.opacity = force ? (1 - force * .92).toFixed(2) : '';
+    el.ombre.style.opacity = force ? (1 - force).toFixed(2) : '';  // l'ombre d'une autre vue ferait un halo
+    const rect = el.toile.getBoundingClientRect(), forme = formeAffichee(el);
+    const carre = Nuage.carre(forme, az, haut, rect, entiere);
+    const vu = nuageux ? [orbite.az, orbite.el] : [az, haut];
+    const phase = (ms / 1000) % 5, balai = !reduit && phase < 1.7 ? -52 + phase / 1.7 * 104 : -999;  // au repos, un balayage passe
+    if (!reduit && (force || balai > -999))
+      Nuage.dessiner(forme, { az:orbite.az, haut:orbite.el, carre, force, eparpille:tourne3d.agite, balai, peau:peauDedans(), choix, temps:ms / 1000 });
+    else Nuage.cacher();
+    // les repères : calculés sur la 3D, ils restent accrochés à chaque pièce
+    const pieces = carre && Nuage.pieces(forme, vu[0], vu[1], choix, transparent);
+    const zones = pieces && Object.fromEntries(Object.entries(pieces).map(([nom, b]) => [nom,
+      [(carre.x + b[0] * carre.w - rect.left) / rect.width, (carre.y + b[1] * carre.h - rect.top) / rect.height,
+       (carre.x + b[2] * carre.w - rect.left) / rect.width, (carre.y + b[3] * carre.h - rect.top) / rect.height]]));
+    // posé : écran, yeux et micro sont lus sur la photo elle-même, verre compris
+    if (zones?.ecran && !nuageux) Object.assign(zones, Vision.surPhoto(el.vue, choix) ?? {});
+    Vision.suivre(el, { ...choix, peau:peauDedans() }, ms, reduit, seule, zones || undefined);
+  }
+  function quitterDedans() {
+    Nuage.cacher(); Vision.cacher();
+    tourne3d.force = 0; etoile.toile.style.opacity = etoile.ombre.style.opacity = '';
+    transparent = false;
+  }
+  document.getElementById('voir').onclick = () => { transparent = !transparent; orbite.lache = performance.now(); };
+
+  // scène 2 : il tourne la tête vers la souris. Des photos prises sous 55 angles, et le reste d'angle en inclinaison.
+  const MARGE_SUIVI = 1.072;  // ces photos ont un cadre fixe, un peu plus large que le badge (render/blender_pipeline/hd_web.py)
+  const vuesSuivi = (genre = 's') => (catalogue[choix.forme]?.[choix.peau] ?? []).filter(v => v[0] === genre && /^.-?\d+_/.test(v)).map(v => [v, ...v.slice(1).split('_').map(Number)]);
+  function suivre(el, ms, dt, depart) {
+    const vues = vuesSuivi();
+    if (vues.length < 11) return null;  // pas encore rendues : il garde sa photo de trois-quarts
+    const tete = el.tete ??= { az:Math.max(-35, Math.min(35, depart)), el:8 };
+    let az, haut;
+    if (penche.actif) { az = -penche.x * 35; haut = penche.y * 18; }
+    else if (ms - souris.t < 4000) {
+      const r = el.getBoundingClientRect();
+      az = -borner((souris.x - r.left - r.width / 2) / (innerWidth * .45)) * 35;
+      haut = borner((souris.y - r.top - r.height * .55) / (innerHeight * .42)) * 18;
+    } else { az = Math.sin(ms / 2300) * 20; haut = Math.sin(ms / 3100) * 7; }  // personne : il regarde autour de lui
+    const suite = 1 - Math.exp(-dt * 7);
+    tete.az += (az - tete.az) * suite;
+    tete.el += (haut - tete.el) * suite;
+    const liste = [...vues, ...vuesSuivi('t')];  // t : les vues entre celles du suivi, une tous les 3,5°
+    const ecart = v => Math.abs(v[1] - tete.az) + Math.abs(v[2] - tete.el) * 1.3;
+    return liste.reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0];
+  }
+  // ce qui reste entre la photo affichée et l'angle voulu
+  function incliner_tete(el) {
+    const m = el.tete && /^[st](-?\d+)_(-?\d+)$/.exec(el.vue?.vue ?? '');
+    const borne = v => Math.max(-5, Math.min(5, v)).toFixed(2);
+    el.toile.style.transform = m ? `perspective(1600px) rotateY(${borne(m[1] - el.tete.az)}deg) rotateX(${borne(m[2] - el.tete.el)}deg)` : '';
+    // l'ombre tourne avec lui, et la lumière ne bouge pas avec la souris pendant qu'il la suit
+    if (el.ombre) Object.assign(el.ombre.style, { transform:el.toile.style.transform, translate:m ? '0 30px' : 'calc(var(--mx, 0) * -26px) calc(30px - var(--my, 0) * 18px)' });
+  }
+  let suiviCharge = '';
+  async function prechargerSuivi() {
+    const liste = [...vuesSuivi(), ...vuesSuivi('t')], cle = choix.forme + choix.peau + liste.length;
+    if (cle === suiviCharge || cible > 3 || !liste.length) return;
+    suiviCharge = cle;
+    const { forme, peau } = choix;
+    for (const [vue] of liste) { if (forme !== choix.forme || peau !== choix.peau) return; await Ecrans.precharger(forme, peau, vue); }
+  }
+  setInterval(prechargerSuivi, 1200);
+  setInterval(() => cible >= N - 2 && Carton.preparer().catch(() => {}), 900);  // le carton est prêt avant qu'on clique
+
+  // balancement de porte-clés : le badge traîne quand il se déplace, puis oscille et se calme
+  function balancer(el, dt, g = Gestes.REPOS) {
+    const x = parseFloat(el.style.left) / 100 * innerWidth;
+    el.vx = dt ? (x - (el.xAvant ?? x)) / dt : 0;
+    el.xAvant = x;
+    const vise = reduit ? 0 : Math.max(-30, Math.min(30, el.vx * .018 + (el.penchant ?? 0)));
+    el.elan = (el.elan ?? 0) + ((vise - (el.rot ?? 0)) * 60 - (el.elan ?? 0) * 13) * dt;
+    el.rot = (el.rot ?? 0) + el.elan * dt;
+    el.style.transform = `translate(-50%,-50%) ${g === Gestes.REPOS ? '' : Gestes.css(g, parseFloat(el.style.height) || 0)} rotate(${Math.abs(el.rot) < .05 ? 0 : el.rot.toFixed(2)}deg)`;
+    Gestes.trainee(scene, el, g, dt);
+  }
+
+  // des pixels sortent de lui quand il bouge : pas tout le temps, à certains moments
+  let jailli = -1e9;
+  function jaillis(el, options, repit = 450) {
+    const ms = performance.now();
+    if (reduit || ms - jailli < repit || !el || +el.style.opacity < .5 || scene.classList.contains('labo')) return;
+    jailli = ms;
+    const r = el.toile.getBoundingClientRect(), s = scene.getBoundingClientRect();
+    Effets.jaillir(r.left + r.width / 2 - s.left, r.top + r.height * .58 - s.top, Math.min(r.width, r.height) * .52, options);
+  }
+  function moments(ms, dt, pose) {
+    badges.forEach((el, n) => {
+      const geste = !!el.geste;
+      if (geste && !el.avaitGeste && Math.random() < .85) jaillis(el, { combien:n ? 9 : 14 }, 300);  // il se met à bouger
+      el.avaitGeste = geste;
+    });
+    const tete = etoile.tete;  // il tourne vite la tête : ça gicle de l'autre côté
+    if (tete && dt) {
+      const v = (tete.az - (etoile.azAvant ?? tete.az)) / dt;
+      if (Math.abs(v) > 55) jaillis(etoile, { combien:8, angle:v > 0 ? 0 : Math.PI, ouverture:1.6 }, 1100);
+    }
+    etoile.azAvant = tete?.az;
+    // et de temps en temps, tout seul
+    if (pose && courante !== DEDANS && ms - jailli > 5200 + 3000 * Math.abs(Math.sin(ms / 1700)))
+      jaillis(etoile, { combien:7, angle:-Math.PI / 2 + Math.sin(ms / 900) * 1.4, ouverture:1.1 });
+  }
+  scene.addEventListener('pointerdown', e => {  // on le touche
+    if (e.target.closest('button, a, input, #perso, #fiche, #boutique') || courante === DEDANS) return;
+    const r = etoile.toile.getBoundingClientRect();
+    if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) jaillis(etoile, { combien:20 }, 200);
+  });
+
+  // bulle au-dessus d'un badge, gardée dans la fenêtre
+  function dire(el, phrase) {
+    bulle.hidden = !el;
+    if (!el) return;
+    if (bulle.textContent !== phrase) { bulle.textContent = phrase; bulle.style.animation = 'none'; void bulle.offsetWidth; bulle.style.animation = ''; }
+    const k = Mise.v.k, r = el.getBoundingClientRect(), demi = bulle.offsetWidth * k / 2 + 8;  // la bulle est agrandie : ses positions aussi
+    bulle.style.left = Math.max(demi, Math.min(innerWidth - demi, r.left + r.width / 2)) / k + 'px';
+    const titre = [...dits[courante].querySelectorAll('p')].filter(p => +getComputedStyle(p).opacity > .3 && p.offsetParent).pop().getBoundingClientRect();
+    bulle.style.top = Math.max(titre.bottom + bulle.offsetHeight * k + 4, r.top - 6) / k + 'px';
+  }
+  function reagir(phrase, secouer = true) {
+    reaction = { phrase, t:performance.now() };
+    if (!secouer) return;
+    etoile.classList.remove('secoue'); void etoile.offsetWidth; etoile.classList.add('secoue');
+  }
+
+  // on le laisse tranquille quelques secondes dès qu'on touche à un menu
+  let repos = 0;
+  for (const id of ['perso', 'boutique']) document.getElementById(id).addEventListener('pointerdown', () => repos = performance.now() + 6000);
+  const penche = { x:0, y:0, actif:false, zero:null };
+  const borner = v => Math.max(-1, Math.min(1, v));
+  function incliner(e) {
+    if (e.beta === null) return;
+    penche.zero ??= { b:e.beta, g:e.gamma };
+    penche.zero.b += (e.beta - penche.zero.b) * .003; penche.zero.g += (e.gamma - penche.zero.g) * .003;  // il s'habitue à ta façon de le tenir
+    penche.x += (borner((e.gamma - penche.zero.g) / 25) - penche.x) * .25;
+    penche.y += (borner((e.beta - penche.zero.b) / 25) - penche.y) * .25;
+  }
+  let dernierChoc = 0;
+  function secouer(e) {
+    const a = e.acceleration;
+    if (!a || Math.hypot(a.x, a.y, a.z) < 17 || performance.now() - dernierChoc < 2500) return;
+    dernierChoc = performance.now();
+    reagir('hé, doucement !');
+  }
+  const mouvement = document.getElementById('mouvement');
+  mouvement.hidden = !(tactile && (!isSecureContext || 'DeviceOrientationEvent' in window));
+  mouvement.onclick = async () => {
+    // les capteurs ne sont donnés qu'en https
+    if (!isSecureContext) return location.assign(`https://${location.hostname}:5443${location.pathname}${location.hash}`);
+    if (penche.actif) {
+      removeEventListener('deviceorientation', incliner);
+      removeEventListener('devicemotion', secouer);
+      Object.assign(penche, { x:0, y:0, actif:false, zero:null });
+    } else {
+      const demandes = [window.DeviceOrientationEvent, window.DeviceMotionEvent].map(c => c?.requestPermission?.() ?? 'granted');
+      const reponses = await Promise.all(demandes).catch(() => ['denied']);
+      if (reponses[0] !== 'granted') return memo('accès aux mouvements refusé. tu peux l\'autoriser dans les réglages du navigateur.');
+      addEventListener('deviceorientation', incliner);
+      addEventListener('devicemotion', secouer);
+      penche.actif = true;
+    }
+    mouvement.setAttribute('aria-pressed', penche.actif);
+    mouvement.innerHTML = penche.actif ? 'mouvement<span class="long"> activé</span>' : 'bouger<span class="long"> avec le téléphone</span>';
+  };
+
+  const relief = { x:0, y:0 }, pose_ = {};  // pose_ : ce qui est déjà écrit dans la page
+  let reliefA = 0;
+  let avant = performance.now(), derniere = null, prets = false;
+  const mesures = [];
+  function image(ms) {
+    requestAnimationFrame(image);
+    if (document.getElementById('emballage')) return;  // le carton anime seul le badge copié
+    const debutCalcul = performance.now();
+    const dt = Math.min(.05, Math.max(0, (ms - avant) / 1000));
+    avant = ms;
+    if (cible === PERSO && pos < .02 && !moment && !reduit) moment = ms;
+    if (cible !== PERSO) moment = 0;  // il a continué de défiler : on enchaîne
+    const tm = moment ? (ms - moment) / 1000 : -1;
+    if (tm >= 0 && tm < 2.7) {
+      const doux = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+      pos = .5 * doux(tm / .6) + .5 * doux((tm - 2.1) / .6);
+    } else pos = reduit || Math.abs(cible - pos) < .001 ? cible : pos + (cible - pos) * (1 - Math.exp(-dt * 6));
+    let arrive = 1;  // part du saut déjà faite, 0 à 1
+    if (saut) {
+      const u = Math.min(1, Math.max(0, (ms - saut.t) / DUREE_SAUT));
+      arrive = 1 - (1 - u) ** 3;  // part vite, se pose doucement
+      if (u >= 1) saut = null;
+    }
+    const eveille = tm >= 0 && tm < 2.7;
+    const [dormait, reveille] = document.querySelectorAll('#reveil p');
+    dormait.classList.toggle('visible', eveille && tm > .62 && tm < 2.15);
+    reveille.classList.toggle('visible', eveille && tm > 1.2 && tm < 2.15);
+    if (dormait.classList.contains('visible') || reveille.classList.contains('visible')) finParole = ms + 420;
+    const parle = eveille && tm > .4 && tm < 2.15 || ms < finParole;  // « il dormait » parle : le titre de la page attend
+    if (eveille && tm > .95 && !secoue) { secoue = true; jaillis(etoile, { combien:28 }, 0); etoile.classList.remove('secoue'); void etoile.offsetWidth; etoile.classList.add('secoue'); }
+    if (!eveille) secoue = false;
+
+    const proche = Math.round(pos);
+    if (proche !== courante) {
+      if (courante >= 0 && !saut) Effets.balayer(Math.sign(proche - courante));
+      courante = proche;
+      depuis = ms;
+      if (courante !== DEDANS) setTimeout(() => jaillis(etoile, { combien:16 }, 600), 200);  // il arrive
+      reaction = null;
+    }
+    const age = (ms - depuis) / 1000;
+    const pose = Math.abs(pos - courante) < .05;
+
+    // la fiche de détection s'incline selon le pointeur
+    const calmeSouris = ms - souris.t > 4000;
+    // le menu s'incline vers le pointeur (ou suit le téléphone) : -1..1
+    const vise = v => reduit ? 0 : Math.max(-1, Math.min(1, v));
+    relief.x += ((penche.actif ? penche.x : calmeSouris || tactile ? Math.sin(ms / 1900) * .3 : vise((souris.x / innerWidth - .5) * 2)) - relief.x) * .08;
+    relief.y += ((penche.actif ? penche.y : calmeSouris || tactile ? Math.cos(ms / 2400) * .25 : vise((souris.y / innerHeight - .5) * 2)) - relief.y) * .08;
+    // chaque écriture ici fait recalculer le style et repeindre les ombres de toute la scène :
+    // on n'écrit que ce qui change d'un cran visible (moins d'un pixel), et 60 fois par seconde au plus
+    if (ms - reliefA >= 15) {
+      const cran = v => (reduit ? 0 : Math.round(v * 50) / 50);
+      for (const [nom, valeur] of [['--mx', cran(relief.x)], ['--my', cran(relief.y)], ['--gx', cran(penche.x)], ['--gy', cran(penche.y)]])
+        if (pose_[nom] !== valeur) { pose_[nom] = valeur; scene.style.setProperty(nom, valeur); reliefA = ms; }
+    }
+
+    // les badges glissent d'une scène à l'autre ; vue et écran changent à mi-chemin
+    // tirés et préparés dès la scène d'avant, pour qu'ils n'apparaissent pas d'un coup ; repartir en arrière en retire d'autres
+    if (cible >= N - 2 && !prets) {
+      for (const c of compagnons()) Ecrans.precharger(c.forme, c.peau, 'trois_quarts');
+      prets = true;
+    } else if (cible < N - 3) { prets = false; pour = ''; }
+    Mise.caler(pos);
+    const i = Math.floor(pos), j = Math.min(N - 1, i + 1), f = pos - i;
+    const de = plan(i, proche === i ? age : 0), vers = plan(j, proche === j ? age : 0);
+    const actuel = f < .5 ? de : vers;
+
+    badges.forEach((el, n) => {
+      const u = de[n], v = vers[n];
+      let etat = actuel[n].o ? actuel[n] : (u.o ? u : v);
+      let y = melange(u.y, v.y, f);
+      const manipule = n === 0 && courante === DEDANS && Math.abs(pos - DEDANS) < .05;
+      // ses gestes : quand la scène est posée et que personne n'a besoin de lui (gestes.js)
+      // il écoute (scène 5) : il fuit la souris et va se cacher ; ailleurs il revient doucement à sa place
+      const fuite = n === 0 ? Gestes.fuir(el, ms, dt, souris, courante === 5 && pose && !reduit) : Gestes.REPOS;
+      let geste = Gestes.avancer(el, ms, {
+        coupe:reduit,
+        permis:pose && !eveille && etat.o > 0 && age > 1.1 && !(n === 0 && (mue || el.fuit || ms < repos)),
+        liste:Gestes.PAR_SCENE[courante],
+        photos:n === 0 && toursDe(choix.forme, choix.peau).length >= TOUR_COMPLET,
+        calme:n > 0 ? [2600, 6500] : [3000, 6000],
+      });
+      if (fuite !== Gestes.REPOS) geste = Gestes.ajouter(geste, fuite);
+      if (n === 0 && !reduit && !saut) geste = Gestes.ajouter(geste, Gestes.passage(i, f));
+      if (n > 0) el.forme = etat.forme ?? (n === 1 ? 'L' : 'N1_galet');
+      if (n === 0) {
+        if (el.forme !== choix.forme) { el.forme = choix.forme; tourne = ms; }
+        el.penchant = penche.actif ? penche.x * (etat.penche ? 24 : 9)
+          : etat.penche ? Math.max(-1, Math.min(1, (souris.x / innerWidth - .5) * 2.4)) * 28 : 0;
+        y -= Math.sin(Math.PI * f) * 2 - (reduit || etat.detecte ? 0 : Math.sin(ms / 700) * .7);  // saut en arc, puis flotte
+        const angle = melange(u.angle, v.angle, f) + geste.a;
+        el.vAngle = dt ? Math.abs(((angle - (el.angleAvant ?? angle)) % 360 + 540) % 360 - 180) / dt : 0;  // 360 → 0 n'est pas un mouvement
+        el.angleAvant = angle;
+        if (el.vAngle > 6) el.vifA = ms;  // il tourne ; 140 ms de marge pour ne pas clignoter entre net et flou
+        etat = { ...etat, ...vueDe(angle, el.vAngle, !reduit && ms - (el.vifA ?? -1e9) < 140) };
+        const tete = etat.suit && !reduit && Math.abs(pos - 2) < .25 ? suivre(el, ms, dt, angle) : null;
+        if (tete) etat = { ...etat, vue:tete, fondu:null };
+        else el.tete = null;
+        if (manipule) etat = { ...etat, fondu:null, ...(tourne3d.force > .02 && el.veut ? { vue:el.veut[2] } : vueOrbite(toursOrbite())) };  // tenu : la photo, cachée sous le nuage, ne change pas
+      }
+      const o = melange(u.o, v.o, f);
+      // pendant le réveil il reste au centre, il ne part vers le panneau qu'à la fin
+      const g = i === 0 && n === 0 ? Math.min(1, Math.max(0, (f - .5) / .5)) : f;
+      if (i === 0 && n === 0) y = melange(u.y, v.y, g);
+      // les vues tout autour ne sont pas rognées : on les agrandit d'autant, la taille ne change pas
+      const cadrage = el.vue?.vue[0] === 'o' ? ECHELLE_ORBITE[el.forme] ?? 1.1 : /^[st]-?\d+_/.test(el.vue?.vue ?? '') ? MARGE_SUIVI : 1;
+      const hauteur = melange(hauteurDe(u, n === 0), hauteurDe(v, n === 0), g) * cadrage;  // selon la photo réellement affichée
+      const [taille, centre] = ECRAN[formeAffichee(el)];  // même module d'écran : même taille sur toutes les formes
+      const juste = hauteur * ECRAN.N10_etoile[0] / taille;
+      let ici = { x:melange(u.x, v.x, g), y:y + (ECRAN.N10_etoile[1] * hauteur - centre * juste) / innerHeight * 100, h:juste, o };
+      const depuisLa = saut?.de[n];
+      if (depuisLa) ici = Object.fromEntries(Object.entries(ici).map(([c, val]) => [c, melange(depuisLa[c], val, arrive)]));
+      el.dernier = ici;
+      poser(el, etat, ici.x, ici.y, ici.h, ici.o);
+      balancer(el, dt, geste);
+
+      const info = actuel[n], actif = ms - souris.t < 5000;  // pointeur immobile : ils reprennent leur vie
+      el.regard = info.regard === 'curseur' ? (penche.actif ? { x:penche.x, y:penche.y } : actif ? versPointeur(el) : null) : (info.regard ?? null);
+      el.perso = n === 0 ? choix : info.perso ?? choix;
+      if (n === 0 && pos > .02 && pos < .9) el.type = 'reveil';
+      else if (n === 0 && pos < .02) el.type = 'eteint';
+      el.incline = info.penche ? { x:-(el.rot ?? 0) / 30, y:penche.actif ? penche.y : Math.max(-1, Math.min(1, (souris.y / innerHeight - .6) * 2)) } : null;
+    });
+
+    moments(ms, dt, pose);
+    Ecrans.reglage.perso = choix;
+    Ecrans.reglage.eveil = moment ? Math.min(1, Math.max(0, ((ms - moment) / 1000 - 1) / .75)) : Math.min(1, Math.max(0, pos / .85));
+
+    // qui parle
+    const causerie = courante === RENCONTRE && pose ? Discussions.ecouter(ms) : null;
+    if (causerie && causerie !== derniere) {  // un petit sursaut à chaque réplique
+      const e = badges[causerie.qui];
+      e.classList.remove('dit-un-mot'); void e.offsetWidth; e.classList.add('dit-un-mot');
+    }
+    derniere = causerie ?? derniere;
+    const reagit = reaction && ms - reaction.t < 2200 && courante === PERSO && pose;
+    badges.forEach((el, n) => el.parle = (causerie && actuel[n].bavard === causerie.qui) || (reagit && n === 0 && ms - reaction.t < 900));
+    for (const el of badges) if (el.style.opacity > 0) { Ecrans.peindre(el, ms / 1000); incliner_tete(el); }
+    peindreMue(ms);
+    Details.maj(pos, courante, ms, !!saut);
+    if (reagit) dire(etoile, reaction.phrase);
+    else dire(causerie ? badges[causerie.qui] : null, causerie?.texte);
+
+    // fiche : boîtes de détection sur le badge
+    const ici = courante === DEDANS && pose;
+    if (ici && penche.actif && !orbite.tenu && ms - orbite.lache > 3000) {
+      const au_dela = v => Math.sign(v) * Math.max(0, Math.abs(v) - .3) / .7;
+      orbite.az = ((orbite.base.az - au_dela(penche.x) * 75 + 540) % 360) - 180;
+      orbite.el = Math.max(-35, Math.min(45, orbite.base.el + au_dela(penche.y) * 40));
+    }
+    etoile.classList.toggle('prenable', ici);
+    const prise = document.getElementById('prise');
+    prise.hidden = !ici;
+    if (ici) {
+      const r = etoile.getBoundingClientRect(), large = innerWidth > innerHeight;
+      const k = Mise.v.k;
+      const plancher = innerHeight - (Mise.v.mode === 'grand' ? 108 * k : 80 + innerHeight * .035);
+      prise.style.top = large ? Math.min(r.bottom + 6, plancher) / k + 'px'
+        : `calc(${innerHeight / k - 260}px - var(--sur-bas))`;
+      prise.style.left = large ? (r.left + r.width / 2) / k + 'px' : '50%';
+      prise.firstChild.textContent = deFace() ? (tactile ? 'fais-le tourner avec ton doigt' : 'attrape-le et tourne-le') : nomVue();
+      document.getElementById('face').hidden = deFace();
+      const voir = document.getElementById('voir');
+      voir.setAttribute('aria-pressed', transparent);
+      const dit = transparent ? 'remettre sa couleur' : 'voir à travers';
+      if (voir.textContent !== dit) voir.textContent = dit;
+    } else if (courante !== DEDANS) Object.assign(orbite, { az:0, el:5, tenu:null, base:{ az:0, el:5 } });
+    document.getElementById('fiche').hidden = !ici || !!saut;
+    if (Mise.v.mode !== 'grand') document.getElementById('fiche').style.top = '';  // en bas ; sur grand écran, mise.js le place
+    const etroit = innerWidth < innerHeight || innerHeight < 520;
+    if (etroit && ici && ms - pieceChoisie > 3200) choisirPiece((piece + 1) % PIECES.length);
+    if (!ici) choisirPiece(0);
+    cartes.forEach((li, k) => li.classList.toggle('active', k === piece));
+    const labo = ici && innerWidth < innerHeight;
+    scene.classList.toggle('labo', labo);
+    document.getElementById('viseur').hidden = document.getElementById('pieces').hidden = !labo;
+    if (labo) {
+      boutonsPieces.forEach((b, k) => b.setAttribute('aria-pressed', k === piece));
+      document.querySelector('#viseur b').textContent = `${piece + 1} / ${PIECES.length}`;
+    }
+    viser_piece(labo && deFace() && !orbite.tenu);
+    // agrandi, il ne sort pas du viseur (recalculé à chaque image : il suit le zoom en cours)
+    if (labo) {
+      const v = document.getElementById('viseur').getBoundingClientRect(), r = etoile.getBoundingClientRect(), k = r.width / etoile.offsetWidth || 1;
+      const bord = (d) => Math.max(0, d / k).toFixed(1) + 'px';
+      etoile.style.clipPath = `inset(${bord(v.top - r.top)} ${bord(r.right - v.right)} ${bord(r.bottom - v.bottom)} ${bord(v.left - r.left)} round ${30 / k}px)`;
+    } else etoile.style.clipPath = '';
+    if (ici) dedans(etoile, ms, dt, etroit ? PIECES[piece] : undefined);
+    else quitterDedans();
+    const nuageux = document.getElementById('nuage');
+    if (nuageux) nuageux.style.clipPath = labo ? (v => `inset(${v.top}px ${innerWidth - v.right}px ${innerHeight - v.bottom}px ${v.left}px round 30px)`)(document.getElementById('viseur').getBoundingClientRect()) : '';
+
+    dits.forEach((d, k) => d.classList.toggle('compact', k === PERSO || k === BOUTIQUE));
+    dits.forEach((d, k) => {
+      // après un clic, seul le texte d'arrivée se montre : les autres ne défilent pas
+      const ecart = !saut ? k - pos : k === cible ? (1 - arrive) * saut.sens * .3 : 9;
+      d.style.transform = `translateX(${ecart * 14}vw)`;
+      d.style.opacity = parle ? 0 : Math.max(0, 1 - Math.abs(ecart) * 2.4);
+    });
+    const suite = dits[courante].querySelector('.suite');
+    if (suite) {
+      const montre = age > 1;
+      suite.classList.toggle('visible', montre);
+    }
+
+    document.getElementById('perso').hidden = !(courante === PERSO && pose);
+    document.getElementById('entree').hidden = !(courante === 0 && pose && !moment);
+    if (ms > memoJusqua || (courante !== PERSO && courante !== N - 1)) document.getElementById('memo').hidden = true;
+    document.getElementById('boutique').hidden = !(courante === BOUTIQUE && pose);
+    document.getElementById('reserver').hidden = !(courante === N - 1 && pose);
+    etapes.forEach((b, k) => { k === courante ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('verrou', !persoFait && k > PERSO); });
+    document.getElementById('precedent').disabled = courante === 0;
+    const suivant = document.getElementById('suivant');
+    suivant.disabled = courante === N - 1;
+    suivant.classList.toggle('appelle', courante === 0 || age > 6);
+    document.getElementById('molette').style.opacity = courante === 0 ? 1 : 0;
+
+    if (compteur) mesurer(ms, performance.now() - debutCalcul);
+  }
+
+  // mesure de fluidité : ajouter ?fps à l'adresse
+  const compteur = new URLSearchParams(location.search).has('fps') && document.getElementById('mesure');
+  function mesurer(ms, calcul) {
+    mesures.push([ms, calcul]);
+    while (mesures[0][0] < ms - 2000) mesures.shift();
+    if (mesures.length < 2) return;
+    const ips = (mesures.length - 1) * 1000 / (ms - mesures[0][0]);
+    const couts = mesures.map(m => m[1]).sort((a, b) => a - b);
+    compteur.hidden = false;
+    compteur.textContent = `${ips.toFixed(0)} images/s\ncalcul ${couts[couts.length >> 1].toFixed(1)} ms (pire 5 % : ${couts[Math.floor(couts.length * .95)].toFixed(1)} ms)`;
+  }
+
+  // un cran de molette (vers le bas ou vers la droite) = une scène sur le côté
+  let dernierPas = 0, dernierSignal = 0, cumul = 0;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey) return;  // zoom du navigateur
+    const panneau = e.target.closest?.('#perso, #boutique');
+    if (panneau && panneau.scrollHeight > panneau.clientHeight) return;
+    e.preventDefault();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const t = performance.now(), calme = t - dernierSignal > 140;
+    dernierSignal = t;
+    if (calme) cumul = 0;
+    cumul += d;
+    // le pavé tactile continue d'envoyer des signaux après le geste : on les ignore
+    if (t - dernierPas > 550 && Math.abs(cumul) > 30 && (calme || Math.abs(d) >= 80)) {
+      aller(cible + Math.sign(cumul));
+      dernierPas = t;
+      cumul = 0;
+    }
+  }, { passive:false });
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key) && e.target.tagName !== 'BUTTON') aller(cible + 1);
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) aller(cible - 1);
+    if (e.key === 'Home') aller(0);
+    if (e.key === 'End') aller(N - 1);
+  });
+
+  // au doigt : un geste vif change de scène ; un geste lent penche le badge sans tourner la page
+  const viser = e => Object.assign(souris, { x:e.clientX, y:e.clientY, t:performance.now() });
+  let appui = null;
+  scene.addEventListener('pointerdown', e => {
+    viser(e);
+    if (courante === DEDANS && etoile.contains(e.target)) {
+      orbite.tenu = { x:e.clientX, y:e.clientY };
+      etoile.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (!e.target.closest('button, #perso, #boutique')) appui = { x:e.clientX, y:e.clientY, t:performance.now() };
+  });
+  addEventListener('pointerup', e => {
+    if (orbite.tenu) Object.assign(orbite, { lache:performance.now(), base:{ az:orbite.az, el:orbite.el } });
+    orbite.tenu = null;
+    if (!appui) return;
+    const dx = e.clientX - appui.x, dy = e.clientY - appui.y, vif = !tactile || courante !== 4 || performance.now() - appui.t < 300;
+    if (vif && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) aller(cible + (dx < 0 ? 1 : -1));
+    appui = null;
+  });
+  addEventListener('pointercancel', () => appui = orbite.tenu = null);
+  addEventListener('pointermove', e => {
+    viser(e);
+    if (!orbite.tenu) return;
+    orbite.az = ((orbite.az - (e.clientX - orbite.tenu.x) * .45 + 540) % 360) - 180;
+    orbite.el = Math.max(-35, Math.min(45, orbite.el + (e.clientY - orbite.tenu.y) * .35));
+    orbite.tenu = { x:e.clientX, y:e.clientY };
+  });
+  document.getElementById('face').onclick = () => Object.assign(orbite, { az:0, el:5, base:{ az:0, el:5 } });
+
+  document.getElementById('suivant').onclick = () => aller(cible + 1, true);
+  document.getElementById('precedent').onclick = () => aller(cible - 1, true);
+  // commander : il part dans son carton, puis le paiement
+  document.getElementById('reserver').onclick = async () => {
+    garder(false);
+    if (!await Carton.emballer({ ...choix }, etoile)) return;
+    // Stripe garde la référence avec le paiement : la commande dit quel badge fabriquer
+    const reference = [choix.forme, choix.peau, choix.oeil, choix.couleur, choix.iris, choix.larg, choix.haut, choix.ecart]
+      .join('_').replace(/[^\w-]/g, '');
+    location.href = STRIPE_PAYMENT_LINK ? `${STRIPE_PAYMENT_LINK}?client_reference_id=${reference}` : 'paiement.html';
+  };
+
+  // tout ce que montre le badge choisi est chargé et décodé d'avance : rien n'apparaît flou puis net
+  let chargement = 0, enCours = null, cleEnCours = '', avancement = null, fluidePrete = '';
+  function precharger(progres) {
+    if (progres) avancement = progres;
+    const { forme, peau } = choix;
+    const tour = toursDe(forme, peau), flous = fluidesDe(forme, peau);
+    const vues = [...new Set([...ANGLES.map(v => v[0]), 'dos', 'dessus', ...(tour.length >= TOUR_COMPLET ? tour : []),
+      ...(flous.length >= FLUIDE_COMPLET ? flous : []), ...(tactile ? [] : vuesSuivi().map(v => v[0]))])];
+    const cle = forme + peau + vues.length;
+    if (cle === cleEnCours) return enCours;
+    cleEnCours = cle;
+    const moi = ++chargement;
+    let k = 0, fait = 0;
+    return enCours = Promise.all(Array.from({ length:6 }, async () => {
+      while (k < vues.length && moi === chargement) {  // sinon le visiteur a changé d'avis
+        await Ecrans.precharger(forme, peau, vues[k++]).catch(() => {});
+        avancement?.(++fait / vues.length);
+      }
+    })).then(() => { if (moi === chargement) fluidePrete = forme + peau; });
+  }
+  let orbiteChargee = '';
+  async function prechargerOrbite() {
+    if (cible >= DEDANS - 1) Nuage.charger(choix.forme);
+    const liste = toursOrbite(), cle = choix.forme + peauDedans() + liste.length;
+    if (cle === orbiteChargee || cible < DEDANS - 1) return;
+    orbiteChargee = cle;
+    const { forme } = choix, peau = peauDedans();
+    for (const [vue, , el] of [...liste].sort((u, v) => Math.abs(u[2] - 5) - Math.abs(v[2] - 5))) {
+      if (forme !== choix.forme || peau !== peauDedans() || cible < DEDANS - 1) return;
+      if (!tactile || el === 5) await Ecrans.precharger(forme, peau, vue);
+    }
+  }
+  setInterval(prechargerOrbite, 1500);
+  async function lireCatalogue() {
+    const r = await fetch('img/catalogue.json', { cache:'no-store' }).catch(() => null);
+    if (!r?.ok) return;
+    const avant = toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length;
+    catalogue = await r.json();
+    if (toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length !== avant) { await Ecrans.lister(); precharger(); }
+  }
+  setInterval(lireCatalogue, 15000);
+
+  // pas d'attente : la page s'ouvre tout de suite et tout se charge derrière, ce qu'on voit d'abord.
+  // Une photo ne s'affiche qu'une fois prête, dans sa meilleure qualité : rien ne devient net sous les yeux.
+  (async () => {
+    await Ecrans.liste;
+    await lireCatalogue();
+    await precharger();                                                  // ses vues décodées
+    await Ecrans.reserver(Ecrans.duBadge(choix.forme, choix.peau), null, 4);  // tous ses fichiers en mémoire
+    if (!tactile) Ecrans.reserver(Ecrans.tout(), null, 2);              // puis le reste, doucement : changer de forme ne charge plus rien
+  })().catch(() => {});
+
+  // ---- personnalisation : il réagit à chaque choix ----
+  const TEINTES = { chrome:'linear-gradient(135deg,#fff,#8d9096)', noir:'#17171a', laiton:'linear-gradient(135deg,#f3dc8c,#8d6a1f)',
+    jaune:'#ffc21a', lilas:'#a996e8', cristal:'linear-gradient(135deg,#fff,#dbeafc)' };
+  const AVIS_PEAU = { chrome:'oh, chromé ! j\'adore.', noir:'tout en noir. trop classe.', laiton:'du laiton ! ça me va si bien.',
+    jaune:'jaune ! je rayonne.', lilas:'oh, lilas. trop doux.', cristal:'on voit tout dedans !' };
+  const AVIS_OEIL = { origine:'mes yeux d\'origine. j\'aime.', capsule:'en capsule, c\'est mignon.', arrondi:'tout arrondis, trop doux.',
+    carre:'des yeux carrés, trop bien !', haut:'des grands yeux, merci !', rond:'tout ronds ! je suis ravi.' };
+  function nomCouleur(hex) {
+    const [r, g, b] = [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255);
+    const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m;
+    if (M < .2) return 'noir';
+    if (d < .12) return M > .8 ? 'blanc' : 'gris';
+    const t = 60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    return [[15, 'rouge'], [42, 'orange'], [68, 'jaune'], [165, 'vert'], [200, 'turquoise'], [252, 'bleu'], [295, 'violet'], [345, 'rose'], [361, 'rouge']]
+      .find(([borne]) => t < borne)[1];
+  }
+
+  let memoire = { ...choix }, attenteAvis = 0;
+  function enregistrer() {
+    localStorage.setItem('badge_choix', JSON.stringify(choix));
+    clearTimeout(attenteAvis);
+    attenteAvis = setTimeout(() => {  // on attend la fin du geste avant de donner son avis
+      const change = cle => memoire[cle] !== choix[cle];
+      const phrase = change('forme') ? `oh, en ${FORMES[choix.forme]} !`
+        : change('peau') ? AVIS_PEAU[choix.peau]
+        : change('oeil') ? AVIS_OEIL[choix.oeil]
+        : change('fond') && choix.fond ? 'oh, c\'est joli chez moi !'
+        : change('couleur') ? `oh, du ${nomCouleur(choix.couleur)} ! moi j'aime bien.`
+        : change('iris') ? `des yeux ${nomCouleur(choix.iris)} ? trop bien.`
+        : change('larg') || change('haut') || change('ecart') ? 'hé, ça chatouille !' : null;
+      memoire = { ...choix };
+      if (phrase) reagir(phrase, false);
+    }, 300);
+  }
+
+  const couleurDe = peau => ({ chrome:'#b9c0c8', noir:'#2b2b30', laiton:'#d9b552', jaune:'#ffc21a', lilas:'#a996e8', cristal:'#bfe3ff' })[peau];
+  Fusee.installer(scene);
+  // quoi : la forme part en grand (sa case reste vide) ; le reste part en petit, jusqu'à l'écran
+  function envol(depuis, visuel, couleur, arriver, grand) {
+    const a = depuis.getBoundingClientRect(), b = etoile.getBoundingClientRect();
+    if (reduit || !a.height || !b.height) return arriver();
+    Fusee.lancer(visuel, a, { x:b.left + b.width / 2, y:b.top + b.height * (.5 + ECRAN[formeAffichee(etoile)][1]), hauteur:a.height * (grand ? .8 : .6) },
+      couleur, arriver, grand);
+  }
+  // la mue (mue.js) : la coque coule vers la nouvelle forme à partir du bord de l'écran
+  Mue.installer(scene);
+  let mue = null;
+  function muer(appliquer) {
+    if (reduit || !etoile.vue) return appliquer();
+    Mue.partir(etoile.toile, ECRAN[formeAffichee(etoile)]);  // ce qu'on voit à cet instant
+    mue = { photo:etoile.vue.base, demande:performance.now() };
+    appliquer();
+  }
+  function finirMue() { mue = null; Mue.arreter(); etoile.toile.style.visibility = ''; }
+  function peindreMue(ms) {
+    if (!mue) return;
+    if (courante !== PERSO || ms - mue.demande > 2500) return finirMue();
+    if (etoile.vue.base === mue.photo) return;  // la nouvelle photo n'est pas encore prête
+    if (!Mue.dessiner(ms, etoile.toile, ECRAN[formeAffichee(etoile)], etoile.getBoundingClientRect())) return finirMue();
+    etoile.toile.style.visibility = 'hidden';
+  }
+  // la forme qu'il quitte revient dans sa case, pixel par pixel : d'abord en couleurs, puis elle-même, comme un tri de pixels
+  const TRAME = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];  // matrice de Bayer (tramage)
+  function reapparaitre(bouton) {
+    const image = bouton.querySelector('img');
+    if (reduit || !image?.naturalWidth || !bouton.offsetWidth) return;
+    bouton.querySelector('canvas')?.remove();
+    const N = 44, toile = Object.assign(document.createElement('canvas'), { width:N, height:N, className:'pixels' });
+    const modele = document.createElement('canvas');
+    modele.width = modele.height = N;
+    const m = modele.getContext('2d'), k = Math.min(N / image.naturalWidth, N / image.naturalHeight);
+    m.drawImage(image, (N - image.naturalWidth * k) / 2, (N - image.naturalHeight * k) / 2, image.naturalWidth * k, image.naturalHeight * k);
+    const source = m.getImageData(0, 0, N, N).data, x = toile.getContext('2d'), teintes = ['#00e5ff', '#ff2bd6', '#ffd23f', '#0d0d0d'];
+    // quand chaque pixel arrive : de bas en haut, tramé, chaque colonne avec son retard
+    const quand = [], retard = Array.from({ length:N }, () => Math.random() * .22);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) quand.push((1 - j / N) * .5 + TRAME[j % 4][i % 4] / 16 * .14 + retard[i]);
+    bouton.appendChild(toile);
+    image.style.visibility = 'hidden';
+    const debut = performance.now() + 120;
+    (function pas() {
+      const t = (performance.now() - debut) / 820;
+      x.clearRect(0, 0, N, N);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const a = j * N + i, o = a * 4, age = t - quand[a];
+        if (source[o + 3] < 30 || age < -.12) continue;
+        if (age < 0) {  // en route : une traînée de couleur qui tombe vers sa place
+          if ((i + j) % 3) continue;
+          x.fillStyle = teintes[(i + (j >> 2)) % 4];
+          x.fillRect(i, Math.max(0, j + Math.round(age * 90)), 1, 3);
+        } else {
+          x.fillStyle = age < .09 ? teintes[(i * 7 + j * 3) % 3] : `rgb(${source[o]},${source[o + 1]},${source[o + 2]})`;
+          x.fillRect(i, j, 1, 1);
+        }
+      }
+      if (t < 1.15 && toile.isConnected) requestAnimationFrame(pas);
+      else { toile.remove(); image.style.visibility = ''; }
+    })();
+  }
+
+  let aussi = null;  // « au hasard » : la peau arrive en même temps que la forme
+  function rangee(id, cle, valeurs, nom, remplir) {
+    const zone = document.getElementById(id);
+    for (const valeur of valeurs) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `${cle} ${nom(valeur)}`);
+      b.setAttribute('aria-pressed', choix[cle] === valeur);
+      b.title = nom(valeur);
+      remplir(b, valeur);
+      b.onclick = () => {
+        if (cle === 'forme' && b.getAttribute('aria-pressed') === 'true') return;  // il est déjà sur scène
+        const quittee = [...zone.children].find(autre => autre !== b && autre.getAttribute('aria-pressed') === 'true');
+        for (const autre of zone.children) autre.setAttribute('aria-pressed', autre === b);
+        if (cle === 'forme' && quittee) reapparaitre(quittee);
+        b.querySelector('canvas')?.remove();
+        const arriver = () => { Object.assign(choix, { [cle]:valeur }, aussi); aussi = null; enregistrer(); precharger(); };
+        for (const [vue] of ANGLES) Ecrans.precharger(cle === 'forme' ? valeur : choix.forme, cle === 'peau' ? valeur : aussi?.peau ?? choix.peau, vue);  // prête avant d'arriver
+        const image = b.querySelector('img');
+        if (cle !== 'forme') return muer(arriver);
+        envol(image, image.cloneNode(), b.style.getPropertyValue('--c'), () => muer(arriver), true);
+      };
+      zone.appendChild(b);
+    }
+  }
+  const COULEURS = ['#ffd23f', '#ff7a59', '#ff5c8a', '#c77dff', '#8b7bff', '#4ea8ff', '#35c9e0', '#2fd3a6', '#6fd36b', '#b5d94c', '#ffb03a', '#ff8fb1'];
+  const colorer = (b, k) => { b.style.setProperty('--n', k); b.style.setProperty('--c', COULEURS[k % COULEURS.length]); };
+  rangee('choix-forme', 'forme', Object.keys(FORMES), f => FORMES[f], (b, forme) => {
+    b.appendChild(Object.assign(new Image(), { src:`img/${forme}/chrome_mini.webp`, alt:'' }));
+    colorer(b, Object.keys(FORMES).indexOf(forme) * 4);
+  });
+  rangee('choix-peau', 'peau', PEAUX, p => p, (b, p) => { b.className = 'pastille'; b.style.setProperty('--n', PEAUX.indexOf(p)); b.style.background = TEINTES[p]; });
+  const majVisage = Perso.installer(document.getElementById('choix-yeux'), document.getElementById('choix-couleur'), choix, enregistrer);
+  function volet(nom) {
+    for (const b of document.getElementById('onglets').children) b.setAttribute('aria-selected', b.dataset.volet === nom);
+    for (const v of document.querySelectorAll('.volet')) v.hidden = v.dataset.volet !== nom;
+  }
+  const TEINTE_VOLET = { forme:'#ff7a1a', peau:'#9b5bff', yeux:'#1aa9f0', couleur:'#ff3d8b' };
+  for (const b of document.getElementById('onglets').children) b.onclick = () => {
+    document.getElementById('perso').style.setProperty('--teinte', TEINTE_VOLET[b.dataset.volet]);
+    volet(b.dataset.volet);
+  };
+  document.querySelectorAll('#choix-yeux .oeil').forEach(colorer);
+  volet('forme');
+
+  // ---- ce qu'il a fait, gardé dans ce navigateur : reprendre, modifier, retrouver sa réservation ----
+  let garde = JSON.parse(localStorage.getItem('badge_mien') || 'null');  // { date, choix, reserve }
+  let mien = false, memoJusqua = 0;
+  const jour = d => new Date(d).toLocaleString('fr-FR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
+  function garder(reserve) {
+    garde = { date:Date.now(), choix:{ ...choix }, reserve:reserve || !!garde?.reserve };
+    localStorage.setItem('badge_mien', JSON.stringify(garde));
+  }
+  function memo(texte) {
+    Object.assign(document.getElementById('memo'), { textContent:texte, hidden:false });
+    memoJusqua = performance.now() + 6000;
+  }
+  function ouvrirMien() {
+    mien = true;
+    dits[PERSO].querySelector('p').textContent = 'te revoilà.';
+    dits[PERSO].querySelector('.suite').textContent = 'ton badge est gardé. change ce que tu veux.';
+    document.getElementById('valider').textContent = 'enregistrer';
+    aller(PERSO);
+  }
+  // qui l'a déjà entre les mains passe sur la page de réglage, en noir, par USB
+  document.getElementById('mien').onclick = () => {
+    document.body.classList.add('vers-noir');
+    setTimeout(() => location.href = 'configurer.html', 450);
+  };
+  document.getElementById('reprendre').onclick = ouvrirMien;
+  if (garde) Object.assign(document.getElementById('reprendre'),
+    { hidden:false, textContent:`${garde.reserve ? 'reprendre ma réservation' : 'reprendre le mien'} · ${jour(garde.date)}` });
+
+  // on a voulu passer sans le faire : le bouton à toucher se manifeste
+  let rappele = -1e9;
+  function rappeler() {
+    if (performance.now() - rappele < 900) return;
+    rappele = performance.now();
+    setTimeout(() => {
+      memo('fais-le à toi d\'abord, puis « c\'est lui ».');
+      if (!reduit) document.getElementById('valider').animate(
+        [{ scale:1, rotate:'0deg' }, { scale:1.06, rotate:'-2.5deg' }, { scale:1.06, rotate:'2.5deg' }, { scale:1.03, rotate:'-1.5deg' }, { scale:1, rotate:'0deg' }],
+        { duration:520, easing:'ease-in-out' });
+      jaillis(etoile, { combien:18 }, 300);
+    }, Math.round(pos) === PERSO && !moment ? 0 : 500);
+  }
+  document.getElementById('valider').onclick = () => {
+    persoFait = true;
+    localStorage.setItem('badge_perso', '1');
+    if (!mien) return aller(PERSO + 1, true);
+    garder();
+    reagir('c\'est gardé !');
+  };
+  document.getElementById('hasard').onclick = ({ currentTarget:de }) => {
+    de.classList.remove('lance'); void de.offsetWidth; de.classList.add('lance');
+    const tirer = liste => liste[Math.floor(Math.random() * liste.length)];
+    const peaux = document.getElementById('choix-peau').children, k = Math.floor(Math.random() * PEAUX.length);
+    [...peaux].forEach((autre, i) => autre.setAttribute('aria-pressed', i === k));
+    aussi = { peau:PEAUX[k] };
+    tirer([...document.getElementById('choix-forme').children].filter(autre => autre.getAttribute('aria-pressed') !== 'true')).click();
+    Object.assign(choix, { oeil:tirer(Object.keys(Perso.NOMS)), couleur:tirer(Object.values(Ecrans.VISAGES)) });
+    majVisage();
+    enregistrer();
+  };
+
+  const calme = document.getElementById('calme');
+  function calmer(oui) {
+    reduit = oui;
+    localStorage.setItem('badge_calme', oui ? '1' : '');
+    calme.setAttribute('aria-pressed', oui);
+    calme.innerHTML = oui ? 'animer<span class="long"> la page</span>' : 'calmer<span class="long"> les animations</span>';
+    document.body.classList.toggle('calme', oui);
+    Effets.calmer(oui);
+  }
+  calme.onclick = () => calmer(!reduit);
+  calmer(reduit);
+  requestAnimationFrame(image);
+
+  // taille de la fenêtre, écrite dans ecran.json par serveur.py
+  let noteFenetre;
+  function noterFenetre() {
+    clearTimeout(noteFenetre);
+    noteFenetre = setTimeout(() => {
+      if (tactile || document.hidden || location.search) return;
+      fetch('ecran', { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body:JSON.stringify({ largeur:innerWidth, hauteur:innerHeight, densite:devicePixelRatio }) }).catch(() => {});
+    }, 500);
+  }
+  addEventListener('resize', noterFenetre);
+  noterFenetre();
+</script>
+
+<script src="barre.js"></script>
+<script src="ombres.js"></script>
+</body>
+</html>
