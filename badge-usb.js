@@ -58,15 +58,23 @@ const BadgeUSB = (() => {
     }
   }
 
+  let file = Promise.resolve();  // une seule ecriture a la fois sur le port
+  const ecrire = message => file = file.catch(() => {}).then(async () => {
+    if (!port?.writable) return;
+    const w = port.writable.getWriter();
+    try { await w.write(new TextEncoder().encode(JSON.stringify(message) + '\n')); } finally { w.releaseLock(); }
+  });
+  // tant que la page est ouverte, le badge sait que son personnage est ici
+  setInterval(() => port && ecrire({ op:'ping' }).catch(() => {}), 2000);
+  addEventListener('pagehide', () => port && ecrire({ op:'bye' }).catch(() => {}));
+
   async function demander(message, delai = 1500) {
     if (lireTest()?.actif) {
       await new Promise(r => setTimeout(r, 180));  // un badge met un peu de temps à répondre
       return lireTest().branche ? repondreTest(message) : null;
     }
     if (!port) return null;
-    const w = port.writable.getWriter();
-    await w.write(new TextEncoder().encode(JSON.stringify(message) + '\n'));
-    w.releaseLock();
+    await ecrire(message);
     return new Promise(ok => {
       const rep = m => { clearTimeout(t); ok(m); };
       const t = setTimeout(() => { attentes = attentes.filter(a => a !== rep); ok(null); }, delai);
@@ -101,6 +109,7 @@ const BadgeUSB = (() => {
   async function deconnecter() {
     const t = lireTest();
     if (t?.actif) return ecrireTest({ ...t, branche:false });
+    try { await ecrire({ op:'bye' }); } catch {}
     try { await lecteur?.cancel(); } catch {}
     try { await port?.close(); } catch {}
     port = null; branche = false; info = null;

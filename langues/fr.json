@@ -1,0 +1,593 @@
+{
+  "langue": "Français",
+  "ui": {
+    "ville": "Badgeville",
+    "jour": "Jour {n}",
+    "serie": "{n} jour(s) d'affilée",
+    "pieces": "{n} écus",
+    "maire": "Maire",
+    "sansMaire": "Pas encore de maire",
+    "election": "Élection",
+    "vote": "Vote dans {n} jour(s)",
+    "voteCeSoir": "Dernier jour pour voter",
+    "voter": "Voter",
+    "aVote": "Tu as voté pour {nom}",
+    "programme": "Programme",
+    "journal": "Journal",
+    "habitants": "Habitants",
+    "missions": "Missions du jour",
+    "fini": "Fait",
+    "boutique": "Offrir un cadeau",
+    "parler": "Parler",
+    "offrir": "Offrir",
+    "amitie": "Amitié",
+    "humeur": "Humeur",
+    "energie": "Énergie",
+    "metier": "Métier",
+    "passion": "Passion",
+    "caractere": "Caractère",
+    "aime": "Aime",
+    "amis": "Amis",
+    "fait": "En ce moment",
+    "aucunAmi": "Personne pour l'instant",
+    "fermer": "Fermer",
+    "dejaParle": "Vous avez déjà parlé aujourd'hui.",
+    "dejaOffert": "Un seul cadeau par jour.",
+    "pasAssez": "Pas assez d'écus.",
+    "cadeauAdore": "{nom} adore !",
+    "cadeauOk": "{nom} te remercie.",
+    "nouveau": "Nouvel habitant",
+    "bienvenue": "Bienvenue à Badgeville",
+    "langueChoix": "Langue",
+    "cousin": "Ressemble beaucoup à {nom} : regarde bien les yeux.",
+    "rassembler": "Rassembler",
+    "tous": "Tous",
+    "mesBadges": "Mes badges",
+    "visiteurs": "Voisins",
+    "manette": "A choisir · X parler · Y rassembler · B fermer · LB/RB menus · croix : voisins",
+    "avancerHeure": "Avancer l’heure",
+    "presenter": "Présenter ma ville",
+    "partager": "Partager",
+    "deposer": "Montrer sur le Wi-Fi",
+    "nomVille": "Nom de ta ville",
+    "lien": "Lien de la ville",
+    "lienExplique": "Envoie ce lien : on visitera ta ville telle qu’elle est maintenant.",
+    "visiter": "Visiter une autre ville",
+    "coller": "Colle son lien ici",
+    "yAller": "Y aller",
+    "lienAbime": "Ce lien est abîmé",
+    "surLeWifi": "Villes sur ce Wi-Fi",
+    "personne": "Aucune ville déposée pour l’instant.",
+    "pasDeReseau": "Pas de serveur ici : utilise « Partager ».",
+    "chez": "Tu visites {nom}",
+    "rentrer": "Rentrer chez moi",
+    "commune": "Ville commune",
+    "arrives": "{n} habitants viennent vivre chez toi.",
+    "nouvelleIle": "Nouvelle île",
+    "sur": "Recommencer sur une nouvelle île ? La ville actuelle sera perdue.",
+    "sombre": "Sombre",
+    "moi": "Toi",
+    "rdc": "Rez-de-chaussée",
+    "rdcCourt": "RdC",
+    "etage": "Étage {n}",
+    "etagesN": "{n} étage(s)",
+    "entrer": "Entrer à l’étage :",
+    "sortir": "Sortir",
+    "presents": "{n} ici",
+    "tesParts": "Tes parts",
+    "parJour": "{n} écus par jour",
+    "acheterPart": "Acheter une part · {n}",
+    "construire": "Ajouter un étage · {n}",
+    "avion": "Prendre l’avion vers une autre ville",
+    "fait2": "C’est fait.",
+    "complet": "Plus rien à acheter ici.",
+    "pasProprietaire": "Il faut au moins 5 parts.",
+    "dejaCandidat": "Tu es déjà candidat.",
+    "presenterTitre": "Te présenter comme maire ({n} écus), avec quel programme ?",
+    "gouverner": "Tu es maire. Ton programme :",
+    "reglages": "réglages",
+    "theme": "Thème",
+    "clair": "Clair",
+    "oui": "Oui",
+    "non": "Non",
+    "r_anim": "Animations en pixels",
+    "r_relief": "Menus en 3D qui bougent",
+    "r_bulles": "Bulles de parole",
+    "r_manche": "Manette tactile",
+    "r_camera": "Boutons de caméra",
+    "langue": "Langue",
+    "liste": "Sa liste du jour :"
+  },
+  "caractere": {
+    "joyeux": "joyeux",
+    "timide": "timide",
+    "bavard": "bavard",
+    "reveur": "rêveur",
+    "sportif": "sportif",
+    "grognon": "grognon",
+    "curieux": "curieux",
+    "gourmand": "gourmand",
+    "artiste": "artiste",
+    "calme": "calme",
+    "farceur": "farceur",
+    "serieux": "sérieux"
+  },
+  "metier": {
+    "boulanger": "boulanger",
+    "libraire": "libraire",
+    "jardinier": "jardinier",
+    "serveur": "au café",
+    "facteur": "à la poste",
+    "musicien": "musicien",
+    "peintre": "peintre",
+    "arbitre": "arbitre",
+    "marchand": "marchand",
+    "inventeur": "inventeur",
+    "photographe": "photographe",
+    "horloger": "horloger",
+    "fleuriste": "fleuriste",
+    "conteur": "conteur"
+  },
+  "passion": {
+    "football": "le football",
+    "echecs": "les échecs",
+    "lecture": "les livres",
+    "musique": "la musique",
+    "danse": "la danse",
+    "jardin": "le jardin",
+    "cuisine": "la cuisine",
+    "course": "la course",
+    "cachecache": "cache-cache",
+    "dessin": "le dessin",
+    "etoiles": "les étoiles",
+    "promenade": "les balades"
+  },
+  "objet": {
+    "brioche": "une brioche",
+    "fleur": "une fleur",
+    "livre": "un livre",
+    "ballon": "un petit ballon",
+    "disque": "un disque",
+    "crayons": "des crayons",
+    "graine": "un sachet de graines",
+    "pion": "un pion doré",
+    "lampion": "un lampion",
+    "carte": "une carte au trésor"
+  },
+  "activite": {
+    "dort": "dort",
+    "petitdej": "prend le petit déjeuner",
+    "travail": "travaille",
+    "football": "joue au football",
+    "echecs": "joue aux échecs",
+    "lecture": "lit à la bibliothèque",
+    "musique": "joue de la musique",
+    "danse": "danse sur la place",
+    "jardin": "s'occupe du parc",
+    "cuisine": "cuisine au café",
+    "course": "fait la course",
+    "cachecache": "joue à cache-cache",
+    "dessin": "dessine près de la fontaine",
+    "etoiles": "regarde le ciel",
+    "promenade": "se promène",
+    "courses": "fait ses courses",
+    "banc": "se repose sur un banc",
+    "cafe": "boit un verre au café",
+    "fete": "fait la fête",
+    "reunion": "écoute les candidats"
+  },
+  "programme": {
+    "fetes": "Une fête par semaine",
+    "parc": "Des arbres partout",
+    "sport": "Un tournoi sur le terrain",
+    "livres": "Une grande bibliothèque",
+    "marche": "Un marché et des cadeaux moins chers",
+    "calme": "Des bancs et la sieste pour tous"
+  },
+  "evenement": {
+    "marche": "Jour de marché sur le parvis.",
+    "pluie": "Petite pluie : tout le monde se serre au café.",
+    "soleil": "Grand soleil sur la ville.",
+    "concert": "Concert improvisé près de la fontaine.",
+    "tournoi": "Tournoi d'échecs au café.",
+    "match": "Grand match sur le terrain.",
+    "etoiles": "Nuit d'étoiles filantes.",
+    "tresor": "Une chasse au trésor commence.",
+    "crepes": "Distribution de crêpes.",
+    "photo": "Photo de toute la ville."
+  },
+  "journal": {
+    "arrivee": "{a} s'installe à Badgeville.",
+    "amis": "{a} et {b} sont devenus amis.",
+    "dispute": "{a} et {b} se sont disputés pour {sujet}.",
+    "reconcilie": "{a} et {b} se sont réconciliés.",
+    "rencontre": "{a} a passé la journée avec {b}.",
+    "exploit": "{a} a battu un record : {sujet}.",
+    "candidat": "{a} se présente à la mairie.",
+    "elu": "{a} est élu maire avec {n} voix.",
+    "evenement": "{texte}",
+    "cadeau": "Tu as offert {sujet} à {a}.",
+    "etage": "Un étage de plus : {a}."
+  },
+  "mission": {
+    "parler": "Parle à {a}",
+    "offrir": "Offre un cadeau à {a}",
+    "voter": "Vote pour la mairie",
+    "visiter": "Va voir trois habitants",
+    "ecouter": "Écoute {a}, qui {activite}",
+    "recompense": "+{n} écus"
+  },
+  "parle": {
+    "salut": {
+      "joyeux": [
+        "Coucou ! Quelle bonne journée !",
+        "Ah, te voilà ! Je souriais déjà d'avance."
+      ],
+      "timide": [
+        "Oh… bonjour.",
+        "Je ne t'avais pas vu. Salut."
+      ],
+      "bavard": [
+        "Salut ! Assieds-toi, j'ai quarante choses à raconter.",
+        "Enfin quelqu'un ! Écoute ça."
+      ],
+      "reveur": [
+        "Tiens, je rêvais justement d'un visiteur.",
+        "Tu as vu la forme de ce nuage ? Bonjour."
+      ],
+      "sportif": [
+        "Salut ! Tu cours avec moi ?",
+        "Hop ! Bonjour entre deux pompes."
+      ],
+      "grognon": [
+        "Encore toi ? Bon, bonjour.",
+        "Je râlais tout seul. Tu peux rester."
+      ],
+      "curieux": [
+        "Bonjour ! D'où tu viens, là ?",
+        "Qu'est-ce que tu caches dans ta poche ?"
+      ],
+      "gourmand": [
+        "Salut ! Tu sens la brioche, toi.",
+        "Bonjour. Tu as mangé ? Moi deux fois."
+      ],
+      "artiste": [
+        "Ne bouge pas, la lumière est parfaite. Bonjour !",
+        "Salut ! J'hésite entre deux blancs."
+      ],
+      "calme": [
+        "Bonjour. Prends ton temps.",
+        "Salut. Il fait bon, non ?"
+      ],
+      "farceur": [
+        "Bouh ! Raté ? Bonjour quand même.",
+        "Ton anneau est dénoué ! Je rigole."
+      ],
+      "serieux": [
+        "Bonjour. J'ai dix minutes.",
+        "Salut. Tout est en ordre aujourd'hui."
+      ]
+    },
+    "passion": {
+      "football": [
+        "J'ai tapé le poteau trois fois ce matin.",
+        "Il nous manque un gardien. Toi ?",
+        "Mon tir part toujours vers la fontaine."
+      ],
+      "echecs": [
+        "Mon cavalier a des idées bizarres.",
+        "J'ai perdu ma dame pour une gaufre.",
+        "Je prépare un coup depuis mardi."
+      ],
+      "lecture": [
+        "Au chapitre huit, ils volent un cerf-volant géant.",
+        "Chut, le détective va parler.",
+        "J'ai commencé par la fin, sans faire exprès."
+      ],
+      "musique": [
+        "Je cherche une rime avec porte-clés.",
+        "La fontaine joue faux, je l'accompagne.",
+        "On monte un groupe ? Tu fais les clochettes."
+      ],
+      "danse": [
+        "J'ai inventé le pas du balancier.",
+        "Quand je tourne, mon anneau suit avec du retard.",
+        "Trois pas à gauche, et on recommence."
+      ],
+      "jardin": [
+        "J'ai planté un banc, on verra s'il pousse.",
+        "Les arbres blancs sont mes préférés.",
+        "Je raconte le printemps aux graines."
+      ],
+      "cuisine": [
+        "Ma soupe fait des bulles carrées.",
+        "Il me manque une pincée d'on ne sait quoi.",
+        "Goûte avec les yeux, c'est plus prudent."
+      ],
+      "course": [
+        "J'ai battu mon record de six secondes, à reculons.",
+        "Jusqu'au lampadaire, prêt ?",
+        "Je cours mieux quand personne ne compte."
+      ],
+      "cachecache": [
+        "J'ai une cachette que même moi j'oublie.",
+        "Derrière le lampadaire, ça ne marche pas. J'ai essayé.",
+        "Tu comptes, je disparais."
+      ],
+      "dessin": [
+        "J'ai dessiné le maire avec trois yeux.",
+        "Le banc n'arrête pas de bouger sur ma feuille.",
+        "Il me faut plus de rose."
+      ],
+      "etoiles": [
+        "J'en ai compté douze, puis un lampadaire m'a trompé.",
+        "Ce soir, regarde au-dessus de la boutique.",
+        "Mon étoile préférée est en retard."
+      ],
+      "promenade": [
+        "J'ai trouvé un raccourci plus long.",
+        "Le tour de la place, ça fait deux chansons.",
+        "Je marche, les idées suivent."
+      ]
+    },
+    "humeur": {
+      "haute": [
+        "Je me sens léger comme un porte-clés vide.",
+        "Aujourd'hui je dis oui à tout."
+      ],
+      "moyenne": [
+        "Ça va, tranquille.",
+        "Une journée ordinaire, j'aime bien."
+      ],
+      "basse": [
+        "J'ai le moral dans la coque.",
+        "Pas terrible. Un petit cadeau aiderait."
+      ]
+    },
+    "maire": [
+      "Depuis que {maire} est maire : {programme}. On verra si ça dure.",
+      "{maire} tient parole ? {programme}, c'était promis."
+    ],
+    "moiMaire": [
+      "Être maire, c'est surtout chercher des ciseaux pour les rubans.",
+      "Mon programme ? {programme}. J'y travaille !"
+    ],
+    "candidat": [
+      "Vote pour moi : {programme} !",
+      "Si je suis élu : {programme}. Et des sourires."
+    ],
+    "election": [
+      "Tu votes pour qui ? Moi j'hésite.",
+      "{candidat} m'a promis des merveilles."
+    ],
+    "ami": [
+      "{ami} est passé me voir, on a ri pour rien.",
+      "Tu connais {ami} ? On ne se quitte plus."
+    ],
+    "brouille": [
+      "Ne me parle pas de {ami} aujourd'hui.",
+      "{ami} et moi, on boude. Enfin, surtout moi."
+    ],
+    "evenement": [
+      "Tu as vu ? {texte}",
+      "Toute la ville en parle : {texte}"
+    ],
+    "aurevoir": [
+      "Reviens demain, j'aurai du nouveau.",
+      "À demain !",
+      "Passe quand tu veux."
+    ]
+  },
+  "lieu": {
+    "cafe": "Café",
+    "boulangerie": "Boulangerie",
+    "bibliotheque": "Bibliothèque",
+    "poste": "Poste",
+    "mairie": "Mairie",
+    "atelier": "Atelier",
+    "marche": "Marché",
+    "football": "Terrain",
+    "echecs": "Échecs",
+    "fontaine": "Fontaine",
+    "kiosque": "Kiosque",
+    "piste": "Piste",
+    "parc": "Parc",
+    "boutique": "Fleuriste",
+    "aeroport": "Aéroport"
+  },
+  "onglet": {
+    "ville": "Ville",
+    "missions": "Missions",
+    "journal": "Journal",
+    "election": "Mairie",
+    "habitants": "Habitants",
+    "carte": "Carte"
+  },
+  "bat": {
+    "mairie": "Mairie",
+    "immeuble": "Immeuble",
+    "maison": "Maison",
+    "tour": "Tour",
+    "aeroport": "Aéroport",
+    "cafe": "Café",
+    "boulangerie": "Boulangerie",
+    "bibliotheque": "Bibliothèque",
+    "poste": "Poste",
+    "atelier": "Atelier",
+    "boutique": "Fleuriste"
+  },
+  "genre": {
+    "accueil": "accueil",
+    "bureau": "bureaux",
+    "logement": "logements",
+    "boutique": "boutique",
+    "atelier": "atelier",
+    "hall": "hall",
+    "embarquement": "embarquement",
+    "controle": "tour de contrôle"
+  },
+  "av": {
+    "titre": "Le grand trousseau",
+    "cle": "Clé {n}/7",
+    "finTitre": "Trousseau complet",
+    "cles": "Clés retrouvées",
+    "aujourdhui": "Aujourd’hui",
+    "services": "Services demandés",
+    "album": "Album",
+    "aucun": "Personne n’attend rien pour l’instant.",
+    "histoireIntro": "Sept clés tenaient la ville éveillée. Le grand vent les a fait tomber de l’anneau, au-dessus de la fontaine. Retrouve-les.",
+    "fini": "Les sept clés pendent au-dessus de la fontaine. La ville est réveillée.",
+    "histoire": [
+      "La clé de l’accueil : on te connaît, maintenant.",
+      "La clé des chemins : tu connais chaque pavé.",
+      "La clé des services : on peut compter sur toi.",
+      "La clé du ciel : tu attrapes ce qui passe.",
+      "La clé du cœur : quelqu’un tient vraiment à toi.",
+      "La clé de la ville : tu en possèdes un morceau.",
+      "La clé dorée : le trousseau est complet. Fête sur la place !"
+    ],
+    "trouvee": "Clé {n} retrouvée",
+    "gagne": "+{n} écus",
+    "suite": "Voir la suite",
+    "but": {
+      "connus": "Parle à des habitants",
+      "trouves": "Ramasse des trouvailles",
+      "services": "Rends des services",
+      "surprises": "Attrape ballons et étoiles",
+      "coeurs": "Cœurs avec quelqu’un",
+      "parts": "Parts de bâtiments",
+      "sortes": "Sortes de trouvailles"
+    },
+    "special": {
+      "marche": "marché : les trouvailles payent double",
+      "menage": "grand ménage : plus de trouvailles",
+      "tresor": "chasse au trésor : plus de raretés",
+      "ballons": "jour des ballons",
+      "coeurs": "jour des cœurs : ils comptent double",
+      "etoiles": "nuit des étoiles",
+      "concert": "concert sur la place"
+    },
+    "demande": {
+      "trouver": "{nom} cherche : {obj} (+{prix} écus)",
+      "message": "{nom} a un message pour {vers} : va toucher {vers} (+{prix} écus)",
+      "perdu": "{nom} a perdu : {obj}. Il brille quelque part, cercle jaune (+{prix} écus)"
+    },
+    "obj": {
+      "coquillage": "coquillage",
+      "trefle": "trèfle",
+      "bille": "bille",
+      "plume": "plume",
+      "bouton": "bouton",
+      "galet": "galet",
+      "ticket": "ticket",
+      "ruban": "ruban",
+      "piece": "vieille pièce",
+      "cristal": "cristal"
+    },
+    "donnerMessage": "Donner le message",
+    "rendre": "Lui rendre ce service",
+    "merci": "{nom} te remercie : +{n} écus",
+    "enVrai": "Le vouloir en vrai : {nom}",
+    "coeurs": "{n} cœurs sur 5",
+    "coeurPlus": "Un cœur de plus avec {nom}",
+    "besoin": "{nom} a besoin d’un coup de main (losange jaune)",
+    "ballon": "Un ballon passe avec un colis : touche-le !",
+    "etoile": "Une étoile filante : touche-la !",
+    "colis": {
+      "ballon": "Colis attrapé : +{n} écus",
+      "etoile": "Vœu exaucé : +{n} écus"
+    },
+    "cadeauVoisin": "{nom} t’offre : {obj}",
+    "chamaillerie": "{a} et {b} se chamaillent ! Va leur parler",
+    "bienvenue": "{nom} t’attendait : +{n} écus. {jour}",
+    "nouveau": "Nouveau dans l’album : {obj} (+{n} écus)",
+    "ramasse": "{obj} ramassé (+{n} écus)",
+    "perduTrouve": "Retrouvé : {obj} de {nom}. Rapporte-le !"
+  },
+  "guerre": {
+    "nom": "La guerre des couleurs",
+    "intro": "Le Grand Gris aspire l’âme des badges : ils perdent leurs couleurs et errent, hébétés. Ses sbires marchent sur la fontaine. Défends la ville.",
+    "aide": "Touche un sbire 3 fois pour le chasser. Touche un habitant gris 6 fois pour lui rendre ses couleurs.",
+    "chapitre": "Chapitre {n}",
+    "gagne": "La ville est libre",
+    "sbires": "Sbires chassés",
+    "soins": "Soignés",
+    "heure": "Temps joué dans ce chapitre",
+    "vie": "Vie de la ville",
+    "gris": "{n} habitant(s) gris",
+    "joue": "Temps de guerre : {h} h {m} min sur 15 h.",
+    "boss": "Touche le Grand Gris ! Encore {n}",
+    "annonceBoss": "À la fin de cette heure, le Grand Gris descend : ce sera le combat.",
+    "invincible": "Il est trop fort pour l’instant. Tiens jusqu’au chapitre 12.",
+    "renforts": "Il appelle des renforts !",
+    "vaincu": "Le Grand Gris s’effondre !",
+    "soigne": "{nom} retrouve ses couleurs",
+    "attaque": "Des sbires débarquent : touche-les !",
+    "aspire": "Le Gris aspire : {a}",
+    "touchee": "Un sbire a frappé la fontaine !",
+    "defaite": "La ville a plié : la moitié des sbires est à refaire",
+    "estGris": "Ses couleurs ont été aspirées. Touche-le dans la ville, 6 fois.",
+    "gagneChapitre": "Chapitre {n} gagné",
+    "fin": "La ville est libre",
+    "titre": [
+      "La première ombre",
+      "Les rues pâlissent",
+      "Le marché assiégé",
+      "La nuit sans rose",
+      "La mairie tremble",
+      "Les sbires en nombre",
+      "La fontaine grise",
+      "Le vent éteint",
+      "Les derniers colorés",
+      "Au pied de la tour",
+      "La veille",
+      "Le Grand Gris",
+      "Les couleurs reviennent",
+      "Réparer la ville",
+      "La grande fête"
+    ],
+    "recit": [
+      "Tu as tenu la première heure. Le Gris t’a remarqué.",
+      "Les rues reprennent un peu de teinte. Ce n’est qu’un début.",
+      "Le marché est sauvé. Les sbires reculent jusqu’à la plage.",
+      "Le rose est revenu sur la boulangerie.",
+      "La mairie tient debout. On parle de toi sur la place.",
+      "Tu as repoussé la grande troupe.",
+      "La fontaine chante de nouveau.",
+      "Le vent souffle : les clés tintent sur l’anneau.",
+      "Personne n’a lâché. Toi non plus.",
+      "Le repaire du Gris est en vue.",
+      "Demain, on l’affronte.",
+      "Le Grand Gris est vaincu. Ses couleurs volées retombent sur la ville.",
+      "Les derniers gris s’effacent.",
+      "La ville est plus belle qu’avant.",
+      "Fête sur la place : la guerre des couleurs est finie, et tu l’as gagnée."
+    ]
+  },
+  "act": {
+    "saute": "sauter",
+    "toupie": "faire la toupie",
+    "salto": "faire un salto",
+    "danse": "danser",
+    "moonwalk": "glisser à reculons",
+    "salue": "saluer",
+    "assis": "s’asseoir",
+    "sieste": "faire la sieste",
+    "tourne": "courir en rond",
+    "zigzag": "courir en zigzag",
+    "cherche": "chercher partout",
+    "eternue": "éternuer",
+    "etire": "s’étirer",
+    "chante": "chanter",
+    "applaudit": "applaudir",
+    "tremble": "frissonner",
+    "cache": "se cacher",
+    "fier": "bomber le torse",
+    "pendule": "se balancer",
+    "chasses": "faire des pas chassés",
+    "roule": "rouler",
+    "bondit": "bondir",
+    "reve": "rêver en flottant",
+    "reflechit": "réfléchir"
+  }
+}

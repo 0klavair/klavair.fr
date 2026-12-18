@@ -115,12 +115,13 @@ const Ecrans = (() => {
     for (const cle of ['decor', 'iris', 'oeil']) {
       if (voulu[cle] === e.vers[cle]) continue;
       // tant qu'on promène le doigt sur la roue, la transition en cours suit sans repartir de zéro
-      if (!(t - e.quand[cle] < .25)) { e.de[cle] = cle === 'oeil' ? e.forme : e.vers[cle]; e.t0[cle] = calme ? -9 : t; }
+      if (cle === 'decor' || !(t - e.quand[cle] < .25)) { if (cle !== 'decor' || !(t - e.t0.decor < .08)) e.de[cle] = cle === 'oeil' ? e.forme : e.vers[cle]; e.t0[cle] = calme ? -9 : t; }
       e.quand[cle] = t; e.vers[cle] = voulu[cle];
     }
     const age = cle => t - (e.t0[cle] ?? -9);
 
-    const c = age('decor') / .45;
+    // Un court temps de lecture avant que les pixels remplacent la couleur.
+    const c = (age('decor') - .08) / .45;
     decor(x, c < 1 ? e.de.decor : voulu.decor);
     if (c < 1) {
       const front = (1 - (1 - c) ** 2) * T * .66, pas = 20, bord = [], dedans = new Path2D();
@@ -141,7 +142,7 @@ const Ecrans = (() => {
     const m = Math.min(1, Math.max(0, (age('oeil') - .06) / .28)), cible = contour(p.oeil);
     e.forme = m < 1 ? entre(e.de.oeil, cible, m * m * (3 - 2 * m)) : cible;
     for (const cle of ['larg', 'haut', 'ecart']) calme ? e[cle] = pose(p[cle]) : ressort(e[cle], p[cle], dt);
-    const w = age('decor') - .5;
+    const w = age('decor') - .58;
     return { forme:m < 1 ? e.forme : null, iris:age('iris') < .08 ? e.de.iris : p.iris, larg:e.larg.p, haut:e.haut.p, ecart:e.ecart.p,
       ouvert:e.ouvert.p, taille:e.taille.p, clinDoeil:w > 0 && w < .36 ? 1 - Math.sin(w / .36 * Math.PI) * .92 : 1 };
   }
@@ -220,6 +221,13 @@ const Ecrans = (() => {
     let f = films.get(nom);
     if (!f) films.set(nom, f = Object.assign(new Image(), { src:`img/firmware/${nom}.webp` }));
     return f;
+  }
+  const ecransFilms = { horloge:'horloge', niveau:'niveau_incline', micro:'dictaphone', lecteur:'lecteur', fichiers:'fichiers', lien:'telephone' };
+  function anticiper(type) {
+    const nom = type.startsWith('fw:') ? type.slice(3) : ecransFilms[type];
+    if (!nom) return;
+    const f = planche(nom);
+    f.pret ??= f.decode().catch(() => {});
   }
   function filme(x, nom, t) {
     const f = planche(nom);
@@ -370,8 +378,8 @@ const Ecrans = (() => {
              off:sansEcran ? null : preparer(leger(`${dossier}/${forme}/_off_${vue}.webp`), 'eteint', hautCarte) };
   }
   const rendu = (forme, vue, j, avecEcran) => ({ cle:`${j.dossier}/${forme}/${vue}`, vue, base:j.base.i, uv:avecEcran ? j.uv.i : null, off:avecEcran ? j.off.i : null });
-  function photo(forme, peau, vue) {
-    if (enGrand() && !flou(vue) && (dispo.size ? dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`) : listee)) {
+  function photo(forme, peau, vue, miniature=false) {
+    if (!miniature && enGrand() && !flou(vue) && (dispo.size ? dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`) : listee)) {
       const g = jeu('img/hd', forme, peau, vue);
       if (g.base.ok && (g.sansEcran || (g.uv.ok && g.off.ok))) return rendu(forme, vue, g, !g.sansEcran);
       // la grande existe : on l'attend, plutôt que de montrer la petite puis de la voir devenir nette
@@ -382,7 +390,7 @@ const Ecrans = (() => {
     return rendu(forme, vue, j, !sansEcran && uv.ok && off.ok);
   }
   function precharger(forme, peau, vue) {
-    const jeux = [jeu('img', forme, peau, vue), ...(enGrand() && !flou(vue) ? [jeu('img/hd', forme, peau, vue)] : [])];
+    const jeux = [jeu('img', forme, peau, vue), ...(enGrand() && !flou(vue) && (!dispo.size || dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`)) ? [jeu('img/hd', forme, peau, vue)] : [])];
     return Promise.all(jeux.flatMap(j => [j.base, j.uv, j.off]).filter(Boolean).map(e => e.fini));
   }
   // Consulte les vues déjà décodées sans lancer de téléchargement supplémentaire.
@@ -398,7 +406,7 @@ const Ecrans = (() => {
   // ---- tout charger d'avance ----
   let dispo = new Map();  // chemin -> poids
   let listee = false;  // sans liste (hébergement simple), on tente les grandes images comme avant
-  const lister = () => fetch('img/manifest.json').then(r => r.ok ? r.json() : fetch('images', { cache:'no-store' }).then(x => x.json()))
+  const lister = () => fetch(location.hostname === 'localhost' && location.port === '5173' ? 'images' : 'img/manifest.json').then(r => r.ok ? r.json() : fetch('images', { cache:'no-store' }).then(x => x.json()))
     .then(l => dispo = new Map(Object.entries(l))).catch(() => dispo).finally(() => listee = true);
   const liste = lister();
   // les fichiers d'un badge (cette forme, cette peau) et ce qui sert à tous
@@ -470,12 +478,27 @@ const Ecrans = (() => {
   }
   const ombres = new Map();
 
+  // Trames réutilisées : un seul dessin de 300 px est posé sur la dalle lors
+  // d'un changement d'écran, sans recalculer une grille de pixels à chaque image.
+  const DUREE_ACTUALISATION = 360, N_TRAMES = 12, PAS_TRAME = 20;
+  const trames = Array.from({ length:N_TRAMES }, (_, n) => {
+    const c = document.createElement('canvas'); c.width = c.height = T;
+    const x = c.getContext('2d'), avance = n / (N_TRAMES - 1);
+    for (let y = 0; y < T; y += PAS_TRAME) for (let i = 0; i < T; i += PAS_TRAME) {
+      const seuil = (i + y) / (2 * (T - PAS_TRAME)) * .82 + ((i * 7 + y * 11) / PAS_TRAME % 7) / 7 * .18;
+      if (avance >= seuil) continue;
+      x.fillStyle = avance > seuil - .10 ? ['#00e5ff', '#ff2bd6', '#ffd23f'][(i / PAS_TRAME + y / PAS_TRAME) % 3] : '#101114';
+      x.fillRect(i, y, PAS_TRAME, PAS_TRAME);
+    }
+    return c;
+  });
+
   const FONDU = 220, FONDU_SUIVI = 120;  // ms
   // dessine la photo demandée (ou garde la précédente tant qu'elle n'est pas prête) puis son écran
   function peindre(el, t) {
     if (!el.veut) return;
     if (el.vue && [el.vue.base, el.vue.uv, el.vue.off].some(i => i && !i.width)) el.vue = null;  // libérée pendant qu'il était caché
-    el.vue = photo(...el.veut) ?? el.vue;
+    el.vue = photo(...el.veut, el.miniature) ?? el.vue;
     const c = el.vue;
     if (!c) return;
     const vif = flou(c.vue), maintenant = performance.now();
@@ -483,7 +506,8 @@ const Ecrans = (() => {
     // recomposer la photo entière à 120 ou 180 ne se voit pas et coûte trois fois plus
     const cle = `${c.cle} ${el.type} ${innerHeight}`;
     const film = el.type === 'eteint' ? 0 : el.type?.startsWith('fw:') ? Math.floor((t + el.phase) * 1000 / (cadences[el.type.slice(3)]?.pas ?? 100)) : null;
-    if (cle === el.peintCle && !el.voileDepuis && !el.fondu && (film === null ? maintenant - el.peintA < (tactile ? 32 : 24) : film === el.peintFilm)) return;
+    if (el.actualiseA && document.body.classList.contains('calme')) { el.actualiseA = 0; el.peintCle = ''; }
+    if (cle === el.peintCle && !el.voileDepuis && !el.fondu && (film === null || el.actualiseA ? maintenant - el.peintA < (tactile ? 32 : 24) : film === el.peintFilm)) return;
     el.peintCle = cle; el.peintA = maintenant; el.peintFilm = film;
     // il s'arrête : la dernière image de mouvement s'efface peu à peu sur la nette, sans à-coup de netteté
     const mouvement = /^[vr]-?\d/, avant = el.peinte;
@@ -501,7 +525,7 @@ const Ecrans = (() => {
     // hauteur de travail constante : petites et grandes photos se superposent exactement
     // (en mouvement, à la taille de l'image : inutile d'agrandir ce qui est flou)
     // en suivi : une seule taille pour toutes les vues (grandes ou non), la toile n'est pas refaite à chaque changement
-    const h = vif ? c.base.naturalHeight : suivi(c.vue) ? Math.round(Math.min(1200, Math.max(500, innerHeight * devicePixelRatio * .85)))
+    const h = el.miniature ? Math.min(544,c.base.naturalHeight) : vif ? c.base.naturalHeight : suivi(c.vue) ? Math.round(Math.min(1200, Math.max(500, innerHeight * devicePixelRatio * .85)))
       : Math.min(1700, Math.max(900, c.base.naturalHeight)), w = Math.round(c.base.naturalWidth * h / c.base.naturalHeight);
     if (el.toile.width !== w || el.toile.height !== h) { el.toile.width = w; el.toile.height = h; }
     else el.ctx.clearRect(0, 0, w, h);
@@ -527,6 +551,15 @@ const Ecrans = (() => {
     if (el.type.startsWith('fw:')) filme(sx, el.type.slice(3), t);
     else DESSINS[el.type](sx, t + el.phase, el);
     sx.restore();
+    if (el.ecranType !== el.type) {
+      if (el.ecranType !== undefined && !document.body.classList.contains('calme')) el.actualiseA = maintenant;
+      el.ecranType = el.type;
+    }
+    if (el.actualiseA && maintenant - el.actualiseA < DUREE_ACTUALISATION) {
+      const cran = Math.min(N_TRAMES - 1, Math.floor((maintenant - el.actualiseA) / DUREE_ACTUALISATION * N_TRAMES));
+      sx.drawImage(trames[cran], 0, 0, T, T);
+    }
+    else el.actualiseA = 0;
     const [carte, eteint] = textures(c.cle, c);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, carte);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, eteint);
@@ -558,5 +591,19 @@ const Ecrans = (() => {
 
   // DESSINS : une page peut y ajouter son propre écran (x = contexte 2D de T × T pixels)
   const tout = () => [...dispo.keys()].filter(c => (enGrand() || !c.startsWith('img/hd/')) && !c.startsWith('img/tel/') && !doublon(c)).map(leger);
-  return { badge, poser, peindre, auto, precharger, disponible, reserver, duBadge, tout, liste, lister, enGrand, oeil, TYPES, VISAGES, reglage, DESSINS, T };
+  // Photo du groupe : résolution standard, sans les téléchargements HD du gros plan.
+  async function portrait(p, vue) {
+    const j = jeu('img', p.forme, p.peau, vue);
+    await Promise.all([j.base, j.uv, j.off].filter(Boolean).map(e => e.fini));
+    if (!j.base.ok) throw new Error('Photo manquante '+vue);
+    if (p.fond && !fonds.has(p.fond)) fonds.set(p.fond, Object.assign(new Image(), {src:p.fond}));
+    if (p.fond) await fonds.get(p.fond).decode().catch(()=>{});
+    const el = badge(document.createElement('div'));
+    Object.assign(el, {ombre:null, phase:1, perso:p, miniature:true, regard:{x:0,y:0}});
+    poser(el, p.forme, p.peau, vue, 'perso');
+    peindre(el, 0);
+    if (!el.vue) throw new Error('Vue indisponible '+vue);
+    return el.toile;
+  }
+  return { portrait, badge, poser, peindre, anticiper, auto, precharger, disponible, reserver, duBadge, tout, liste, lister, enGrand, oeil, TYPES, VISAGES, reglage, DESSINS, T };
 })();

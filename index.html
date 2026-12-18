@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>badge</title>
@@ -26,7 +27,7 @@
   #scene .badge.saute{animation:saute .45s cubic-bezier(.3,1.7,.5,1);}
   @keyframes saute{35%{scale:1.06 .94; translate:0 -12px} 70%{scale:.97 1.03}}
 
-  /* trois bulles, comme les trois choix du menu du badge */
+  /* les bulles, comme les choix du menu du badge */
   nav{display:flex; justify-content:center; gap:clamp(14px,4vw,64px); flex:none;}
   nav a{display:flex; flex-direction:column; align-items:center; gap:10px; font-weight:700; font-size:clamp(13px,1.2vw,18px); width:clamp(92px,11vw,170px); border-radius:24px;
     animation:surgit .5s cubic-bezier(.3,1.8,.5,1) backwards; animation-delay:calc(var(--n) * 90ms + .35s);}
@@ -38,16 +39,15 @@
   #acheter{flex:none; background:#0d0d0d; color:#fff; font-weight:700; font-size:clamp(17px,1.5vw,22px); border-radius:100px; padding:clamp(16px,2vh,22px) clamp(30px,3vw,52px); margin-top:4px;
     animation:surgit .5s cubic-bezier(.3,1.8,.5,1) .7s backwards;}
 
-  /* au départ vers une page : sa couleur inonde l'écran depuis la bulle */
-  .flot{position:fixed; z-index:30; border-radius:50%; translate:-50% -50%; width:20px; height:20px; pointer-events:none; transition:scale .42s cubic-bezier(.6,0,.4,1);}
 
-  @media (max-aspect-ratio:1/1){ main{padding-bottom:58px; gap:14px;} #acheter{width:min(100%,380px);} nav{width:100%; justify-content:space-around; gap:6px;} }
+  @media (max-aspect-ratio:1/1){ main{padding-bottom:58px; gap:14px;} #acheter{width:min(100%,380px);} nav{width:100%; justify-content:space-around; gap:2px;} nav a{width:auto; flex:1; min-width:0; font-size:12px; white-space:nowrap;} }
+  @media (max-width:360px){ main{padding-left:8px; padding-right:8px;} nav a{font-size:10.5px;} }
   @media (max-height:520px){ #scene{padding-top:10px;} main{gap:8px; padding-top:50px; padding-bottom:10px;} h1{font-size:24px;} nav i{width:46px;} nav a{gap:4px; font-size:12px;} #acheter{padding:10px 24px; font-size:15px;} }
 </style>
 <link rel="stylesheet" href="relief.css">
 <style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
 </head>
-<body>
+<body><script src="vague.js"></script>
 <header>
   <span class="marque">badge</span>
   <a id="lien" href="configurer.html"><i></i><span>aucun badge branché</span></a>
@@ -69,6 +69,7 @@
   const CHOIX = [
     { nom:'ma commande', couleur:'#9b5bff', lien:'commande.html', traits:['m7.5 4.27 9 5.15', 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z', 'm3.3 7 8.7 5 8.7-5', 'M12 22V12'] },
     { nom:'applications', couleur:'#1aa9f0', lien:'applis.html', traits:['M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z', 'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z'] },
+    { nom:'ma ville', couleur:'#ff7a1a', lien:'place.html', traits:['M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'] },
     { nom:'configurer', couleur:'#12b357', lien:'configurer.html', traits:['M11 7a1 1 0 1 1-2 0a1 1 0 1 1 2 0', 'M5 20a1 1 0 1 1-2 0a1 1 0 1 1 2 0', 'M4.7 19.3 19 5', 'm21 3-3 1 2 2Z', 'M9.26 7.68 5 12l2 5', 'm10 14 5 2 3.5-3.5', 'm18 12 1-1 1 1-1 1Z'] },
   ];
   const calme = matchMedia('(prefers-reduced-motion:reduce)').matches && localStorage.getItem('badge_calme') === '1';
@@ -114,11 +115,7 @@
     if (calme || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     const r = (e.currentTarget.querySelector('i') ?? e.currentTarget).getBoundingClientRect();
-    const flot = Object.assign(document.createElement('div'), { className:'flot' });
-    Object.assign(flot.style, { left:r.left + r.width / 2 + 'px', top:r.top + r.height / 2 + 'px', background:couleur });
-    document.body.appendChild(flot);
-    requestAnimationFrame(() => requestAnimationFrame(() => flot.style.scale = Math.hypot(innerWidth, innerHeight) / 8));
-    setTimeout(() => location.href = lien, 430);
+    Vague.partir(r.left + r.width / 2, r.top + r.height / 2, couleur, lien);
   }
   CHOIX.forEach((c, k) => {
     const a = Object.assign(document.createElement('a'), { href:c.lien });
@@ -130,13 +127,13 @@
     document.querySelector('nav').appendChild(a);
   });
   document.getElementById('acheter').onclick = e => partir(e, '#fff', 'recit.html#0');
-  addEventListener('pageshow', () => { document.querySelectorAll('.flot').forEach(f => f.remove()); viser(null); });  // retour arrière
+  addEventListener('pageshow', () => { viser(null); });  // retour arrière
 
   BadgeUSB.ecouter(e => {  // le badge branché se voit dès l'accueil
     const lien = document.getElementById('lien');
     lien.classList.toggle('vu', e.branche);
     lien.querySelector('span').textContent = e.branche ? (e.test ? 'badge simulé branché' : 'badge branché') : 'aucun badge branché';
-    document.querySelector('nav a:last-child')?.classList.toggle('actif', e.branche);
+    document.querySelector('nav a[href="configurer.html"]')?.classList.toggle('actif', e.branche);
   });
   document.body.append(BadgeUSB.panneauTest());
 </script>

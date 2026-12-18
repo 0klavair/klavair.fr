@@ -30,7 +30,15 @@
     document.body.append(bouton);
     // à côté du bouton « calmer les animations » quand la page en a un
     const voisin = document.getElementById('calme');
-    if (!voisin) return;
+    if (!voisin) {
+      // sinon dans l'en-tête (ou la barre du haut), à côté de ce qui est déjà à droite : jamais par-dessus
+      const hote = document.querySelector('header, #barre');
+      if (!hote) return;
+      const droite = hote.children.length > 1 ? hote.lastElementChild : null;
+      Object.assign(bouton.style, { position:'static', flex:'none', marginLeft:'auto', marginRight:droite ? '8px' : '0' });
+      hote.insertBefore(bouton, droite);
+      return;
+    }
     // mêmes unités et même grossissement que lui : la mise en page adaptative (--k) l'agrandit, il faut suivre
     const placer = () => {
       const s = getComputedStyle(voisin);

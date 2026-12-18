@@ -1,0 +1,593 @@
+{
+  "langue": "English",
+  "ui": {
+    "ville": "Badgeville",
+    "jour": "Day {n}",
+    "serie": "{n} day(s) in a row",
+    "pieces": "{n} coins",
+    "maire": "Mayor",
+    "sansMaire": "No mayor yet",
+    "election": "Election",
+    "vote": "Vote in {n} day(s)",
+    "voteCeSoir": "Last day to vote",
+    "voter": "Vote",
+    "aVote": "You voted for {nom}",
+    "programme": "Programme",
+    "journal": "News",
+    "habitants": "Neighbours",
+    "missions": "Today's tasks",
+    "fini": "Done",
+    "boutique": "Give a present",
+    "parler": "Talk",
+    "offrir": "Give",
+    "amitie": "Friendship",
+    "humeur": "Mood",
+    "energie": "Energy",
+    "metier": "Job",
+    "passion": "Passion",
+    "caractere": "Personality",
+    "aime": "Likes",
+    "amis": "Friends",
+    "fait": "Right now",
+    "aucunAmi": "Nobody yet",
+    "fermer": "Close",
+    "dejaParle": "You already talked today.",
+    "dejaOffert": "One present a day.",
+    "pasAssez": "Not enough coins.",
+    "cadeauAdore": "{nom} loves it!",
+    "cadeauOk": "{nom} thanks you.",
+    "nouveau": "New neighbour",
+    "bienvenue": "Welcome to Badgeville",
+    "langueChoix": "Language",
+    "cousin": "Looks a lot like {nom}: check the eyes.",
+    "rassembler": "Gather",
+    "tous": "All",
+    "mesBadges": "My badges",
+    "visiteurs": "Neighbours",
+    "manette": "A select · X talk · Y gather · B close · LB/RB menus · d-pad: neighbours",
+    "avancerHeure": "Skip ahead",
+    "presenter": "Show my town",
+    "partager": "Share",
+    "deposer": "Show on Wi-Fi",
+    "nomVille": "Your town’s name",
+    "lien": "Town link",
+    "lienExplique": "Send this link: people will visit your town as it is now.",
+    "visiter": "Visit another town",
+    "coller": "Paste its link here",
+    "yAller": "Go",
+    "lienAbime": "This link is broken",
+    "surLeWifi": "Towns on this Wi-Fi",
+    "personne": "No town shown yet.",
+    "pasDeReseau": "No server here: use “Share”.",
+    "chez": "Visiting {nom}",
+    "rentrer": "Go home",
+    "commune": "Shared town",
+    "arrives": "{n} neighbours are moving in with you.",
+    "nouvelleIle": "New island",
+    "sur": "Start over on a new island? The current town will be lost.",
+    "sombre": "Dark",
+    "moi": "You",
+    "rdc": "Ground floor",
+    "rdcCourt": "G",
+    "etage": "Floor {n}",
+    "etagesN": "{n} floor(s)",
+    "entrer": "Go in on:",
+    "sortir": "Leave",
+    "presents": "{n} here",
+    "tesParts": "Your shares",
+    "parJour": "{n} coins a day",
+    "acheterPart": "Buy a share · {n}",
+    "construire": "Add a floor · {n}",
+    "avion": "Fly to another town",
+    "fait2": "Done.",
+    "complet": "Nothing left to buy here.",
+    "pasProprietaire": "You need at least 5 shares.",
+    "dejaCandidat": "You are already running.",
+    "presenterTitre": "Run for mayor ({n} coins) — with which programme?",
+    "gouverner": "You are mayor. Your programme:",
+    "reglages": "settings",
+    "theme": "Theme",
+    "clair": "Light",
+    "oui": "On",
+    "non": "Off",
+    "r_anim": "Pixel animations",
+    "r_relief": "Moving 3D menus",
+    "r_bulles": "Speech bubbles",
+    "r_manche": "Touch joystick",
+    "r_camera": "Camera buttons",
+    "langue": "Language",
+    "liste": "Today’s list:"
+  },
+  "caractere": {
+    "joyeux": "cheerful",
+    "timide": "shy",
+    "bavard": "chatty",
+    "reveur": "dreamy",
+    "sportif": "sporty",
+    "grognon": "grumpy",
+    "curieux": "curious",
+    "gourmand": "foodie",
+    "artiste": "artistic",
+    "calme": "calm",
+    "farceur": "prankster",
+    "serieux": "serious"
+  },
+  "metier": {
+    "boulanger": "baker",
+    "libraire": "bookseller",
+    "jardinier": "gardener",
+    "serveur": "works at the café",
+    "facteur": "works at the post office",
+    "musicien": "musician",
+    "peintre": "painter",
+    "arbitre": "referee",
+    "marchand": "trader",
+    "inventeur": "inventor",
+    "photographe": "photographer",
+    "horloger": "watchmaker",
+    "fleuriste": "florist",
+    "conteur": "storyteller"
+  },
+  "passion": {
+    "football": "football",
+    "echecs": "chess",
+    "lecture": "books",
+    "musique": "music",
+    "danse": "dancing",
+    "jardin": "gardening",
+    "cuisine": "cooking",
+    "course": "running",
+    "cachecache": "hide and seek",
+    "dessin": "drawing",
+    "etoiles": "the stars",
+    "promenade": "strolling"
+  },
+  "objet": {
+    "brioche": "a brioche",
+    "fleur": "a flower",
+    "livre": "a book",
+    "ballon": "a little ball",
+    "disque": "a record",
+    "crayons": "some pencils",
+    "graine": "a packet of seeds",
+    "pion": "a golden pawn",
+    "lampion": "a paper lantern",
+    "carte": "a treasure map"
+  },
+  "activite": {
+    "dort": "sleeping",
+    "petitdej": "having breakfast",
+    "travail": "working",
+    "football": "playing football",
+    "echecs": "playing chess",
+    "lecture": "reading at the library",
+    "musique": "playing music",
+    "danse": "dancing in the square",
+    "jardin": "looking after the park",
+    "cuisine": "cooking at the café",
+    "course": "racing",
+    "cachecache": "playing hide and seek",
+    "dessin": "drawing by the fountain",
+    "etoiles": "watching the sky",
+    "promenade": "out for a walk",
+    "courses": "shopping",
+    "banc": "resting on a bench",
+    "cafe": "having a drink at the café",
+    "fete": "partying",
+    "reunion": "listening to the candidates"
+  },
+  "programme": {
+    "fetes": "A party every week",
+    "parc": "Trees everywhere",
+    "sport": "A tournament on the pitch",
+    "livres": "A big library",
+    "marche": "A market and cheaper presents",
+    "calme": "Benches and naps for all"
+  },
+  "evenement": {
+    "marche": "Market day in the square.",
+    "pluie": "A little rain: everyone squeezes into the café.",
+    "soleil": "Bright sun over town.",
+    "concert": "Surprise concert by the fountain.",
+    "tournoi": "Chess tournament at the café.",
+    "match": "Big match on the pitch.",
+    "etoiles": "A night of shooting stars.",
+    "tresor": "A treasure hunt begins.",
+    "crepes": "Free crêpes for everyone.",
+    "photo": "A photo of the whole town."
+  },
+  "journal": {
+    "arrivee": "{a} moved to Badgeville.",
+    "amis": "{a} and {b} became friends.",
+    "dispute": "{a} and {b} argued about {sujet}.",
+    "reconcilie": "{a} and {b} made up.",
+    "rencontre": "{a} spent the day with {b}.",
+    "exploit": "{a} set a record: {sujet}.",
+    "candidat": "{a} is running for mayor.",
+    "elu": "{a} is elected mayor with {n} votes.",
+    "evenement": "{texte}",
+    "cadeau": "You gave {a} {sujet}.",
+    "etage": "One more floor: {a}."
+  },
+  "mission": {
+    "parler": "Talk to {a}",
+    "offrir": "Give {a} a present",
+    "voter": "Vote for mayor",
+    "visiter": "Visit three neighbours",
+    "ecouter": "Listen to {a}, who is {activite}",
+    "recompense": "+{n} coins"
+  },
+  "parle": {
+    "salut": {
+      "joyeux": [
+        "Hiya! What a lovely day!",
+        "There you are! I was smiling in advance."
+      ],
+      "timide": [
+        "Oh… hello.",
+        "I didn't see you. Hi."
+      ],
+      "bavard": [
+        "Hi! Sit down, I have forty things to tell you.",
+        "Finally, someone! Listen to this."
+      ],
+      "reveur": [
+        "I was just dreaming of a visitor.",
+        "Did you see the shape of that cloud? Hello."
+      ],
+      "sportif": [
+        "Hi! Run with me?",
+        "Hup! Hello between two push-ups."
+      ],
+      "grognon": [
+        "You again? Fine, hello.",
+        "I was grumbling alone. You can stay."
+      ],
+      "curieux": [
+        "Hello! Where did you come from?",
+        "What's that in your pocket?"
+      ],
+      "gourmand": [
+        "Hi! You smell of brioche.",
+        "Hello. Have you eaten? I did, twice."
+      ],
+      "artiste": [
+        "Don't move, the light is perfect. Hello!",
+        "Hi! I'm choosing between two whites."
+      ],
+      "calme": [
+        "Hello. Take your time.",
+        "Hi. Nice out, isn't it?"
+      ],
+      "farceur": [
+        "Boo! Missed? Hello anyway.",
+        "Your ring came undone! Just kidding."
+      ],
+      "serieux": [
+        "Hello. I have ten minutes.",
+        "Hi. Everything is in order today."
+      ]
+    },
+    "passion": {
+      "football": [
+        "I hit the post three times this morning.",
+        "We need a keeper. You?",
+        "My shot always goes toward the fountain."
+      ],
+      "echecs": [
+        "My knight has strange ideas.",
+        "I lost my queen for a waffle.",
+        "I've been planning a move since Tuesday."
+      ],
+      "lecture": [
+        "In chapter eight they steal a giant kite.",
+        "Shh, the detective is about to talk.",
+        "I started at the end by mistake."
+      ],
+      "musique": [
+        "I'm looking for a rhyme for keyring.",
+        "The fountain is out of tune, I play along.",
+        "Start a band? You do the little bells."
+      ],
+      "danse": [
+        "I invented the pendulum step.",
+        "When I spin, my ring follows a bit late.",
+        "Three steps left, then again."
+      ],
+      "jardin": [
+        "I planted a bench, let's see if it grows.",
+        "White trees are my favourite.",
+        "I tell the seeds about spring."
+      ],
+      "cuisine": [
+        "My soup makes square bubbles.",
+        "It needs a pinch of who knows what.",
+        "Taste it with your eyes, it's safer."
+      ],
+      "course": [
+        "I beat my record by six seconds, running backwards.",
+        "To the lamppost, ready?",
+        "I run better when nobody counts."
+      ],
+      "cachecache": [
+        "I have a hiding place even I forget.",
+        "Behind the lamppost doesn't work. I tried.",
+        "You count, I vanish."
+      ],
+      "dessin": [
+        "I drew the mayor with three eyes.",
+        "The bench keeps moving on my paper.",
+        "I need more pink."
+      ],
+      "etoiles": [
+        "I counted twelve, then a lamppost fooled me.",
+        "Tonight, look above the shop.",
+        "My favourite star is late."
+      ],
+      "promenade": [
+        "I found a longer shortcut.",
+        "Around the square takes two songs.",
+        "I walk, ideas follow."
+      ]
+    },
+    "humeur": {
+      "haute": [
+        "I feel as light as an empty keyring.",
+        "Today I say yes to everything."
+      ],
+      "moyenne": [
+        "I'm fine, taking it easy.",
+        "An ordinary day, I like those."
+      ],
+      "basse": [
+        "I'm feeling low in my shell.",
+        "Not great. A little present would help."
+      ]
+    },
+    "maire": [
+      "Since {maire} became mayor: {programme}. Let's see if it lasts.",
+      "Will {maire} keep their word? {programme}, they promised."
+    ],
+    "moiMaire": [
+      "Being mayor is mostly looking for ribbon scissors.",
+      "My programme? {programme}. I'm on it!"
+    ],
+    "candidat": [
+      "Vote for me: {programme}!",
+      "If I win: {programme}. And smiles."
+    ],
+    "election": [
+      "Who are you voting for? I can't decide.",
+      "{candidat} promised me wonders."
+    ],
+    "ami": [
+      "{ami} came by, we laughed at nothing.",
+      "Do you know {ami}? We're inseparable."
+    ],
+    "brouille": [
+      "Don't mention {ami} today.",
+      "{ami} and I are sulking. Well, mostly me."
+    ],
+    "evenement": [
+      "Did you see? {texte}",
+      "The whole town is talking: {texte}"
+    ],
+    "aurevoir": [
+      "Come back tomorrow, I'll have news.",
+      "See you tomorrow!",
+      "Drop by any time."
+    ]
+  },
+  "lieu": {
+    "cafe": "Café",
+    "boulangerie": "Bakery",
+    "bibliotheque": "Library",
+    "poste": "Post office",
+    "mairie": "Town hall",
+    "atelier": "Workshop",
+    "marche": "Market",
+    "football": "Pitch",
+    "echecs": "Chess",
+    "fontaine": "Fountain",
+    "kiosque": "Bandstand",
+    "piste": "Track",
+    "parc": "Park",
+    "boutique": "Florist",
+    "aeroport": "Airport"
+  },
+  "onglet": {
+    "ville": "Town",
+    "missions": "Tasks",
+    "journal": "News",
+    "election": "Town hall",
+    "habitants": "People",
+    "carte": "Map"
+  },
+  "bat": {
+    "mairie": "Town hall",
+    "immeuble": "Block",
+    "maison": "House",
+    "tour": "Tower",
+    "aeroport": "Airport",
+    "cafe": "Café",
+    "boulangerie": "Bakery",
+    "bibliotheque": "Library",
+    "poste": "Post office",
+    "atelier": "Workshop",
+    "boutique": "Florist"
+  },
+  "genre": {
+    "accueil": "lobby",
+    "bureau": "offices",
+    "logement": "homes",
+    "boutique": "shop",
+    "atelier": "workshop",
+    "hall": "hall",
+    "embarquement": "boarding",
+    "controle": "control tower"
+  },
+  "av": {
+    "titre": "The great keyring",
+    "cle": "Key {n}/7",
+    "finTitre": "Keyring complete",
+    "cles": "Keys found",
+    "aujourdhui": "Today",
+    "services": "Favours wanted",
+    "album": "Album",
+    "aucun": "Nobody needs anything right now.",
+    "histoireIntro": "Seven keys kept the town awake. The big wind knocked them off the ring above the fountain. Find them.",
+    "fini": "All seven keys hang above the fountain. The town is awake.",
+    "histoire": [
+      "The welcome key: people know you now.",
+      "The path key: you know every stone.",
+      "The favour key: people can count on you.",
+      "The sky key: you catch what flies by.",
+      "The heart key: someone truly cares about you.",
+      "The town key: you own a piece of it.",
+      "The golden key: the ring is complete. Party on the square!"
+    ],
+    "trouvee": "Key {n} found",
+    "gagne": "+{n} coins",
+    "suite": "What’s next",
+    "but": {
+      "connus": "Talk to townsfolk",
+      "trouves": "Pick up finds",
+      "services": "Do favours",
+      "surprises": "Catch balloons and stars",
+      "coeurs": "Hearts with someone",
+      "parts": "Building shares",
+      "sortes": "Kinds of finds"
+    },
+    "special": {
+      "marche": "market day: finds pay double",
+      "menage": "clean-up day: more finds",
+      "tresor": "treasure hunt: more rare finds",
+      "ballons": "balloon day",
+      "coeurs": "heart day: hearts count double",
+      "etoiles": "star night",
+      "concert": "concert on the square"
+    },
+    "demande": {
+      "trouver": "{nom} is looking for: {obj} (+{prix} coins)",
+      "message": "{nom} has a message for {vers}: tap {vers} (+{prix} coins)",
+      "perdu": "{nom} lost: {obj}. It shines somewhere, yellow circle (+{prix} coins)"
+    },
+    "obj": {
+      "coquillage": "shell",
+      "trefle": "clover",
+      "bille": "marble",
+      "plume": "feather",
+      "bouton": "button",
+      "galet": "pebble",
+      "ticket": "ticket",
+      "ruban": "ribbon",
+      "piece": "old coin",
+      "cristal": "crystal"
+    },
+    "donnerMessage": "Deliver the message",
+    "rendre": "Do this favour",
+    "merci": "{nom} thanks you: +{n} coins",
+    "enVrai": "Want {nom} for real",
+    "coeurs": "{n} hearts out of 5",
+    "coeurPlus": "One more heart with {nom}",
+    "besoin": "{nom} needs a hand (yellow diamond)",
+    "ballon": "A balloon with a parcel: tap it!",
+    "etoile": "A shooting star: tap it!",
+    "colis": {
+      "ballon": "Parcel caught: +{n} coins",
+      "etoile": "Wish granted: +{n} coins"
+    },
+    "cadeauVoisin": "{nom} gives you: {obj}",
+    "chamaillerie": "{a} and {b} are squabbling! Go talk to them",
+    "bienvenue": "{nom} was waiting for you: +{n} coins. {jour}",
+    "nouveau": "New in your album: {obj} (+{n} coins)",
+    "ramasse": "Picked up {obj} (+{n} coins)",
+    "perduTrouve": "Found {nom}’s {obj}. Bring it back!"
+  },
+  "guerre": {
+    "nom": "The colour war",
+    "intro": "The Great Grey drains the souls of badges: they lose their colours and wander, dazed. His minions march on the fountain. Defend the town.",
+    "aide": "Tap a minion 3 times to chase it off. Tap a grey townsperson 6 times to give their colours back.",
+    "chapitre": "Chapter {n}",
+    "gagne": "The town is free",
+    "sbires": "Minions chased",
+    "soins": "Healed",
+    "heure": "Time played this chapter",
+    "vie": "Town life",
+    "gris": "{n} grey townsfolk",
+    "joue": "War time: {h} h {m} min out of 15 h.",
+    "boss": "Tap the Great Grey! {n} to go",
+    "annonceBoss": "At the end of this hour the Great Grey comes down: the fight.",
+    "invincible": "Too strong for now. Hold on until chapter 12.",
+    "renforts": "He calls reinforcements!",
+    "vaincu": "The Great Grey collapses!",
+    "soigne": "{nom} has colours again",
+    "attaque": "Minions are landing: tap them!",
+    "aspire": "The Grey drains: {a}",
+    "touchee": "A minion hit the fountain!",
+    "defaite": "The town buckled: half the minions to redo",
+    "estGris": "Their colours were drained. Tap them in town, 6 times.",
+    "gagneChapitre": "Chapter {n} won",
+    "fin": "The town is free",
+    "titre": [
+      "The first shadow",
+      "Fading streets",
+      "Market under siege",
+      "The night without pink",
+      "The town hall shakes",
+      "Swarms of minions",
+      "The grey fountain",
+      "The dead wind",
+      "The last bright ones",
+      "Below the tower",
+      "The eve",
+      "The Great Grey",
+      "Colours return",
+      "Mending the town",
+      "The great festival"
+    ],
+    "recit": [
+      "You held the first hour. The Grey has noticed you.",
+      "The streets regain a little colour. Only a beginning.",
+      "The market is safe. The minions fall back to the beach.",
+      "Pink is back on the bakery.",
+      "The town hall still stands. The square talks about you.",
+      "You pushed back the big swarm.",
+      "The fountain sings again.",
+      "The wind blows: keys chime on the ring.",
+      "Nobody gave up. Neither did you.",
+      "The Grey’s lair is in sight.",
+      "Tomorrow we face him.",
+      "The Great Grey is beaten. The stolen colours rain back on the town.",
+      "The last greys fade away.",
+      "The town is lovelier than before.",
+      "Party on the square: the colour war is over, and you won it."
+    ]
+  },
+  "act": {
+    "saute": "jump",
+    "toupie": "spin",
+    "salto": "somersault",
+    "danse": "dance",
+    "moonwalk": "moonwalk",
+    "salue": "wave",
+    "assis": "sit down",
+    "sieste": "nap",
+    "tourne": "run in circles",
+    "zigzag": "zigzag",
+    "cherche": "look around",
+    "eternue": "sneeze",
+    "etire": "stretch",
+    "chante": "sing",
+    "applaudit": "clap",
+    "tremble": "shiver",
+    "cache": "hide",
+    "fier": "puff up",
+    "pendule": "swing",
+    "chasses": "side step",
+    "roule": "roll",
+    "bondit": "leap",
+    "reve": "daydream",
+    "reflechit": "think"
+  }
+}

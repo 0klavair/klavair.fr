@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>badge — il dormait</title>
@@ -400,7 +401,7 @@
 </style>
 <style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
 </head>
-<body>
+<body><script src="vague.js"></script>
 
 <main id="scene">
   <div class="dit long"><p>quelque chose pend à tes clés.</p><p class="suite detail">un porte‑clés à écran rond : il te regarde, t'écoute et repère les autres.</p></div>
@@ -416,7 +417,7 @@
   <div class="dit cote"><p>tout ça, au creux de la main.</p><p class="suite detail">ce que la carte sait faire. son logiciel est encore en cours.</p></div>
   <div class="dit"><p>le tien t'attend.</p><p class="suite detail">ton réglage part avec ta commande. prix et date d'envoi annoncés à l'ouverture. rien n'est prélevé aujourd'hui.</p></div>
 
-  <div id="entree" hidden><button id="mien">j'ai déjà le mien</button><button id="reprendre" hidden></button></div>
+  <div id="entree" hidden><button onclick="location.href='place.html'">la place</button><button id="mien">j'ai déjà le mien</button><button id="reprendre" hidden></button></div>
   <button id="mouvement" hidden>bouger<span class="long"> avec le téléphone</span></button>
   <div id="memo" hidden role="status"></div>
   <div id="reveil" aria-live="polite"><p>il dormait.</p><p>tu l'as réveillé.</p></div>
@@ -429,7 +430,7 @@
     <div class="volet" data-volet="peau"><div id="choix-peau"></div></div>
     <div class="volet" data-volet="yeux" id="choix-yeux"></div>
     <div class="volet" data-volet="couleur" id="choix-couleur"></div>
-    <div class="pied"><button id="hasard" aria-label="au hasard" title="au hasard"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg></button><button id="valider">c'est lui →</button></div>
+    <div class="pied"><button id="hasard" aria-label="au hasard" title="au hasard"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg></button><button onclick="location.href='place.html'">place</button><button id="valider">c'est lui →</button></div>
   </div>
   <div id="boutique" class="panneau" hidden aria-label="ce qu'il y a dans le badge">
     <div id="rayons" class="rang"></div>
@@ -456,7 +457,8 @@
   <div id="mesure" hidden></div>
 </main>
 
-<script src="ecrans.js?v=3"></script>
+<script src="habitants.js"></script>
+<script src="ecrans.js?v=4"></script>
 <script src="effets.js"></script>
 <script src="vision.js"></script>
 <script src="perso.js"></script>
@@ -631,6 +633,7 @@
       for (const el of badges) Object.assign(el, { angleAvant:null, vifA:-1e9, tete:null });  // ce n'est pas lui qui tourne : pas d'image floue
     }
     cible = but;
+    Ecrans.anticiper(plan(but, 0)[0].type);
     history.replaceState(null, '', '#' + cible);
   }
 
@@ -979,6 +982,9 @@
 
     const proche = Math.round(pos);
     if (proche !== courante) {
+      const suite = [,, 'horloge', 'niveau', 'micro', 'fichiers', 'lien', 'fw:spinner'][proche];
+      if (suite) Ecrans.anticiper(suite);
+      if (proche === 5) Ecrans.anticiper('lecteur');
       if (courante >= 0 && !saut) Effets.balayer(Math.sign(proche - courante));
       courante = proche;
       depuis = ms;
@@ -1252,7 +1258,7 @@
   function precharger(progres) {
     if (progres) avancement = progres;
     const { forme, peau } = choix;
-    const vues = ['face', 'trois_quarts', 'profil', 'profil_g', 'dos', 'dessus'];
+    const vues = ANGLES.map(([vue]) => vue);
     const cle = forme + peau + vues.length;
     if (cle === cleEnCours) return enCours;
     cleEnCours = cle;
@@ -1283,15 +1289,14 @@
     if (!r?.ok) return;
     const avant = toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length;
     catalogue = await r.json();
-    if (toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length !== avant) { await Ecrans.lister(); precharger(); }
+    if (avant && toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length !== avant) { await Ecrans.lister(); precharger(); }
   }
   setInterval(lireCatalogue, 15000);
 
   // pas d'attente : la page s'ouvre tout de suite et tout se charge derrière, ce qu'on voit d'abord.
   // Une photo ne s'affiche qu'une fois prête, dans sa meilleure qualité : rien ne devient net sous les yeux.
   (async () => {
-    await Ecrans.liste;
-    await lireCatalogue();
+    await Promise.all([Ecrans.liste, lireCatalogue()]);
     await precharger();  // vues proches ; les autres arrivent à la demande
   })().catch(() => {});
 
@@ -1480,7 +1485,25 @@
       jaillis(etoile, { combien:18 }, 300);
     }, Math.round(pos) === PERSO && !moment ? 0 : 500);
   }
-  document.getElementById('valider').onclick = () => {
+  const versPlace = new URLSearchParams(location.search).has('place');
+  const valider = document.getElementById('valider');
+  if (versPlace) valider.textContent = 'ajouter +';
+  valider.onclick = async () => {
+    if (!mien) {
+      valider.disabled = true;
+      try {
+        const id = await Habitants.ajouter({...choix});
+        if (versPlace) {
+          localStorage.setItem('badge_perso','1');
+          localStorage.setItem('place-filtre','1');
+          location.href = 'place.html#' + id;
+          return;
+        }
+      } catch {
+        memo('Impossible de sauvegarder dans la place. Vérifie le stockage du navigateur.');
+        if (versPlace) return;
+      } finally { valider.disabled = false; }
+    }
     persoFait = true;
     localStorage.setItem('badge_perso', '1');
     if (!mien) return aller(PERSO + 1, true);

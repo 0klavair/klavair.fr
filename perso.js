@@ -2,7 +2,7 @@
 // Le corps du badge reste limité aux matières réellement fabriquées.
 'use strict';
 const Perso = (() => {
-  const DEFAUT = { couleur:'#f6c31c', iris:'#1b1b1d', oeil:'origine', larg:100, haut:100, ecart:100 };
+  const DEFAUT = { couleur:'#f6c31c', iris:'#1b1b1d', oeil:'origine', larg:100, haut:100, ecart:100, bouche:0, bouche_larg:100, bouche_ecart:100 };
   const NOMS = { origine:'d\'origine', capsule:'capsule', arrondi:'arrondi', carre:'carré', haut:'haut', rond:'rond' };
   const VISAGES_RAPIDES = ['#f6c31c', '#48c2f6', '#ff7eb3', '#5ce08a', '#f4f2ea', '#111114'];
 
@@ -70,7 +70,14 @@ const Perso = (() => {
     }
     zone.append(formes);
 
-    const curseurs = [['larg', 'largeur', 50, 200], ['haut', 'hauteur', 50, 200], ['ecart', 'écartement', 50, 150]].map(([cle, nom, min, max]) => {
+    const bouche = document.createElement('label');
+    bouche.innerHTML = '<span>bouche</span><select aria-label="forme de la bouche"></select>';
+    ['selon l’animation', 'sourire', 'grand sourire', 'ouverte', 'petit o', 'triste', 'plate', 'parle', 'vague'].forEach((nom, i) => bouche.children[1].appendChild(Object.assign(document.createElement('option'), { value:i, textContent:nom })));
+    bouche.children[1].onchange = () => { choix.bouche = +bouche.children[1].value; change(); };
+    zone.append(bouche);
+
+    const curseurs = [['larg', 'largeur', 50, 180], ['haut', 'hauteur', 50, 180], ['ecart', 'écartement', 50, 150],
+      ['bouche_larg', 'largeur bouche', 50, 180], ['bouche_ecart', 'distance bouche', 50, 180]].map(([cle, nom, min, max]) => {
       const l = document.createElement('label');
       l.innerHTML = `<span>${nom}</span><input type="range" min="${min}" max="${max}"><output></output>`;
       l.children[1].oninput = e => { choix[cle] = +e.target.value; l.children[2].textContent = choix[cle]; change(); };
@@ -164,6 +171,7 @@ const Perso = (() => {
     lumiere.oninput = () => { v = lumiere.value / 100; peindre(); };
 
     function rafraichir() {
+      bouche.children[1].value = choix.bouche;
       [t, s, v] = depuisHex(choix[cible]);
       lumiere.value = Math.round(v * 100);
       retirer.hidden = !choix.fond;
