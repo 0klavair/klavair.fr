@@ -54,6 +54,10 @@ const Catalogue = (() => {
   async function charger(url) {
     if (!adresse(url, FICHIER)) throw new Error('adresse');
     if (!globalThis.crypto?.subtle) throw new Error('https');
+    return ouvrir(url);
+  }
+  async function ouvrir(url) {
+    if (!globalThis.crypto?.subtle) throw new Error('https');
     const r = await fetch(url);
     if (!r.ok) throw new Error('introuvable');
     const o = new Uint8Array(await r.arrayBuffer());
@@ -62,7 +66,7 @@ const Catalogue = (() => {
   }
   // le fichier est-il bien celui qui a été relu, et dit-il la même chose que la fiche ? rend les octets ou lève la raison
   async function telecharger(f) {
-    const o = await charger(f.fichier);
+    const o = /^applis\/[a-z0-9._-]+\.fapp$/.test(f.fichier) ? await ouvrir(f.fichier) : await charger(f.fichier);
     if (await empreinte(o) !== f.sha256) throw new Error('empreinte');
     const d = ficheDedans(o);
     if (!d || d.id !== f.id || d.version !== f.version || !memes(d.permissions, f.permissions)) throw new Error('fiche');

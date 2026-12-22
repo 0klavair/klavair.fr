@@ -32,7 +32,6 @@
   .appli:hover .vue::before, .appli:focus-within .vue::before{animation:film 2.4s steps(1) infinite;}
   @keyframes film{0%{background-position:0% 0%} 12%{background-position:60% 0%} 25%{background-position:0% 33.3%} 37%{background-position:60% 33.3%}
     50%{background-position:0% 66.6%} 62%{background-position:60% 66.6%} 75%{background-position:0% 100%} 87%{background-position:60% 100%}}
-  .appli .vue svg{width:34%; fill:none; stroke:#f4f2ea; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
   .appli b{font-size:17px;} .appli span{font-size:13px; color:#6b6b66; line-height:1.3;}
   .appli .action{margin-top:auto; display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap;}
   .appli .action button{background:#0d0d0d; color:#fff; padding:10px 16px; font-size:14px; min-height:40px;}
@@ -68,7 +67,7 @@
 </header>
 <div class="page">
   <h1>applications.</h1>
-  <p class="chapeau">tout ce qu'il sait déjà faire, et ce que tu peux lui ajouter. branche ton badge pour installer.</p>
+  <p class="chapeau">tout ce qu'il sait déjà faire, et ce qu'on peut lui ajouter.</p>
   <nav id="rayons" aria-label="familles"></nav>
   <div id="contenu"></div>
 </div>
@@ -78,11 +77,7 @@
 <script src="catalogue.js"></script>
 <script>
   'use strict';
-  const ICONES = {
-    balle:'<circle cx="12" cy="12" r="9"/><path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0"/>',
-    capteurs:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-  };
-  // dans le logiciel : filmé dans le simulateur (img/firmware) ; à installer : les exemples du SDK (sim_pc/sdk)
+  // dans le logiciel : filmé dans le simulateur (img/firmware) ; à installer : les exemples du kit (badge3/sdk/exemples), copiés dans applis/
   const APPLIS = [
     ['spinner', 'hand spinner', 'fais tourner du doigt', 'anti-stress'], ['bulles', 'bulles', 'éclate les bulles', 'anti-stress'],
     ['sable', 'sable', 'dessine, le sable tombe', 'anti-stress'], ['kaleido', 'kaléidoscope', 'dessine sur le disque', 'anti-stress'],
@@ -95,9 +90,12 @@
     ['rencontres', 'rencontres', 'il repère les autres badges', 'outils'], ['lampe', 'lampe', 'l\'écran en lumière', 'outils'],
     ['niveau', 'niveau', 'à bulle, avec son capteur', 'outils'], ['ia', 'assistant IA', 'appuie et parle (bientôt)', 'outils'],
   ].map(([id, nom, detail, rayon]) => ({ id, nom, detail, rayon, inclus:true }));
+  // fiche et empreinte écrites ici : le fichier doit dire la même chose, comme pour le catalogue
   APPLIS.push(
-    { id:'exemple_balle', nom:'balle', detail:'exemple du kit de développement', rayon:'à installer', ico:'balle' },
-    { id:'exemple_capteurs', nom:'capteurs', detail:'exemple du kit : accéléromètre en direct', rayon:'à installer', ico:'capteurs' },
+    { id:'badge.balle', nom:'balle bis', detail:'exemple du kit : penche le badge, mange les points', rayon:'à installer', version:1, permissions:['mouvement'],
+      fichier:'applis/badge.balle.fapp', sha256:'d16cd826136df11c860a7af9edfbe5c2de5255221719adf68af0426215912198' },
+    { id:'badge.accueil', nom:'accueil simple', detail:'exemple du kit : l\'heure en grand à l\'accueil', rayon:'à installer', version:1, permissions:['accueil'],
+      fichier:'applis/badge.accueil.fapp', sha256:'567e24fa94bd16f6f4e00962a06824747bc7533b7832351e18c1c6e80648eaee' },
   );
   const AUTRES = ['balle rebond', 'pendule', 'ondes', 'vol de luciole', 'esquive', 'raquettes', 'labyrinthe', 'alunissage', 'météores',
     'suite de nombres', 'paires', 'lumières', 'taquin', 'sommes', 'picross', 'bâton par bâton', 'reversi', 'quatre en ligne',
@@ -120,49 +118,30 @@
     const d = document.createElement('article');
     d.className = 'appli';
     d.style.setProperty('--c', ['#ffd23f', '#ff7a59', '#ff5c8a', '#c77dff', '#8b7bff', '#4ea8ff', '#35c9e0', '#2fd3a6', '#6fd36b'][APPLIS.indexOf(a) % 9]);
-    const vue = a.inclus ? `<div class="vue" style="--film:url(img/firmware/${a.id}.webp)" role="img" aria-label="${a.nom}, sur l'écran du badge"></div>`
-      : `<div class="vue" role="img" aria-label=""><svg viewBox="0 0 24 24">${ICONES[a.ico]}</svg></div>`;
-    d.innerHTML = `${vue}<b>${a.nom}</b><span>${a.detail}</span><div class="action"></div>`;
-    const action = d.querySelector('.action');
-    if (a.inclus) action.innerHTML = '<span class="etiquette ok">déjà dans le badge</span>';
-    else {
-      const installee = lien.info?.applis?.includes(a.id);
-      if (installee) action.innerHTML = '<span class="etiquette ok">installée</span>';
-      const b = Object.assign(document.createElement('button'), { type:'button', textContent:installee ? 'retirer' : 'installer' });
-      if (installee) b.className = 'retirer';
-      b.disabled = !lien.branche || !lien.info;
-      b.onclick = async () => {
-        b.disabled = true;
-        b.textContent = installee ? 'retrait…' : 'envoi…';
-        const r = await BadgeUSB.demander({ op:installee ? 'retirer' : 'installer', id:a.id });
-        dire(r?.ok ? (installee ? `${a.nom} retirée du badge.` : `${a.nom} est sur ton badge.`)
-          : r?.err === 'op' ? 'son logiciel ne sait pas encore installer. bientôt.' : 'le badge n\'a pas répondu. reste branché et réessaie.');
-        lien = BadgeUSB.etat();
-        afficher();
-      };
-      action.appendChild(b);
-      if (b.disabled) action.insertAdjacentHTML('beforeend', `<span class="raison">${!lien.branche ? 'branche ton badge pour installer' : 'son logiciel ne sait pas encore installer'}</span>`);
-    }
+    if (!a.inclus) return carteFichier(a, APPLIS.indexOf(a), a.detail);
+    d.innerHTML = `<div class="vue" style="--film:url(img/firmware/${a.id}.webp)" role="img" aria-label="${a.nom}, sur l'écran du badge"></div><b>${a.nom}</b><span>${a.detail}</span><div class="action"><span class="etiquette ok">déjà dans le badge</span></div>`;
     return d;
   }
 
   // ---- partagées par d'autres : tout vient d'inconnus, donc textContent seulement ----
   const el = (balise, a, ...enfants) => { const e = Object.assign(document.createElement(balise), a); e.append(...enfants); return e; };
-  function carteCommune(f, k) {
+  // une application qui est un fichier : exemple du site (detail seul) ou appli partagée par quelqu'un (auteur, code)
+  function carteFichier(f, k, detail) {
     const vue = el('div', { className:'vue' }, el('strong', { textContent:f.nom.trim()[0].toUpperCase() }));
     vue.setAttribute('aria-hidden', 'true');
     const action = el('div', { className:'action' });
+    const commune = !!f.auteur;
     const bouton = (textContent, onclick, className = '') => el('button', { type:'button', textContent, className, onclick });
     if (f.fichier && lien.branche && lien.info?.fapp) {   // ce badge sait recevoir un fichier
       const la = ajoutees.find(a => a.id === f.id);
       if (!la || la.version < f.version) action.append(bouton(la ? 'mettre à jour' : 'installer', e => installer(f, e.target)));
       else action.append(el('span', { className:'etiquette ok', textContent:'sur ton badge' }));
       if (la) action.append(bouton('retirer', () => retirer(f), 'clair'));
-    }
+    } else if (!commune) action.append(el('span', { className:'etiquette', textContent:lien.branche && lien.info ? 'installation : bientôt' : 'branche ton badge' }));
     if (f.fichier) action.append(bouton('télécharger', e => enregistrer(f, e.target), 'clair'));
-    action.append(el('a', { href:f.source, textContent:'le code', className:'clair', target:'_blank', rel:'noopener noreferrer' }));
-    const carte_ = el('article', { className:'appli' }, vue, el('b', { textContent:f.nom }), el('span', { textContent:f.detail }),
-      el('span', { textContent:`par ${f.auteur}` }), el('span', { textContent:f.permissions.length ? 'demande : ' + f.permissions.join(', ') : 'ne demande rien' }), action);
+    if (commune) action.append(el('a', { href:f.source, textContent:'le code', className:'clair', target:'_blank', rel:'noopener noreferrer' }));
+    const carte_ = el('article', { className:'appli' }, vue, el('b', { textContent:f.nom }), el('span', { textContent:detail }),
+      ...(commune ? [el('span', { textContent:`par ${f.auteur}` })] : []), el('span', { textContent:f.permissions.length ? 'demande : ' + f.permissions.join(', ') : 'ne demande rien' }), action);
     carte_.style.setProperty('--c', ['#ffd23f', '#ff5c8a', '#4ea8ff', '#2fd3a6'][k % 4]);
     return carte_;
   }
@@ -173,7 +152,7 @@
     else if (communes === false) zone.append(el('p', { className:'vide' }, 'le catalogue ne répond pas. ', el('a', { href:Catalogue.page, textContent:'le voir sur GitHub' }), '.'));
     else if (!communes.length) zone.append(el('p', { className:'vide', textContent:'aucune pour l\'instant. la première peut être la tienne.' }));
     else {
-      zone.append(el('div', { className:'grille' }, ...communes.map(carteCommune)));
+      zone.append(el('div', { className:'grille' }, ...communes.map((f, k) => carteFichier(f, k, f.detail))));
       zone.append(el('p', { className:'raison', textContent:(lien.info?.fapp ? '' : 'les envoyer sur le badge depuis cette page : bientôt. ') + 'une application non signée t\'avertit à sa première ouverture.' }));
     }
   }
@@ -235,7 +214,7 @@
     for (const g of groupes) {
       if (g === 'partagées') { partagees(zone); continue; }
       const titres = { 'anti-stress':['anti-stress', 'à toucher sans réfléchir.'], jeux:['jeux', 'des parties courtes, au doigt.'],
-        outils:['outils', 'ce qui sert tous les jours.'], 'à installer':['à installer', 'les premières applis du kit de développement. d\'autres arriveront avec la boutique.'] };
+        outils:['outils', 'ce qui sert tous les jours.'], 'à installer':['à installer', 'deux exemples faits avec le kit. celles des autres sont dans « partagées ».'] };
       zone.insertAdjacentHTML('beforeend', `<h2>${titres[g][0]}</h2><p>${titres[g][1]}</p>`);
       const grille = document.createElement('div');
       grille.className = 'grille';

@@ -74,7 +74,6 @@ const BadgeUSB = (() => {
       e.rencontres = e.rencontres.filter(r => r.id !== m.id);
     } else if (m.op === 'debloquer') e.bloques = e.bloques.filter(b => b.id !== m.id);
     else if (m.op === 'visage') { e.visage = m.visage; e.premiere = false; }
-    else if (m.op === 'installer') e.applis = [...new Set([...e.applis, m.id])];
     else if (m.op === 'retirer') { e.applis = e.applis.filter(id => id !== m.id); e.ajoutees = e.ajoutees.filter(a => a.id !== m.id); }
     else return { ok:false, err:'op' };
     ecrireTest(t);
