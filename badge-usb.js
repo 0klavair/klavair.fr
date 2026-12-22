@@ -98,12 +98,14 @@ const BadgeUSB = (() => {
       return lireTest().branche ? repondreTest(message) : null;
     }
     if (!port) return null;
-    await ecrire(message);
-    return new Promise(ok => {
+    // on s'inscrit avant d'écrire : une réponse très rapide arriverait sinon avant qu'on l'attende
+    const reponse = new Promise(ok => {
       const rep = m => { clearTimeout(t); ok(m); };
       const t = setTimeout(() => { attentes = attentes.filter(a => a !== rep); ok(null); }, delai);
       attentes.push(rep);
     });
+    ecrire(message).catch(() => {});
+    return reponse;
   }
 
   async function ouvrir(p) {
@@ -118,6 +120,8 @@ const BadgeUSB = (() => {
     branche = true;
     lire();
     info = await demander({ op:'hello' });
+    // le badge n'a pas d'horloge à lui : on lui donne l'heure du lieu à chaque branchement (pour dater les rencontres)
+    if (info?.ok) await demander({ op:'heure', t:new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ') });
     signaler();
   }
 

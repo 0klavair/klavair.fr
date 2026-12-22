@@ -34,15 +34,12 @@
     const d = typeof le === 'string' ? new Date(le.replace(' ', 'T')) : null;
     return d && !isNaN(d) ? d.toLocaleString('fr-FR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) : 'date inconnue';
   };
-  // l'heure du lieu, à donner au badge à chaque branchement
-  const maintenant = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ');
   let tour = 0;
 
   async function lire() {
     const moi = ++tour, e = BadgeUSB.etat();
     $('pied').replaceChildren(); $('bloques').replaceChildren();
     if (!(e.branche && e.info)) return $('liste').replaceChildren(vide('branche ton badge pour voir qui il a croisé.'));
-    await BadgeUSB.demander({ op:'heure', t:maintenant() });
     const tout = [];
     for (let apres = 0, n = 0; n < 40; n++) {   // 200 rencontres au plus, 8 par réponse
       const r = await BadgeUSB.demander({ op:'rencontres', apres }, 4000);

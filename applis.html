@@ -134,7 +134,8 @@
         b.disabled = true;
         b.textContent = installee ? 'retrait…' : 'envoi…';
         const r = await BadgeUSB.demander({ op:installee ? 'retirer' : 'installer', id:a.id });
-        dire(r?.ok ? (installee ? `${a.nom} retirée du badge.` : `${a.nom} est sur ton badge.`) : 'le badge n\'a pas répondu. reste branché et réessaie.');
+        dire(r?.ok ? (installee ? `${a.nom} retirée du badge.` : `${a.nom} est sur ton badge.`)
+          : r?.err === 'op' ? 'son logiciel ne sait pas encore installer. bientôt.' : 'le badge n\'a pas répondu. reste branché et réessaie.');
         lien = BadgeUSB.etat();
         afficher();
       };
