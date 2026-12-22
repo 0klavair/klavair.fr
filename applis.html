@@ -40,6 +40,7 @@
   .appli .action a{font-weight:700; font-size:14px; color:#fff; background:#0d0d0d; padding:10px 14px; min-height:40px; display:inline-flex; align-items:center; text-decoration:none;}
   .appli .action a.clair{color:#0d0d0d; background:#e4e4e1;}
   .appli .vue strong{color:#f4f2ea; font-weight:900; font-size:44px;}
+  .appli .action button.clair{background:#e4e4e1; color:#0d0d0d;}
   .publier{display:inline-flex; align-items:center; gap:8px; font-weight:700; color:#0d0d0d; border:2px solid #0d0d0d; padding:11px 16px; text-decoration:none; margin:0 0 6px;}
   .vide{border:1.5px dashed #9a9a94; padding:22px 16px; text-align:center; color:#55554f; line-height:1.5; margin:0 0 14px;}
   .vide a{color:#0d0d0d; font-weight:700;}
@@ -151,8 +152,15 @@
     const vue = el('div', { className:'vue' }, el('strong', { textContent:f.nom.trim()[0].toUpperCase() }));
     vue.setAttribute('aria-hidden', 'true');
     const action = el('div', { className:'action' });
-    if (f.fichier) action.append(el('a', { href:f.fichier, textContent:'télécharger', rel:'noopener noreferrer' }));
-    action.append(el('a', { href:f.source, textContent:'le code', className:f.fichier ? 'clair' : '', target:'_blank', rel:'noopener noreferrer' }));
+    const bouton = (textContent, onclick, className = '') => el('button', { type:'button', textContent, className, onclick });
+    if (f.fichier && lien.branche && lien.info?.fapp) {   // ce badge sait recevoir un fichier
+      const la = ajoutees.find(a => a.id === f.id);
+      if (!la || la.version < f.version) action.append(bouton(la ? 'mettre à jour' : 'installer', e => installer(f, e.target)));
+      else action.append(el('span', { className:'etiquette ok', textContent:'sur ton badge' }));
+      if (la) action.append(bouton('retirer', () => retirer(f), 'clair'));
+    }
+    if (f.fichier) action.append(bouton('télécharger', e => enregistrer(f, e.target), 'clair'));
+    action.append(el('a', { href:f.source, textContent:'le code', className:'clair', target:'_blank', rel:'noopener noreferrer' }));
     const carte_ = el('article', { className:'appli' }, vue, el('b', { textContent:f.nom }), el('span', { textContent:f.detail }),
       el('span', { textContent:`par ${f.auteur}` }), el('span', { textContent:f.permissions.length ? 'demande : ' + f.permissions.join(', ') : 'ne demande rien' }), action);
     carte_.style.setProperty('--c', ['#ffd23f', '#ff5c8a', '#4ea8ff', '#2fd3a6'][k % 4]);
@@ -166,8 +174,57 @@
     else if (!communes.length) zone.append(el('p', { className:'vide', textContent:'aucune pour l\'instant. la première peut être la tienne.' }));
     else {
       zone.append(el('div', { className:'grille' }, ...communes.map(carteCommune)));
-      zone.append(el('p', { className:'raison', textContent:'les envoyer sur le badge depuis cette page : bientôt. une application non signée t\'avertit à sa première ouverture.' }));
+      zone.append(el('p', { className:'raison', textContent:(lien.info?.fapp ? '' : 'les envoyer sur le badge depuis cette page : bientôt. ') + 'une application non signée t\'avertit à sa première ouverture.' }));
     }
+  }
+
+  // ---- envoi au badge (badge3/contrat/echange.md, « Installer une application ») ----
+  let ajoutees = [], envoi = false;
+  async function lireAjoutees() {
+    const r = lien.branche && lien.info?.fapp ? await BadgeUSB.demander({ op:'applis' }) : null;
+    ajoutees = r?.ok && Array.isArray(r.liste) ? r.liste : [];
+  }
+  async function enregistrer(f, b) {
+    b.disabled = true;
+    try {
+      const url = URL.createObjectURL(new Blob([await Catalogue.telecharger(f)], { type:'application/wasm' }));
+      el('a', { href:url, download:f.id + '.fapp' }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { dire(Catalogue.raison(e)); }
+    b.disabled = false;
+  }
+  const ERREURS = { version:'une version plus récente est déjà là : retire-la d\'abord.', taille:'le badge a reçu un fichier incomplet.', place:'plus de place sur le badge.',
+    empreinte:'le fichier est arrivé abîmé. réessaie.', format:'le badge refuse ce fichier.', surcouche:'mets d\'abord ton badge à jour.', interdit:'le badge refuse ce qu\'elle appelle.', memoire:'elle demande trop de mémoire.' };
+  async function installer(f, b) {
+    if (envoi) return dire('un envoi est déjà en cours.');
+    envoi = true; b.disabled = true; b.textContent = 'envoi…';
+    let fin = null;
+    try {
+      const o = await Catalogue.telecharger(f);
+      if (o.length > lien.info.fapp) throw new Error('trop');
+      let r = await BadgeUSB.demander({ op:'installer', id:f.id, version:f.version, taille:o.length, sha256:f.sha256 }, 4000);
+      const pas = Math.min(600, r?.morceau || 600);
+      for (let debut = 0, essais = 0; r?.ok && debut < o.length;) {
+        const m = await BadgeUSB.demander({ op:'installer', debut, b64:btoa(String.fromCharCode(...o.subarray(debut, debut + pas))) }, 4000);
+        if (m?.ok) debut = m.recu;
+        else if (m?.err === 'debut' && ++essais < 3) debut = m.recu;
+        else r = m;
+        b.textContent = `envoi ${Math.round(100 * Math.min(debut, o.length) / o.length)} %`;
+      }
+      if (r?.ok) fin = await BadgeUSB.demander({ op:'installer', fin:true }, 8000);
+      else fin = r;
+      if (!fin?.ok) await BadgeUSB.demander({ op:'installer', annule:true });
+      dire(fin?.ok ? `${f.nom} est sur ton badge. il te demandera les autorisations.` : ERREURS[fin?.err] ?? 'le badge n\'a pas répondu. reste branché et réessaie.');
+    } catch (e) { dire(e.message === 'trop' ? 'trop grosse pour ce badge.' : Catalogue.raison(e)); }
+    envoi = false;
+    await lireAjoutees();
+    afficher();
+  }
+  async function retirer(f) {
+    const r = await BadgeUSB.demander({ op:'retirer', id:f.id });
+    dire(r?.ok ? `${f.nom} retirée du badge.` : 'le badge n\'a pas répondu. reste branché et réessaie.');
+    await lireAjoutees();
+    afficher();
   }
 
   function afficher() {
@@ -193,6 +250,7 @@
     $('lien').classList.toggle('vu', e.branche);
     $('lien').querySelector('span').textContent = e.branche ? (e.test ? 'badge simulé branché' : 'badge branché') : 'aucun badge branché';
     afficher();
+    if (!envoi) lireAjoutees().then(afficher);
   });
   document.body.append(BadgeUSB.panneauTest());
   Catalogue.lire().then(f => communes = f, () => communes = false).then(afficher);

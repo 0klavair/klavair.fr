@@ -5,7 +5,8 @@
 //   {"op":"visage","visage":{...}}      -> {"ok":true}
 //   {"op":"installer","id":"..."}        -> {"ok":true}      {"op":"retirer","id":"..."} -> {"ok":true}
 // Page perso et rencontres : contrat commun avec le logiciel du badge, badge3/contrat/echange.md.
-//   fiche, rencontres, oublier, bloquer, heure, vu, bloques, debloquer.
+//   fiche, rencontres, oublier, bloquer, heure, vu, bloques, debloquer. Proposé, pas encore sur le badge : installer un
+//   fichier par morceaux (hello porte alors « fapp » : la taille maximale), applis, retirer.
 // Le logiciel du badge ne répond pas encore à ces messages : seul le mode test les joue en entier.
 'use strict';
 const BadgeUSB = (() => {
@@ -29,13 +30,41 @@ const BadgeUSB = (() => {
   function repondreTest(m) {
     const t = lireTest(), e = t.etat;
     e.fiche ??= { ...FICHE_VIDE }; e.rencontres ??= exemples(); e.bloques ??= [];
-    if (m.op === 'hello') return { ok:true, nom:'badge', version:'0.3 (simulé)', serie:e.serie, premiere:e.premiere, visage:e.visage, applis:e.applis, contrat:4, fiche:e.fiche, rencontres:e.rencontres.filter(r => r.nouveau).length };
+    if (m.op === 'hello') return { ok:true, nom:'badge', version:'0.3 (simulé)', serie:e.serie, premiere:e.premiere, visage:e.visage, applis:e.applis, contrat:4, fapp:65536, fiche:e.fiche, rencontres:e.rencontres.filter(r => r.nouveau).length };
     if (m.op === 'rencontres') {   // 8 par réponse, comme le badge
       const de = m.apres || 0;
       return { ok:true, liste:e.rencontres.slice(de, de + 8), suite:de + 8 < e.rencontres.length ? de + 8 : 0 };
     }
     if (m.op === 'bloques') return { ok:true, liste:e.bloques };
     if (m.op === 'heure') return { ok:true };
+    e.ajoutees ??= [];
+    if (m.op === 'applis') return { ok:true, liste:e.ajoutees };
+    if (m.op === 'installer' && (m.taille || m.fin || m.annule || m.b64)) {   // un fichier ; sans ça, une appli d'exemple par son id
+      if (m.annule) { delete e.recoit; ecrireTest(t); return { ok:true }; }
+      if (m.taille) {   // annonce
+        if (m.taille > 65536) return { ok:false, err:'taille' };
+        if (e.ajoutees.some(a => a.id === m.id && a.version > m.version)) return { ok:false, err:'version' };
+        e.recoit = { id:m.id, version:m.version, taille:m.taille, b64:'', recu:0 };
+        ecrireTest(t); return { ok:true, morceau:600 };
+      }
+      const r = e.recoit;
+      if (!r) return { ok:false, err:'debut', recu:0 };
+      if (m.b64) {
+        if (m.debut !== r.recu) return { ok:false, err:'debut', recu:r.recu };
+        const octets = atob(m.b64);
+        r.b64 = btoa(atob(r.b64) + octets); r.recu += octets.length;
+        ecrireTest(t); return { ok:true, recu:r.recu };
+      }
+      // fin : le vrai badge recalcule aussi l'empreinte ; le faux se contente de la taille et de la fiche
+      if (r.recu !== r.taille) return { ok:false, err:'taille' };
+      const d = typeof Catalogue === 'undefined' ? null : Catalogue.ficheDedans(Uint8Array.from(atob(r.b64), c => c.charCodeAt(0)));
+      if (!d) return { ok:false, err:'format' };
+      const remplace = e.ajoutees.some(a => a.id === r.id);
+      e.ajoutees = [...e.ajoutees.filter(a => a.id !== r.id), { id:r.id, nom:d.nom, version:r.version, taille:r.taille, permissions:d.permissions, signee:false }];
+      delete e.recoit;
+      ecrireTest(t);
+      return { ok:true, id:r.id, nom:d.nom, version:r.version, permissions:d.permissions, signee:false, remplace };
+    }
     if (m.op === 'fiche') e.fiche = m.fiche;
     else if (m.op === 'vu') for (const r of e.rencontres) r.nouveau = false;
     else if (m.op === 'oublier') e.rencontres = m.tout ? [] : e.rencontres.filter(r => r.id !== m.id);
@@ -46,7 +75,7 @@ const BadgeUSB = (() => {
     } else if (m.op === 'debloquer') e.bloques = e.bloques.filter(b => b.id !== m.id);
     else if (m.op === 'visage') { e.visage = m.visage; e.premiere = false; }
     else if (m.op === 'installer') e.applis = [...new Set([...e.applis, m.id])];
-    else if (m.op === 'retirer') e.applis = e.applis.filter(id => id !== m.id);
+    else if (m.op === 'retirer') { e.applis = e.applis.filter(id => id !== m.id); e.ajoutees = e.ajoutees.filter(a => a.id !== m.id); }
     else return { ok:false, err:'op' };
     ecrireTest(t);
     return { ok:true };

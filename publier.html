@@ -33,7 +33,7 @@
       <label>rayon<select name="rayon"></select><span class="erreur"></span></label>
       <fieldset id="permissions"><legend>elle a besoin de</legend></fieldset>
       <label>le code, sur GitHub<input type="text" name="source" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://github.com/toi/ton-appli"><span class="erreur"></span></label>
-      <label>le fichier .fapp <small>facultatif, sur GitHub</small><input type="text" name="fichier" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://github.com/toi/ton-appli/raw/main/appli.fapp"><span class="erreur"></span></label>
+      <label>le fichier .fapp <small>facultatif. sur GitHub, ouvre-le, appuie sur « y », puis copie l'adresse</small><input type="text" name="fichier" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://github.com/toi/ton-appli/blob/…/appli.fapp"><span class="erreur"></span><small id="lu" role="status"></small></label>
       <label>version<input type="text" name="version" inputmode="numeric" value="1"><span class="erreur"></span></label>
       <button type="submit">proposer sur GitHub</button>
       <p id="message" role="status"></p>
@@ -52,18 +52,46 @@
 <script>
   'use strict';
   const forme = document.getElementById('forme'), $ = id => document.getElementById(id), champ = n => forme.elements[n];
-  const NOMS_P = { fichiers:'mes fichiers', micro:'le micro', mouvement:'le mouvement', proches:'les badges proches', pile:'la pile', wifi:'le wi-fi' };
+  const NOMS_P = { accueil:'être l\'écran d\'accueil', micro:'le micro', mouvement:'le mouvement', pile:'la pile', proches:'les badges proches', reglages:'changer les réglages', wifi:'le wi-fi' };
   const el = (balise, a, ...enfants) => { const e = Object.assign(document.createElement(balise), a); e.append(...enfants); return e; };
   for (const r of Catalogue.RAYONS) champ('rayon').append(new Option(r, r));
   for (const p of Catalogue.PERMISSIONS) $('permissions').append(el('label', {}, el('input', { type:'checkbox', value:p }), NOMS_P[p]));
   $('depot').href = Catalogue.page + '/tree/main/applis';
+
+  // l'adresse d'une page GitHub (…/blob/<commit>/…) devient celle du fichier lui-même
+  const brute = u => u.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/([0-9a-f]{40})\//, 'https://raw.githubusercontent.com/$1/$2/$3/');
+  // le fichier est lu tout de suite : empreinte calculée, et ce qu'il dit de lui remplit la fiche
+  let lu = {};
+  async function lireFichier() {
+    const url = brute(champ('fichier').value.trim());
+    if (lu.url === url) return;
+    lu = { url };
+    $('lu').textContent = '';
+    if (!/\/[0-9a-f]{40}\/.+\.fapp$/.test(url)) return montrer(false);
+    $('lu').textContent = 'je lis le fichier…';
+    try {
+      const o = await Catalogue.charger(url), d = Catalogue.ficheDedans(o), sha256 = await Catalogue.empreinte(o);
+      if (lu.url !== url) return;
+      if (!d) throw new Error('fiche');
+      lu.sha256 = sha256;
+      if (typeof d.id === 'string') { champ('id').value = d.id; idTouche = true; }
+      if (Number.isInteger(d.version)) champ('version').value = d.version;
+      if (!champ('nom').value && typeof d.nom === 'string') champ('nom').value = d.nom;
+      if (Array.isArray(d.permissions)) for (const i of $('permissions').querySelectorAll('input')) i.checked = d.permissions.includes(i.value) || ['mouvement', 'pile'].includes(i.value) && i.checked;
+      $('lu').textContent = `lu : ${o.length} octets. identifiant, version et autorisations repris du fichier.`;
+    } catch (e) {
+      if (lu.url !== url) return;
+      $('lu').textContent = e.message === 'fiche' ? 'ce fichier n\'a pas sa fiche (section « badge »).' : Catalogue.raison(e);
+    }
+    montrer(false);
+  }
 
   const simple = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let idTouche = false;
   const fiche = () => {
     const f = { id:champ('id').value.trim(), nom:champ('nom').value.trim(), detail:champ('detail').value.trim(), auteur:champ('auteur').value.trim().replace(/^@/, ''),
       rayon:champ('rayon').value, permissions:[...$('permissions').querySelectorAll('input:checked')].map(i => i.value), source:champ('source').value.trim() };
-    if (champ('fichier').value.trim()) f.fichier = champ('fichier').value.trim();
+    if (champ('fichier').value.trim()) { f.fichier = brute(champ('fichier').value.trim()); if (lu.url === f.fichier && lu.sha256) f.sha256 = lu.sha256; }
     f.version = /^\d+$/.test(champ('version').value.trim()) ? Number(champ('version').value.trim()) : 0;
     return f;
   };
@@ -90,6 +118,7 @@
     if (e.target.name === 'id') idTouche = !!e.target.value;
     $('message').textContent = '';
     montrer(false);
+    if (e.target.name === 'fichier') lireFichier();
     localStorage.setItem('badge_publier', JSON.stringify({ idTouche, permissions:fiche().permissions,
       champs:Object.fromEntries([...forme.querySelectorAll('input[name], select')].map(i => [i.name, i.value])) }));
   });
@@ -112,6 +141,7 @@
     setTimeout(() => $('copier').textContent = 'copier la fiche', 1800);
   };
   montrer(false);
+  if (champ('fichier').value) lireFichier();
 </script>
 </body>
 </html>
