@@ -185,6 +185,22 @@ const Gestes = (() => {
     return { ...REPOS, ...PASSAGES[i](Math.sin(Math.PI * f), f, innerWidth, innerHeight) };
   }
 
+  // rien ne passe sur le texte : la correction qui le garde dans la place z (pixels). cx, cy = son centre au repos,
+  // h = sa hauteur, g = son geste (et tout ce qui l'écarte de sa place)
+  function borner(g, cx, cy, h, z) {
+    // trop grand pour la place (une vedette, un bond qui l'étire) : il rapetisse, sans descendre sous 60 %
+    const t = 4, sin = d => Math.abs(Math.sin((d % 360) * Math.PI / 180)), penche = sin(g.r) * .2 + sin(g.p) * .6;
+    const s = Math.min(g.s, Math.max(.6, Math.min((z.d - z.g + 2 * t) / (h * .84 * g.sx), (z.bas - z.haut + 2 * t) / (h * (g.sy + penche)))));
+    const demiL = h * s * g.sx * .42, demiH = h * s * (g.sy + penche) * .5;
+    const dans = (v, mini, maxi) => mini > maxi ? (mini + maxi) / 2 : Math.max(mini, Math.min(maxi, v));
+    const x = dans(cx + g.x, z.g + demiL - t, z.d - demiL + t) - cx, y = dans(cy + g.y, z.haut + demiH - t, z.bas - demiH + t) - cy;
+    // le balancier : l'anneau tient, c'est le bas qui part sur le côté
+    const cote = (g.p > 0 ? cx + x - z.g : z.d - cx - x) + t - demiL;
+    const maxi = Math.max(6, Math.asin(Math.max(0, Math.min(1, cote / (h * .75)))) * 180 / Math.PI);
+    return { ...g, s, x, y, p:Math.max(-maxi, Math.min(maxi, g.p)) };
+  }
+  const sort = nom => !!REPERTOIRE[nom]?.dehors;   // ce geste le fait quitter l'écran
+
   const ajouter = (u, v) => ({ x:u.x + v.x, y:u.y + v.y, r:u.r + v.r, p:u.p + v.p, s:u.s * v.s, sx:u.sx * v.sx, sy:u.sy * v.sy, a:u.a + v.a });
 
   // le bout de transform correspondant : le tour et la taille se font au centre, pas sur l'anneau
@@ -217,7 +233,7 @@ const Gestes = (() => {
     }
   }
 
-  return { avancer, fuir, passage, ajouter, css, trainee, REPOS, NOMS, PAR_SCENE,
+  return { avancer, fuir, passage, ajouter, borner, sort, css, trainee, REPOS, NOMS, PAR_SCENE,
     couper:oui => coupe = oui,
     // pour les essais : faire un geste précis sur un badge, tout de suite
     jouer:(el, nom) => lancer(el, nom, performance.now()) };

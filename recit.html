@@ -1127,6 +1127,8 @@
     const actuel = f < .5 ? de : vers;
 
     const bande = Equipe.n > 1;
+    // la place des badges sur la page posée ; sur toute la largeur, ils peuvent sortir par les côtés sans croiser de texte
+    const place_ = pose && courante >= 0 ? Mise.prevoir(courante) : null, plein = !place_ || place_.d - place_.g > innerWidth * .85;
     let piece_ = null;       // ce que chacun joue en ce moment (troupe.js)
     // le réveil à plusieurs quitte les cases : une scène à eux, et « poids » dit combien on y est (0 à 1)
     let debout = null, poids = 0;
@@ -1170,7 +1172,7 @@
       let geste = Gestes.avancer(el, ms, {
         coupe:reduit || bande,
         permis:pose && !eveille && etat.o > 0 && age > 1.1 && !(n === 0 && (mue || el.fuit || ms < repos)),
-        liste:Gestes.PAR_SCENE[courante],
+        liste:Gestes.PAR_SCENE[courante]?.filter(nom => plein || !Gestes.sort(nom)),
         photos:n === 0 && toursDe(choix.forme, choix.peau).length >= TOUR_COMPLET,
         calme:n > 0 ? [2600, 6500] : [3000, 6000],
       });
@@ -1237,6 +1239,18 @@
       jeu.s += ((role?.s ?? 1) - jeu.s) * suivi;
       poser(el, etat, ici.x + jeu.x / innerWidth * 100, ici.y + jeu.y / innerHeight * 100, ici.h * jeu.s, ici.o);
       if (role?.z) el.style.zIndex = role.z;
+      // posé, il reste dans sa place, geste et figure compris : il ne passe ni sur le texte ni sur les boutons
+      const tenir = !!place_ && !saut && !debout && !el.fuit && !(membre && courante === 0), dehors = Gestes.sort(el.geste?.nom);
+      el.tenu = (el.tenu ?? 0) + ((tenir ? 1 : 0) - (el.tenu ?? 0)) * (1 - Math.exp(-dt * 10));
+      if (el.tenu > .01 && place_ && (n === 0 || membre)) {
+        const h = parseFloat(el.style.height), cx = parseFloat(el.style.left) / 100 * innerWidth, cy = parseFloat(el.style.top) / 100 * innerHeight;
+        const dans = Gestes.borner(geste, cx, cy, h, place_), k = el.tenu;
+        if (dehors) Object.assign(dans, { x:geste.x, p:geste.p, s:geste.s });   // il sort par le côté exprès : on ne borne que sa hauteur
+        // en attente hors de la scène (troupe.js, « entree ») : on ne le montre pas entassé au bord
+        const loin = Math.hypot(dans.x - geste.x, dans.y - geste.y) / h;
+        if (loin > .6) el.style.opacity = ici.o * Math.max(0, 1 - (loin - .6) * 2 * k);
+        geste = { ...geste, x:geste.x + (dans.x - geste.x) * k, y:geste.y + (dans.y - geste.y) * k, p:geste.p + (dans.p - geste.p) * k, s:geste.s + (dans.s - geste.s) * k };
+      }
       if (membre && i === 0 && g < .02) geste = { ...geste, p:geste.p * .5, x:geste.x * .4, y:geste.y * .5 };
       balancer(el, dt, geste);
       // à la première page, rien ne dépasse de sa case
