@@ -42,6 +42,8 @@
 
   @media (max-aspect-ratio:1/1){ main{padding-bottom:58px; gap:14px;} #acheter{width:min(100%,380px);} nav{width:100%; justify-content:space-around; gap:2px;} nav a{width:auto; flex:1; min-width:0; font-size:12px; white-space:nowrap;} }
   @media (max-width:360px){ main{padding-left:8px; padding-right:8px;} nav a{font-size:10.5px;} }
+  /* cinq entrées : sur petit téléphone, les ronds rapetissent et les noms passent sur deux lignes au lieu de se toucher */
+  @media (max-width:420px) and (max-aspect-ratio:1/1){ nav a{white-space:normal; text-align:center; line-height:1.15;} nav i{width:min(56px,92%);} }
   @media (max-height:520px){ #scene{padding-top:10px;} main{gap:8px; padding-top:50px; padding-bottom:10px;} h1{font-size:24px;} nav i{width:46px;} nav a{gap:4px; font-size:12px;} #acheter{padding:10px 24px; font-size:15px;} }
 </style>
 <link rel="stylesheet" href="relief.css">
@@ -60,7 +62,7 @@
   <a id="acheter" href="recit.html#0">découvrir et réserver le mien →</a>
 </main>
 
-<script src="ecrans.js?v=3"></script>
+<script src="ecrans.js?v=8"></script>
 <script src="badge-usb.js"></script>
 <script src="version.js"></script>
 <script>
@@ -70,6 +72,7 @@
     { nom:'ma commande', couleur:'#9b5bff', lien:'commande.html', traits:['m7.5 4.27 9 5.15', 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z', 'm3.3 7 8.7 5 8.7-5', 'M12 22V12'] },
     { nom:'applications', couleur:'#1aa9f0', lien:'applis.html', traits:['M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z', 'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z'] },
     { nom:'ma ville', couleur:'#ff7a1a', lien:'place.html', traits:['M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'] },
+    { nom:'ma page', couleur:'#ff3d8b', lien:'mapage.html', traits:['M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M4 21a8 8 0 0 1 16 0'] },
     { nom:'configurer', couleur:'#12b357', lien:'configurer.html', traits:['M11 7a1 1 0 1 1-2 0a1 1 0 1 1 2 0', 'M5 20a1 1 0 1 1-2 0a1 1 0 1 1 2 0', 'M4.7 19.3 19 5', 'm21 3-3 1 2 2Z', 'M9.26 7.68 5 12l2 5', 'm10 14 5 2 3.5-3.5', 'm18 12 1-1 1 1-1 1Z'] },
   ];
   const calme = matchMedia('(prefers-reduced-motion:reduce)').matches && localStorage.getItem('badge_calme') === '1';

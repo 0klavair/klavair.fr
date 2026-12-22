@@ -1,0 +1,46 @@
+/* TT Interphases Pro TRIAL : licence perso uniquement, acheter la licence avant publication */
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; background:#fff; color:#0d0d0d; font-family:'Interphases',system-ui,sans-serif; font-weight:500;}
+body{padding:0 max(16px,env(safe-area-inset-left)) 90px;}
+button,input{font:inherit;}
+button{font-weight:700; cursor:pointer; border:1.5px solid #0d0d0d; background:#0d0d0d; color:#fff; padding:13px 20px; min-height:46px;}
+button.clair{background:#fff; color:#0d0d0d;}
+button:disabled{opacity:.4; cursor:default;}
+:focus-visible{outline:3px solid #2f6bff; outline-offset:2px;}
+.haut, main{max-width:1040px; margin:0 auto;}
+.haut{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:14px 0;}
+.haut > a{font-weight:700; font-size:14px; color:#0d0d0d; text-decoration:none; background:#f0f0ee; border-radius:100px; padding:10px 16px;}
+.onglets{display:flex;}
+.onglets a{padding:11px 18px; border:1.5px solid #0d0d0d; color:#0d0d0d; font-weight:900; text-decoration:none;}
+.onglets a + a{border-left:0;}
+.onglets a[aria-current="page"]{background:#0d0d0d; color:#fff;}
+h1{font-weight:900; font-size:clamp(40px,7vw,84px); line-height:1; letter-spacing:-.025em; margin:22px 0 10px;}
+.sous{color:#55554f; font-size:clamp(16px,1.6vw,20px); line-height:1.4; max-width:36em; margin:0 0 20px;}
+#liaison{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; border:1.5px solid #0d0d0d; padding:12px 14px; margin:0 0 22px; font-weight:700;}
+.colonnes{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px; align-items:start;}
+@media (max-width:760px){ .colonnes{grid-template-columns:minmax(0,1fr);} }
+form{display:grid; gap:14px;}
+label{display:grid; gap:6px; font-weight:900;}
+label small{font-weight:500; color:#6b6b66;}
+input[type=text]{width:100%; border:1.5px solid #0d0d0d; padding:13px 14px; font-size:16px; font-weight:700; border-radius:0;}
+input[aria-invalid="true"]{border-color:#bd1747;}
+.erreur{color:#bd1747; font-weight:700; font-size:14px; min-height:0;}
+.partage{display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:start; border:1.5px solid #0d0d0d; padding:14px; cursor:pointer;}
+.partage input{width:24px; height:24px; margin:0; accent-color:#0d0d0d;}
+#message{min-height:1.4em; font-weight:700; margin:0;}
+.cartes{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px;}
+.carte{border:1.5px solid #0d0d0d; padding:16px; box-shadow:0 12px 26px #0000000d; display:grid; gap:10px; align-content:start; overflow-wrap:anywhere;}
+.carte header{display:flex; gap:12px; align-items:center;}
+.carte .rond{width:34px; height:34px; flex:none; border-radius:50%; border:1.5px solid #0d0d0d;}
+.carte h3{margin:0; font-weight:900; font-size:24px; line-height:1.1;}
+.carte p{margin:0; color:#33332f; line-height:1.4;}
+.liens{list-style:none; margin:0; padding:0; display:grid; gap:6px;}
+.liens a{display:flex; justify-content:space-between; gap:12px; padding:11px 12px; background:#f0f0ee; color:#0d0d0d; text-decoration:none;}
+.liens a span{color:#55554f;}
+.quand{font-size:13px; color:#6b6b66; display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+.neuf{background:#ffd23f; color:#0d0d0d; font-weight:900; font-size:12px; padding:3px 8px;}
+.actions{display:flex; flex-wrap:wrap; gap:8px;}
+.actions button{padding:9px 14px; min-height:40px; font-size:14px;}
+.vide{border:1.5px dashed #9a9a94; padding:28px 18px; text-align:center; color:#55554f; line-height:1.5;}
+h2{font-weight:900; font-size:22px; margin:28px 0 10px;}
+.bientot{font-size:13px; color:#6b6b66; line-height:1.4; margin-top:24px;}

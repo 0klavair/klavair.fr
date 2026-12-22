@@ -112,7 +112,7 @@
   </section>
 </main>
 
-<script src="ecrans.js?v=3"></script>
+<script src="ecrans.js?v=8"></script>
 <script src="perso.js"></script>
 <script src="badge-usb.js"></script>
 <script>
@@ -197,6 +197,7 @@
   // ---- visage, le même panneau que sur le site ----
   let direct = null;  // réglage en direct : le badge branché suit pendant qu'on choisit
   function garder() {
+    localStorage.setItem('badge_choix', JSON.stringify({ ...JSON.parse(localStorage.getItem('badge_choix') || '{}'), ...choix }));   // le parcours montre le même
     localStorage.setItem('badge_mien', JSON.stringify({ date:Date.now(), choix:{ ...choix }, reserve:!!garde?.reserve }));
     direct ??= setTimeout(() => {
       direct = null;

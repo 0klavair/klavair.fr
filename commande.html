@@ -19,7 +19,7 @@
   .sous{color:#6b6b66; font-size:clamp(16px,1.3vw,19px); line-height:1.4; margin:0 0 24px;}
   dl{display:grid; grid-template-columns:auto 1fr; gap:10px 18px; margin:0 0 24px; padding:18px; border-radius:18px; background:#f6f6f4; font-size:15px;}
   dt{color:#6b6b66;} dd{margin:0; font-weight:700; display:flex; align-items:center; gap:8px;}
-  dd i{width:16px; height:16px; border-radius:50%; box-shadow:0 0 0 1px #0002;}
+  dd img{height:34px; margin:-6px 0;} dd i{width:16px; height:16px; border-radius:50%; box-shadow:0 0 0 1px #0002;}
   .etat{display:inline-block; font-size:13px; font-weight:700; border-radius:100px; padding:7px 12px; background:#fff3cc; color:#7a5a00; margin-bottom:18px;}
   .actions{display:flex; gap:10px; flex-wrap:wrap;}
   form{display:grid; gap:10px; max-width:420px;}
@@ -38,7 +38,7 @@
   <section id="fiche"></section>
 </main>
 
-<script src="ecrans.js?v=3"></script>
+<script src="ecrans.js?v=8"></script>
 <script src="perso.js"></script>
 <script>
   'use strict';
@@ -46,6 +46,9 @@
   const garde = JSON.parse(localStorage.getItem('badge_mien') || 'null');
   const choix = { forme:'N10_etoile', peau:'chrome', ...Perso.DEFAUT, ...(garde?.choix ?? {}) };
   if (!FORMES[choix.forme]) choix.forme = 'N10_etoile';
+  // plusieurs badges dans la même commande (equipe.js) : on les liste tous
+  let lot = null;
+  try { const g = JSON.parse(localStorage.getItem('badge_lot')); if (garde && g?.n > 1) lot = g.badges.slice(0, Math.min(5, g.n)).filter(b => FORMES[b.forme]); } catch { /* illisible : le badge seul */ }
   const el = document.querySelector('#photo .badge');
   Ecrans.badge(el);
   el.forme = choix.forme;
@@ -59,18 +62,20 @@
   const sur = t => String(t).replace(/[<&]/g, '');
   if (garde) {
     const date = new Date(garde.date).toLocaleString('fr-FR', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
-    fiche.innerHTML = `
-      <h1>${garde.reserve ? 'ta réservation.' : 'ton badge.'}</h1>
-      <span class="etat">${garde.reserve ? 'gardé · précommande pas encore ouverte, rien n\'a été payé' : 'gardé dans ce navigateur, pas encore réservé'}</span>
-      <dl>
+    const pastille = c => `<i style="background:${sur(c)}"></i>`;
+    const details = lot ? lot.map((b, i) => `<dt>${sur(b.nom || `badge ${i + 1}`)}</dt><dd><img src="img/${b.forme}/${sur(b.peau)}_face.webp" alt="">${sur(FORMES[b.forme])}, ${sur(b.peau)}${pastille(b.couleur)}</dd>`).join('') : `
         <dt>forme</dt><dd>${sur(FORMES[choix.forme] ?? choix.forme)}</dd>
         <dt>matière</dt><dd>${sur(choix.peau)}</dd>
-        <dt>visage</dt><dd><i style="background:${sur(choix.couleur)}"></i>${sur(choix.couleur)}</dd>
-        <dt>yeux</dt><dd><i style="background:${sur(choix.iris)}"></i>${sur(Perso.NOMS[choix.oeil] ?? choix.oeil)}</dd>
+        <dt>visage</dt><dd>${pastille(choix.couleur)}${sur(choix.couleur)}</dd>
+        <dt>yeux</dt><dd>${pastille(choix.iris)}${sur(Perso.NOMS[choix.oeil] ?? choix.oeil)}</dd>`;
+    fiche.innerHTML = `
+      <h1>${garde.reserve ? 'ta réservation.' : lot ? `tes ${lot.length} badges.` : 'ton badge.'}</h1>
+      <span class="etat">${garde.reserve ? 'gardé · précommande pas encore ouverte, rien n\'a été payé' : 'gardé dans ce navigateur, pas encore réservé'}</span>
+      <dl>${details}
         <dt>${garde.reserve ? 'réservé le' : 'gardé le'}</dt><dd>${date}</dd>
       </dl>
-      <div class="actions"><a class="bouton" href="recit.html#1">modifier</a><a class="bouton clair" href="recit.html#11">${garde.reserve ? 'voir la réservation' : 'le réserver'}</a></div>
-      <p class="note">ces informations restent dans ce navigateur. sur un autre appareil, retrouve ta commande avec l'e-mail du paiement.</p>`;
+      <div class="actions"><a class="bouton" href="recit.html?modifier#1">modifier</a>${garde.reserve ? '<a class="bouton clair" href="index.html">menu</a>' : `<a class="bouton clair" href="recit.html#11">${lot ? 'les' : 'le'} réserver</a>`}</div>
+      <p class="note">ces informations restent dans ce navigateur, sur cet appareil. les retrouver ailleurs avec ton e-mail sera possible à l'ouverture des précommandes.</p>`;
   } else {
     fiche.innerHTML = `
       <h1>retrouver ma commande.</h1>

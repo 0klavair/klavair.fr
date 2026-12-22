@@ -183,8 +183,8 @@ const Ecrans = (() => {
       x.drawImage(f, rang(p.x) * c, rang(p.y) * c, c, c, 0, 0, T, T);
     },
     eteint(x) { x.fillStyle = '#000'; x.fillRect(0, 0, T, T); },
-    reveil(x, t) {
-      const e = reglage.eveil, p = reglage.perso;
+    reveil(x, t, a) {
+      const e = a?.eveil ?? reglage.eveil, p = a?.perso ?? reglage.perso;  // à plusieurs, chacun s'éveille à son heure
       x.fillStyle = '#000'; x.fillRect(0, 0, T, T);
       x.globalAlpha = Math.min(1, e * 2.5);
       decor(x, p.fond || p.couleur);
@@ -292,6 +292,7 @@ const Ecrans = (() => {
   let enGPU = 0;
 
   function textures(cle, c) {
+    cle += ':' + c.uv.naturalWidth;  // la même vue décodée à une autre taille est une autre texture
     let t = enCarte.get(cle);
     if (t) { enCarte.delete(cle); enCarte.set(cle, t); return t; }
     t = [texture(0), null];
@@ -313,7 +314,9 @@ const Ecrans = (() => {
   // chargement : une photo n'est affichée que lorsqu'elle ET sa carte d'écran sont prêtes
   // img/hd/ : les mêmes en grand, pour les grands écrans ; tant qu'elles n'y sont pas, on montre les normales
   const tactile = matchMedia('(pointer:coarse)').matches;  // le téléphone a peu de mémoire : images normales
-  const enGrand = () => !tactile && innerHeight * devicePixelRatio > 1150;
+  // au doigt aussi quand l'écran est assez dense et qu'il n'y a qu'un badge : sinon sa photo posée est agrandie, donc molle
+  const enGrand = () => innerHeight * devicePixelRatio > 1150 && (!tactile || !reglage.groupe);
+  const enHD = vue => enGrand() && !flou(vue) && !(tactile && /^[sto]-?\d/.test(vue));  // les centaines de vues de mouvement : pas en grand sur téléphone
   const flou = vue => /^v-?\d/.test(vue);  // images de rotation : une seule taille
   const suivi = vue => /^[st]-?\d+_/.test(vue);  // la tête qui suit la souris : s et t, tous les 3,5°
   const images = new Map();
@@ -321,7 +324,7 @@ const Ecrans = (() => {
   const fichiers = new Map();
   function fichier(src) {
     let f = fichiers.get(src);
-    if (!f) fichiers.set(src, f = fetch(src + '?2').then(r => r.ok ? r.blob() : Promise.reject())  // ?2 : oublier les anciennes petites photos
+    if (!f) fichiers.set(src, f = fetch(src + '?3').then(r => r.ok ? r.blob() : Promise.reject())  // ?2 : oublier les anciennes petites photos
       .finally(() => fichiers.delete(src)));
     return f;
   }
@@ -331,6 +334,13 @@ const Ecrans = (() => {
   // genre : 'photo' (dessinée), 'eteint' (texture couleur), 'carte' (texture de nombres : sans lissage ni correction)
   const BRUT = { premultiplyAlpha:'none', colorSpaceConversion:'none' };
   let poids = 0;
+  let hautTour = 0;  // à plusieurs : les tours complets sont décodés à la taille des badges, sinon ils ne tiennent pas en mémoire
+  const deTour = src => /_r-?\d+\./.test(src);
+  function tours(h) {
+    if (h === hautTour) return;
+    hautTour = h;   // tout est redécodé à la nouvelle taille (un badge qui affichait l'ancienne garde son dessin en attendant)
+    for (const [src, e] of [...images]) if (deTour(src) && e.ok && e.i.entree) { poids -= e.i.width * e.i.height * 4; e.i.close(); images.delete(src); }
+  }
   const hauteurUtile = () => Math.max(420, Math.ceil(innerHeight * devicePixelRatio * 1.05));
   function preparer(src, genre, haut) {
     let e = images.get(src);
@@ -353,9 +363,9 @@ const Ecrans = (() => {
     return e;
   }
   function liberer() {  // au-delà du budget, les plus anciennes qu'aucun badge n'affiche (rechargées vite : le fichier reste en mémoire)
-    const budget = (tactile ? 128 : 512) * 1048576, limite = performance.now() - 3000;
+    const budget = (tactile ? 192 : 640) * 1048576, limite = performance.now() - 3000;
     if (poids <= budget) return;
-    for (const [src, e] of [...images].filter(([, e]) => e.ok && e.i.entree && e.vu < limite).sort((a, b) => a[1].vu - b[1].vu)) {
+    for (const [src, e] of [...images].filter(([, e]) => e.ok && e.i.entree && e.vu < limite).sort((a, b) => (hautTour ? deTour(a[0]) - deTour(b[0]) : 0) || a[1].vu - b[1].vu)) {  // les tours partent en dernier
       poids -= e.i.width * e.i.height * 4;
       e.i.close();
       images.delete(src);
@@ -363,23 +373,24 @@ const Ecrans = (() => {
     }
   }
   // la carte d'écran existe aussi en WebP sans perte : mêmes pixels, deux fois moins lourde
-  const carteDe = chemin => dispo.has(chemin + '.webp') ? chemin + '.webp' : chemin + '.png';
+  const carteDe = chemin => dispo.has(chemin + '.webp') || (!dispo.size && /_uv_o/.test(chemin)) ? chemin + '.webp' : chemin + '.png';
   const doublon = c => c.endsWith('.png') && c.includes('/_uv_') && dispo.has(c.slice(0, -3) + 'webp');  // inutile de précharger les deux
   // au doigt, le site n'affiche jamais les images de mouvement au-delà de 640 px : img/tel les a déjà à cette taille
-  const leger = c => { const tel = 'img/tel/' + c.slice(4); return tactile && dispo.has(tel) ? tel : c; };
+  const leger = c => { const tel = 'img/tel/' + c.slice(4); return tactile && !/_s-?\d/.test(c) && dispo.has(tel) ? tel : c; };
   function jeu(dossier, forme, peau, vue) {
     const sansEcran = 'rov'.includes(vue[0]) && !Number.isNaN(parseInt(vue.slice(1), 10)) && Math.abs(parseInt(vue.slice(1), 10)) > 80;
     // en mouvement, la photo est préparée à la taille à laquelle on la voit (jamais agrandie)
     // vues de mouvement et de suivi : il y en a des centaines, on les garde juste à la taille où on les voit
-    const haut = /^[vst]-?\d/.test(vue) ? Math.round(Math.min(tactile ? 640 : 1200, Math.max(500, innerHeight * devicePixelRatio * .85))) : undefined;
-    const hautCarte = haut && Math.round(haut * .55);
+    const haut = /^[vst]-?\d/.test(vue) ? Math.round(Math.min(tactile ? 940 : 1200, Math.max(500, innerHeight * devicePixelRatio * .85)))
+      : vue[0] === 'r' && hautTour || (tactile && dossier === 'img/hd' ? 1400 : undefined);
+    const hautCarte = haut && Math.round(haut * (vue[0] === 'r' ? .7 : .55));
     return { dossier, sansEcran, base:preparer(leger(`${dossier}/${forme}/${peau}_${vue}.webp`), 'photo', haut),
              uv:sansEcran ? null : preparer(leger(carteDe(`${dossier}/${forme}/_uv_${vue}`)), 'carte', hautCarte),
              off:sansEcran ? null : preparer(leger(`${dossier}/${forme}/_off_${vue}.webp`), 'eteint', hautCarte) };
   }
   const rendu = (forme, vue, j, avecEcran) => ({ cle:`${j.dossier}/${forme}/${vue}`, vue, base:j.base.i, uv:avecEcran ? j.uv.i : null, off:avecEcran ? j.off.i : null });
   function photo(forme, peau, vue, miniature=false) {
-    if (!miniature && enGrand() && !flou(vue) && (dispo.size ? dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`) : listee)) {
+    if (!miniature && enHD(vue) && (dispo.size ? dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`) : listee)) {
       const g = jeu('img/hd', forme, peau, vue);
       if (g.base.ok && (g.sansEcran || (g.uv.ok && g.off.ok))) return rendu(forme, vue, g, !g.sansEcran);
       // la grande existe : on l'attend, plutôt que de montrer la petite puis de la voir devenir nette
@@ -390,7 +401,7 @@ const Ecrans = (() => {
     return rendu(forme, vue, j, !sansEcran && uv.ok && off.ok);
   }
   function precharger(forme, peau, vue) {
-    const jeux = [jeu('img', forme, peau, vue), ...(enGrand() && !flou(vue) && (!dispo.size || dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`)) ? [jeu('img/hd', forme, peau, vue)] : [])];
+    const jeux = [jeu('img', forme, peau, vue), ...(enHD(vue) && (!dispo.size || dispo.has(`img/hd/${forme}/${peau}_${vue}.webp`)) ? [jeu('img/hd', forme, peau, vue)] : [])];
     return Promise.all(jeux.flatMap(j => [j.base, j.uv, j.off]).filter(Boolean).map(e => e.fini));
   }
   // Consulte les vues déjà décodées sans lancer de téléchargement supplémentaire.
@@ -411,9 +422,9 @@ const Ecrans = (() => {
   const liste = lister();
   // les fichiers d'un badge (cette forme, cette peau) et ce qui sert à tous
   function duBadge(forme, peau) {
-    const dossiers = [`img/${forme}/`, ...(enGrand() ? [`img/hd/${forme}/`] : [])];
+    const dossiers = [`img/${forme}/`, ...(!tactile && enGrand() ? [`img/hd/${forme}/`] : [])];
     return [...dispo.keys()].filter(c => {
-      if (doublon(c)) return false;
+      if (doublon(c) || /_[vt]-?\d/.test(c)) return false;  // images de mouvement floues : le site ne les montre plus
       const d = dossiers.find(x => c.startsWith(x));
       if (!d) return c.startsWith('img/firmware/') || c.startsWith('img/nuage/') || c === 'img/menu.png';
       const nom = c.slice(d.length);
@@ -442,7 +453,7 @@ const Ecrans = (() => {
       el.toile.style.cssText = 'display:block; height:100%; width:auto; pointer-events:none;';
       el.prepend(el.toile);
       el.ombre = Object.assign(document.createElement('canvas'), { className:'ombre-badge', width:1, height:1 });
-      el.ombre.style.cssText = 'position:absolute; left:-20%; top:-20%; width:140%; height:140%; z-index:-1; pointer-events:none; translate:calc(var(--mx, 0) * -26px) calc(30px - var(--my, 0) * 18px);';
+      el.ombre.style.cssText = 'position:absolute; left:-20%; top:-20%; width:140%; height:140%; z-index:-1; pointer-events:none; translate:calc(var(--mx, 0) * -7.3px) calc(4% - var(--my, 0) * 5px);';
       el.prepend(el.ombre);
       el.ctx = el.toile.getContext('2d');
       el.phase = Math.random() * 40;
@@ -465,7 +476,7 @@ const Ecrans = (() => {
     if (!faite) {
       const H = 220, L = Math.round(H * base.naturalWidth / base.naturalHeight), o = document.createElement('canvas'), x = o.getContext('2d');
       o.width = Math.round(L * 1.4); o.height = Math.round(H * 1.4);
-      x.shadowColor = 'rgba(0,0,0,.42)'; x.shadowBlur = 17; x.shadowOffsetX = o.width * 2;
+      x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 19; x.shadowOffsetX = o.width * 2;
       x.drawImage(base, L * .2 - o.width * 2, H * .2, L, H);
       ombres.set(base.src, faite = o);
       if (ombres.size > 260) ombres.delete(ombres.keys().next().value);
@@ -493,7 +504,7 @@ const Ecrans = (() => {
     return c;
   });
 
-  const FONDU = 220, FONDU_SUIVI = 120;  // ms
+  const FONDU = 110, FONDU_SUIVI = 90;  // ms
   // dessine la photo demandée (ou garde la précédente tant qu'elle n'est pas prête) puis son écran
   function peindre(el, t) {
     if (!el.veut) return;
@@ -504,7 +515,7 @@ const Ecrans = (() => {
     const vif = flou(c.vue), maintenant = performance.now();
     // la vraie dalle ne dépasse pas 60 images par seconde (ses films en ont une dizaine, éteinte aucune) :
     // recomposer la photo entière à 120 ou 180 ne se voit pas et coûte trois fois plus
-    const cle = `${c.cle} ${el.type} ${innerHeight}`;
+    const cle = `${c.cle} ${el.type} ${innerHeight} ${c.base.naturalWidth}`;
     const film = el.type === 'eteint' ? 0 : el.type?.startsWith('fw:') ? Math.floor((t + el.phase) * 1000 / (cadences[el.type.slice(3)]?.pas ?? 100)) : null;
     if (el.actualiseA && document.body.classList.contains('calme')) { el.actualiseA = 0; el.peintCle = ''; }
     if (cle === el.peintCle && !el.voileDepuis && !el.fondu && (film === null || el.actualiseA ? maintenant - el.peintA < (tactile ? 32 : 24) : film === el.peintFilm)) return;
@@ -590,7 +601,7 @@ const Ecrans = (() => {
   }
 
   // DESSINS : une page peut y ajouter son propre écran (x = contexte 2D de T × T pixels)
-  const tout = () => [...dispo.keys()].filter(c => (enGrand() || !c.startsWith('img/hd/')) && !c.startsWith('img/tel/') && !doublon(c)).map(leger);
+  const tout = () => [...dispo.keys()].filter(c => !/_[vt]-?\d/.test(c) && (enGrand() || !c.startsWith('img/hd/')) && !c.startsWith('img/tel/') && !doublon(c)).map(leger);
   // Photo du groupe : résolution standard, sans les téléchargements HD du gros plan.
   async function portrait(p, vue) {
     const j = jeu('img', p.forme, p.peau, vue);
@@ -605,5 +616,5 @@ const Ecrans = (() => {
     if (!el.vue) throw new Error('Vue indisponible '+vue);
     return el.toile;
   }
-  return { portrait, badge, poser, peindre, anticiper, auto, precharger, disponible, reserver, duBadge, tout, liste, lister, enGrand, oeil, TYPES, VISAGES, reglage, DESSINS, T };
+  return { portrait, badge, poser, peindre, anticiper, auto, precharger, disponible, tours, reserver, duBadge, tout, liste, lister, enGrand, oeil, TYPES, VISAGES, reglage, DESSINS, T };
 })();

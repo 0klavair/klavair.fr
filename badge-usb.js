@@ -4,6 +4,8 @@
 //   {"op":"hello"}                      -> {"ok":true, nom, version, serie, premiere, visage, applis:[id]}
 //   {"op":"visage","visage":{...}}      -> {"ok":true}
 //   {"op":"installer","id":"..."}        -> {"ok":true}      {"op":"retirer","id":"..."} -> {"ok":true}
+// Page perso et rencontres : contrat commun avec le logiciel du badge, badge3/contrat/echange.md.
+//   fiche, rencontres, oublier, bloquer. Proposés par le site et pas encore confirmés : heure, vu, bloques, debloquer.
 // Le logiciel du badge ne répond pas encore à ces messages : seul le mode test les joue en entier.
 'use strict';
 const BadgeUSB = (() => {
@@ -15,12 +17,34 @@ const BadgeUSB = (() => {
 
   // ---- mode test : un faux badge gardé dans le navigateur, pour essayer sans carte ----
   const ETAT_NEUF = { premiere:true, visage:null, applis:[], serie:'TEST-0001' };
+  const FICHE_VIDE = { partage:false, nom:'', mot:'', liens:[] };
+  // des rencontres inventées, qui n'existent qu'en mode test (les pages les disent « exemple » et n'ouvrent pas leurs liens)
+  const exemples = () => [
+    { id:'ex000001', le:'2026-12-22 18:40', fois:2, nom:'exemple : léa', mot:'salut, moi c\'est léa', liens:[{ ou:'instagram', pseudo:'exemple' }, { ou:'youtube', pseudo:'exemple' }], visage:{ couleur:'#ffd23f' }, nouveau:true },
+    { id:'ex000002', le:'2026-12-22 17:05', fois:1, nom:'exemple : sami', mot:'je cherche des joueurs de dames', liens:[{ ou:'tiktok', pseudo:'exemple' }], visage:{ couleur:'#1aa9f0' }, nouveau:true },
+    { id:'ex000003', le:null, fois:4, nom:'exemple : noé', mot:'', liens:[], visage:{ couleur:'#ff3d8b' }, nouveau:false },
+  ];
   const lireTest = () => JSON.parse(localStorage.getItem('badge_test') || 'null');   // { actif, branche, etat }
   const ecrireTest = t => { localStorage.setItem('badge_test', JSON.stringify(t)); signaler(); };
   function repondreTest(m) {
     const t = lireTest(), e = t.etat;
-    if (m.op === 'hello') return { ok:true, nom:'badge', version:'0.3 (simulé)', serie:e.serie, premiere:e.premiere, visage:e.visage, applis:e.applis };
-    if (m.op === 'visage') { e.visage = m.visage; e.premiere = false; }
+    e.fiche ??= { ...FICHE_VIDE }; e.rencontres ??= exemples(); e.bloques ??= [];
+    if (m.op === 'hello') return { ok:true, nom:'badge', version:'0.3 (simulé)', serie:e.serie, premiere:e.premiere, visage:e.visage, applis:e.applis, contrat:4, fiche:e.fiche, rencontres:e.rencontres.filter(r => r.nouveau).length };
+    if (m.op === 'rencontres') {   // 8 par réponse, comme le badge
+      const de = m.apres || 0;
+      return { ok:true, liste:e.rencontres.slice(de, de + 8), suite:de + 8 < e.rencontres.length ? de + 8 : 0 };
+    }
+    if (m.op === 'bloques') return { ok:true, liste:e.bloques };
+    if (m.op === 'heure') return { ok:true };
+    if (m.op === 'fiche') e.fiche = m.fiche;
+    else if (m.op === 'vu') for (const r of e.rencontres) r.nouveau = false;
+    else if (m.op === 'oublier') e.rencontres = m.tout ? [] : e.rencontres.filter(r => r.id !== m.id);
+    else if (m.op === 'bloquer') {
+      const r = e.rencontres.find(r => r.id === m.id);
+      if (r) e.bloques.push({ id:r.id, nom:r.nom });
+      e.rencontres = e.rencontres.filter(r => r.id !== m.id);
+    } else if (m.op === 'debloquer') e.bloques = e.bloques.filter(b => b.id !== m.id);
+    else if (m.op === 'visage') { e.visage = m.visage; e.premiere = false; }
     else if (m.op === 'installer') e.applis = [...new Set([...e.applis, m.id])];
     else if (m.op === 'retirer') e.applis = e.applis.filter(id => id !== m.id);
     else return { ok:false, err:'op' };

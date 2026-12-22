@@ -35,22 +35,28 @@ const Gestes = (() => {
       [.16, { p:40 }, 'doux'], [.34, { p:-33 }, 'doux'], [.52, { p:23 }, 'doux'], [.68, { p:-14 }, 'doux'], [.83, { p:7 }, 'doux'], [1, {}, 'doux']] },
     toupie:{ ms:1800, photos:true, cles:({ vh }) => [[0, {}],
       [.16, { a:-26 }, 'doux'], [.82, { a:372, y:-vh * .03 }, 'doux'], [1, { a:360 }, 'rebond']] },
+    hop:{ ms:1500, cles:({ h }) => [[0, {}],
+      [.12, { sx:1.1, sy:.88, y:h * .02 }, 'doux'], [.3, { y:-h * .08, sx:.95, sy:1.07, r:-5 }, 'pose'], [.46, { sx:1.1, sy:.9 }, 'part'],
+      [.62, { y:-h * .05, r:5 }, 'pose'], [.77, { sx:1.06, sy:.94 }, 'part'], [1, {}, 'doux']] },
+    danse:{ ms:2600, cles:({ h }) => [[0, {}],
+      [.12, { x:-h * .05, r:-9, sy:.95 }, 'doux'], [.27, { x:h * .05, r:9, sy:1.03 }, 'doux'], [.42, { x:-h * .05, r:-9, sy:.95 }, 'doux'],
+      [.57, { x:h * .05, r:9, sy:1.03 }, 'doux'], [.74, { r:-6, y:-h * .04, sx:.97 }, 'doux'], [.86, { sx:1.07, sy:.92 }, 'part'], [1, {}, 'rebond']] },
   };
   const NOMS = Object.keys(REPERTOIRE);
   // ce qu'il a le droit de faire, scène par scène. Liste vide : il se tient tranquille, on regarde autre chose.
   const PAR_SCENE = [
-    ['pendule'],                                 // 0  ouverture
+    ['pendule', 'hop'],                          // 0  ouverture
     ['toupie', 'fronde', 'pendule', 'roulade'],  // 1  perso
     [],                                          // 2  gros plan : il regarde
-    [],                                          // 3  horloge
-    [],                                          // 4  mouvement : c'est la souris qui le penche
+    ['hop', 'danse', 'pendule'],                 // 3  horloge
+    ['hop'],                                     // 4  mouvement : c'est la souris qui le penche
     ['coucou', 'pendule', 'toupie'],             // 5  micro (et il fuit la souris, voir fuir)
     ['toupie', 'pendule'],                       // 6  souvenirs
-    ['pendule', 'toupie'],                       // 7  téléphone
-    ['pendule'],                                 // 8  boutique
-    ['pendule', 'rebonds'],                      // 9  rencontre
+    ['pendule', 'toupie', 'danse'],              // 7  téléphone
+    ['danse', 'pendule', 'hop'],                 // 8  boutique
+    ['pendule', 'hop', 'danse'],                 // 9  rencontre
     [],                                          // 10 dedans
-    ['toupie', 'pendule', 'rebonds'],            // 11 fin
+    ['toupie', 'danse', 'rebonds'],              // 11 fin
   ];
 
   function lire(cles, t) {
@@ -67,7 +73,7 @@ const Gestes = (() => {
   function cadre(el) {
     const vw = innerWidth, vh = innerHeight, h = parseFloat(el.style.height) || vh * .5;
     const cx = parseFloat(el.style.left) / 100 * vw, cy = parseFloat(el.style.top) / 100 * vh;
-    return { vw, vh, h, W:-(cx + h * .7), E:vw - cx + h * .7, N:-(cy + h * .75), S:vh - cy + h * .75 };
+    return { vw, vh:el.serre ? vh * .35 : vh, h, W:-(cx + h * .7), E:vw - cx + h * .7, N:-(cy + h * .75), S:vh - cy + h * .75 };
   }
 
   let coupe = false;
@@ -120,7 +126,7 @@ const Gestes = (() => {
     const { vw, vh, h } = cadre(el), W = el.offsetWidth || h * .8;
     const cx = parseFloat(el.style.left) / 100 * vw, cy = parseFloat(el.style.top) / 100 * vh;
     const px = cx + f.x, py = cy + f.y, d = Math.hypot(souris.x - px, (souris.y - py) * .8);
-    const bouge = ms - souris.t < 2500, large = vw > vh, gauche = cx < vw / 2;
+    const bouge = ms - souris.t < 2500, large = Mise.v.large, gauche = cx < vw / 2;
     let but = null;
     if (!actif || coupe) Object.assign(f, { peurs:0, pres:false, cache:null, but:null });
     else {

@@ -12,6 +12,8 @@
   button{font:inherit; font-weight:700; cursor:pointer; border:0; background:#0d0d0d; color:#fff; border-radius:100px; touch-action:manipulation;}
   button:focus-visible{outline:3px solid #2f6bff; outline-offset:3px;}
 
+  /* la page se montre d'un coup, quand chaque texte et le badge ont leur place : jamais tous les titres empilés en attendant */
+  #scene{opacity:0;} #scene.pret{opacity:1; transition:opacity .25s;}
   #scene{position:fixed; inset:0; overflow:hidden; overflow:clip; touch-action:pan-y; --rx:0deg; --ry:0deg;}
   .badge{position:absolute; transform:translate(-50%,-50%); transform-origin:50% 8%; will-change:transform; z-index:1;}  /* pivote sur son anneau */
   .badge.secoue{animation:secoue .7s ease-in-out;}
@@ -34,6 +36,8 @@
   #prise button{background:#f0f0ee; color:#0d0d0d; padding:8px 14px; font-size:inherit;}
   #prise button[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
   .badge.prenable{cursor:grab; touch-action:none;} .badge.prenable:active{cursor:grabbing;}
+  .mot{display:inline-block; animation:mot .36s steps(6) backwards; animation-delay:calc(var(--n) * 60ms + 80ms);} .calme .mot{animation:none;}
+  @keyframes mot{from{clip-path:inset(115% -15% -15% -15%)} to{clip-path:inset(-15%)}}
   .dit .suite{opacity:0; translate:30px 0; transition:opacity .45s, translate .45s;}
   .dit .suite.visible{opacity:1; translate:0 0;}
   .dit .detail{font-size:max(19px,.27em); font-weight:700; letter-spacing:0; line-height:1.3; color:#6b6b66; margin-top:14px;}
@@ -41,10 +45,13 @@
   .dit.gauche{width:40vw; font-size:clamp(34px,min(4.6vw,7.5vh),100px); top:30vh; padding:0 0 0 calc(2.5vw + 84px); text-align:left;}  /* à droite de la flèche */
   .dit.decale{width:62vw;}
 
-  .bulle{position:absolute; z-index:11; translate:-50% -100%; width:max-content; max-width:min(72vw, 420px); text-align:center; line-height:1.2; pointer-events:none;
+  .bulle{position:absolute; z-index:31; width:max-content; max-width:min(72vw, 420px); text-align:center; line-height:1.2; pointer-events:none;
     background:#0d0d0d; color:#fff; border-radius:22px; padding:12px 20px; font-weight:700; font-size:clamp(14px,1.6vw,24px);
     animation:pop .25s cubic-bezier(.2,1.6,.4,1);}
-  .bulle::after{content:""; position:absolute; left:50%; bottom:-7px; width:16px; height:16px; background:#0d0d0d; rotate:45deg; translate:-50% 0;}
+  .bulle::after{content:""; position:absolute; left:var(--pointe, 50%); bottom:-7px; width:16px; height:16px; background:#0d0d0d; rotate:45deg; translate:-50% 0;}
+  .bulle[data-cote="bas"]::after{bottom:auto; top:-7px;}
+  .bulle[data-cote="droite"]::after, .bulle[data-cote="gauche"]::after{bottom:auto; top:var(--pointe, 50%); translate:0 -50%; left:-7px;}
+  .bulle[data-cote="gauche"]::after{left:auto; right:-7px;}
   @keyframes pop{from{scale:.4; opacity:0}}
 
   #boutique{position:absolute; right:calc(2.5vw + 84px); top:50%; translate:0 -50%; max-height:84vh; width:min(640px,46vw); z-index:15; display:flex; flex-direction:column; gap:16px;
@@ -62,10 +69,10 @@
   #vignettes{display:grid; grid-template-columns:repeat(3,1fr); gap:18px 10px; padding:6px 4px;}
   #vignettes button{background:none; color:#0d0d0d; border-radius:20px; padding:0; display:flex; flex-direction:column; align-items:center; gap:8px; font-size:clamp(13px,1.1vw,18px); line-height:1.15;
     animation:surgit .42s cubic-bezier(.3,1.3,.5,1) backwards; animation-delay:calc(var(--n) * 40ms);}
-  #vignettes i{position:relative; overflow:hidden; width:min(100%,150px); aspect-ratio:1; border-radius:50%; background:#0b0b0c; box-shadow:0 0 0 5px var(--c), 0 8px 18px #0002;
+  #vignettes i{position:relative; overflow:hidden; width:min(100%,150px); aspect-ratio:1; border-radius:50%; background:#0b0b0c; box-shadow:0 0 0 5px var(--c), 0 8px 18px #00000013;
     transition:scale .22s cubic-bezier(.3,2,.5,1), box-shadow .2s;}
   #vignettes i::before{content:""; position:absolute; inset:0; background-image:inherit; background:var(--film) 80% 33.3% / 600% 400%;}
-  #vignettes button[aria-pressed="true"] i{scale:1.08; box-shadow:0 0 0 4px #fff, 0 0 0 9px var(--c), 0 10px 22px #0003;}
+  #vignettes button[aria-pressed="true"] i{scale:1.08; box-shadow:0 0 0 4px #fff, 0 0 0 9px var(--c), 0 10px 22px #0000001c;}
   #vignettes button:hover i::before, #vignettes button[aria-pressed="true"] i::before{animation:film 2.4s steps(1) infinite;}
   @keyframes film{0%{background-position:0% 0%} 12%{background-position:60% 0%} 25%{background-position:0% 33.3%} 37%{background-position:60% 33.3%}
     50%{background-position:0% 66.6%} 62%{background-position:60% 66.6%} 75%{background-position:0% 100%} 87%{background-position:60% 100%}}
@@ -93,7 +100,7 @@
   #choix-forme{display:grid; grid-template-columns:repeat(4,auto); justify-content:space-evenly; align-content:space-evenly; height:100%;}
   #perso #choix-forme button{background:var(--c); width:min(calc((100cqw - 36px) / 4), calc((100cqh - 30px) / 3)); aspect-ratio:1; border-radius:50%; padding:6px; min-height:0;}
   /* la forme choisie est partie sur la scène : sa case est vide */
-  #perso #choix-forme button[aria-pressed="true"]{background:color-mix(in srgb, var(--c) 22%, #fff); box-shadow:inset 0 6px 14px #0002; scale:1;}
+  #perso #choix-forme button[aria-pressed="true"]{background:color-mix(in srgb, var(--c) 22%, #fff); box-shadow:inset 0 6px 14px #00000013; scale:1;}
   #choix-forme button[aria-pressed="true"]::after{content:""; position:absolute; inset:16%; border:3px dashed var(--c); border-radius:50%; animation:tourne 9s linear infinite;}
   @keyframes tourne{to{rotate:360deg}}
   #choix-forme button{position:relative;}
@@ -103,7 +110,7 @@
   @keyframes flotte{50%{translate:0 -4px; rotate:4deg}}
   #perso .pastille[aria-pressed="true"]{box-shadow:0 0 0 3px #fff, 0 0 0 7px #0d0d0d; scale:1.07;}
   #choix-peau{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; justify-items:center;}
-  #perso .pastille{width:74px; height:74px; padding:0; border:4px solid #fff; box-shadow:0 6px 14px #0002;}
+  #perso .pastille{width:74px; height:74px; padding:0; border:4px solid #fff; box-shadow:0 6px 14px #00000013;}
   #perso .rang{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; flex:none;}
   #scene #perso .oeil{width:60px; height:60px; padding:0; border-radius:50%; background:var(--c); display:flex; align-items:center; justify-content:center;}
   #scene #perso .oeil[aria-pressed="true"]{box-shadow:0 0 0 3px #fff, 0 0 0 7px #0d0d0d; scale:1.08;}
@@ -136,12 +143,38 @@
 
   #entree{position:absolute; left:0; right:0; bottom:9vh; z-index:12; display:flex; justify-content:center; flex-wrap:wrap; gap:10px; padding:0 12px;}
   #entree[hidden]{display:none;}
+  .case{position:absolute; translate:-50% -50%; z-index:0; cursor:pointer; border:2px solid #0d0d0d; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #fff) 0%, var(--c) 100%); box-shadow:0 9px 0 #0d0d0d15;}
+  .case[hidden]{display:none;}
+  .loge{position:absolute; inset:0; pointer-events:none;} .loge>.badge{pointer-events:auto;}
+  .case{transition:scale .3s cubic-bezier(.3,1.5,.5,1), box-shadow .3s;}
+  .case.honneur{scale:1.06; box-shadow:0 0 0 3px #0d0d0d, 0 18px 30px rgba(0,0,0,.28);}
+  #eclair{position:fixed; inset:0; z-index:40; background:#fff; pointer-events:none; opacity:0;}
+  #pancarte{position:absolute; z-index:30; translate:-50% 0; padding:6px 18px; background:#fff; color:#0d0d0d; border:1.5px solid #0d0d0d; font-weight:800; font-size:22px; line-height:1.1; white-space:nowrap; pointer-events:none; box-shadow:5px 5px 0 #0d0d0d;}
+  #pancarte:not([hidden]){animation:pancarte .32s cubic-bezier(.3,1.6,.5,1);}
+  @keyframes pancarte{from{scale:.3 1; opacity:0;}}
+  #colis{position:absolute; z-index:25; width:26px; height:26px; margin:-13px 0 0 -13px; background:#ffd23f; border:1.5px solid #0d0d0d; pointer-events:none; box-shadow:4px 4px 0 rgba(0,0,0,.25);}
+  .case b{position:absolute; left:7px; top:0; font-weight:900; font-size:clamp(24px, calc(var(--cw) * .3), 58px); color:var(--c); -webkit-text-stroke:1.5px #0d0d0d; line-height:1.15;}
+  .case input{background:#0d0d0d; color:#fff; border:0; border-radius:0; width:100%; height:30px; font:inherit; font-weight:900; font-size:16px; text-align:center; padding:0 2px; cursor:text;}
+  .case input:focus{background:#fff; color:#0d0d0d; outline:2px solid #0d0d0d; outline-offset:-4px;}
+  .case.moi{outline:3px solid #0d0d0d; outline-offset:3px;}
+  #scene.range .ombre-badge{opacity:.3;}
+  #combien{flex-basis:100%; display:flex; justify-content:center; align-items:center; gap:8px; font-weight:900; font-size:15px;}
+  #combien span{margin-right:4px;}
+  #entree #combien button{width:46px; height:46px; padding:0; border:1.5px solid #0d0d0d; border-radius:0; background:#fff; color:#0d0d0d; font-size:19px; font-weight:900; box-shadow:0 5px 0 #dcdcd6; text-shadow:none; transition:translate .15s, box-shadow .15s, background .15s;}
+  #entree #combien button[aria-pressed="true"]{background:#0d0d0d; color:#fff; translate:0 3px; box-shadow:0 2px 0 #dcdcd6;}
   #entree button{background:#f0f0ee; color:#0d0d0d; padding:12px 22px; font-size:clamp(14px,1.2vw,19px);} #entree #reprendre{background:#0d0d0d; color:#fff;}
-  #mouvement{position:absolute; left:2vw; top:2vh; z-index:20; background:#f0f0ee; color:#0d0d0d; font-size:12px; padding:7px 12px;}
+  #coin{position:absolute; left:2vw; top:2vh; z-index:22; display:flex; gap:8px;}
+  #menu{background:#f0f0ee; color:#0d0d0d; font-weight:700; font-size:12px; line-height:1.2; padding:7px 12px; border-radius:100px; text-decoration:none; display:flex; align-items:center; white-space:nowrap; box-shadow:var(--haut); transition:scale .15s;}
+  #menu:active{scale:.94;} #menu:focus-visible{outline:2px dashed #0d0d0d; outline-offset:4px;}
+  #mouvement{background:#f0f0ee; color:#0d0d0d; font-size:12px; padding:7px 12px;}
   #mouvement[aria-pressed="true"]{background:#0d0d0d; color:#fff;}
   #memo{position:absolute; left:50%; translate:-50% 0; bottom:7vh; z-index:16; width:max-content; max-width:92vw; text-align:center; font-weight:700; font-size:14px; line-height:1.35; background:#0d0d0d; color:#fff; border-radius:100px; padding:11px 18px;}
   #memo[hidden]{display:none;}
-  #reserver{position:absolute; left:50%; bottom:13vh; translate:-50% 0; z-index:10; white-space:nowrap; font-size:18px; padding:16px 34px;}
+  #fin{position:absolute; left:50%; bottom:13vh; translate:-50% 0; z-index:10; display:flex; align-items:center; gap:12px; white-space:nowrap;} #fin[hidden]{display:none;}
+  #reserver{font-size:18px; padding:16px 34px;} #modifier{background:#f0f0ee; color:#0d0d0d; font-size:16px; padding:16px 22px; box-shadow:var(--haut);}
+  #fin:not([hidden]) #reserver{animation:invite 5s ease-in-out 1.5s infinite;}
+  @keyframes invite{0%, 82%, 100%{transform:none} 86%{transform:scale(1.05,.93)} 90%{transform:translateY(-9px) scale(.98,1.04)} 95%{transform:scale(1.03,.97)}}
   #calme{position:absolute; right:2vw; top:2vh; z-index:20; background:#f0f0ee; color:#0d0d0d; font-size:12px; padding:7px 12px;}
 
   /* repères : où aller, et où on en est */
@@ -152,7 +185,7 @@
   @keyframes appelle{50%{transform:translateX(-9px)}}
   /* la barre des étapes : une réglette ; celle où tu es porte son nom */
   #etapes{position:absolute; left:50%; bottom:2.4vh; translate:-50% 0; display:flex; gap:2px; align-items:center; z-index:20;
-    background:#fff; padding:4px; border-radius:11px; box-shadow:0 12px 26px #0000001f, 0 1px 4px #00000026;}
+    background:#fff; padding:4px; border-radius:11px; box-shadow:0 12px 26px #00000011, 0 1px 4px #00000015;}
   #etapes button{width:22px; height:30px; padding:0; min-height:0; display:flex; align-items:center; justify-content:center; gap:8px; position:relative;
     background:none; color:#0d0d0d; border-radius:8px; box-shadow:none; font-size:13px; font-weight:700; white-space:nowrap;}
   #etapes button i{width:8px; height:8px; flex:none; border-radius:2px; background:#d6d6d1; transition:background .2s, rotate .35s;}
@@ -174,10 +207,11 @@
     .dit{top:6dvh; padding:0 5vw; font-size:clamp(34px,11vw,84px);}
     .dit.gauche, .dit.decale{width:100%; top:6dvh; padding:0 6vw; text-align:center;}
     .dit.cote{width:100%; top:5dvh; padding:0 6vw; text-align:center; font-size:clamp(28px,8vw,60px);}
-    .dit.compact{font-size:clamp(26px,8vw,54px); top:4.5dvh;} .dit.compact .suite, .dit.cote .suite{display:none;}
+    .dit.compact{font-size:clamp(26px,8vw,54px); top:4.5dvh;}
+    @media (max-height:739px){ .dit.compact .suite, .dit.cote .suite{display:none;} }
     #reveil{top:6dvh;}
     #perso{left:8px; right:8px; width:auto; top:auto; translate:none; height:min(372px,45dvh); bottom:calc(70px + var(--sur-bas)); gap:8px; padding:10px; border-radius:28px;}
-    #onglets i{width:40px; height:40px;} #perso #onglets span{display:none;}
+    #onglets i{width:40px; height:40px;} #perso #onglets span{font-size:11px;} @media (max-height:739px){ #perso #onglets span{display:none;} }
     #perso, #boutique{transform:perspective(900px) rotateY(calc(var(--mx, 0) * 2.5deg)) rotateX(calc(var(--my, 0) * -2deg));}
     #perso .pied button{height:46px;} #perso #hasard{width:46px; height:46px;} #perso #valider{font-size:17px;}
     #choix-peau{gap:16px;} #perso .pastille{width:60px; height:60px;}
@@ -187,28 +221,28 @@
     .volet{gap:6px; padding:5px;}
     #boutique{left:8px; right:8px; width:auto; top:auto; translate:none; max-height:none; height:min(372px,45dvh); bottom:calc(70px + var(--sur-bas)); gap:10px; padding:10px; border-radius:28px;}
     #rayons i{width:38px; height:38px;} #rayons button{font-size:11px; gap:3px;}
-    #vignettes{grid-template-columns:repeat(3,1fr); gap:10px 8px; padding:4px 2px;} #vignettes i{width:min(100%,9.4dvh); box-shadow:0 0 0 4px var(--c);} #vignettes button{font-size:11px; gap:6px;} #boutique p{display:none;}
+    #vignettes{grid-template-columns:repeat(5,1fr); gap:10px 7px; padding:4px 2px;} #vignettes i{width:min(100%,9.4dvh); box-shadow:0 0 0 3px var(--c);} #vignettes button{font-size:10.5px; gap:6px;} #boutique p{font-size:11px; padding:7px 12px;} @media (max-height:739px){ #boutique p{display:none;} }
     .fleche{top:auto; bottom:calc(14px + var(--sur-bas)); translate:none; width:48px; height:48px; font-size:20px;}
     #suivant{right:12px;} #precedent{left:12px;}
     #etapes{bottom:calc(18px + var(--sur-bas)); gap:0;}
     #etapes button{width:min(20px,3.6vw);} #etapes button[aria-current="step"]{padding:0 9px; gap:6px;}
     #molette{display:none;}
-    #reserver{bottom:calc(100px + var(--sur-bas));}
+    #fin{bottom:calc(92px + var(--sur-bas));}
     #calme{font-size:11px; padding:0 11px; min-height:34px; top:4px; right:4px;}
-    #mouvement{font-size:11px; padding:0 11px; min-height:34px; top:4px; left:4px;}
+    #coin{top:4px; left:4px; gap:5px;} #menu, #mouvement{font-size:11px; padding:0 11px; min-height:34px;}
     #perso input[type=range]{height:30px;} #perso input.teinte{height:22px;}
     .dit, .dit.gauche, .dit.decale, #reveil{top:max(46px,6dvh);} .dit.cote{top:max(44px,5dvh);} .dit.compact{top:max(44px,4.5dvh);}
     #entree{bottom:calc(76px + var(--sur-bas));}
     #memo{bottom:calc(86px + min(360px,43dvh) + var(--sur-bas)); font-size:13px;}
-    /* détection : une carte à la fois, en bas */
-    #fiche{left:8px; right:8px; width:auto; top:auto; bottom:calc(74px + var(--sur-bas)); display:block;}
-    #fiche li{display:none; grid-template-columns:16px 1fr; gap:2px 12px; font-size:15px; background:color-mix(in srgb, var(--c,#8a8a85) 16%, #fff); border-radius:20px; padding:12px 14px; animation:none;}
-    #fiche li.active{display:grid;} #fiche i{width:16px; height:16px;} #fiche b{font-size:1.35em;}
+    /* détection : la même liste que sur ordinateur, sur deux colonnes */
+    #fiche{left:14px; right:14px; width:auto; max-width:620px; margin:0 auto; top:auto; bottom:calc(76px + var(--sur-bas)); display:grid; grid-template-columns:1fr 1fr; gap:9px 16px;}
+    #fiche[hidden]{display:none;}
+    #fiche li{align-content:start; grid-template-columns:11px 1fr; gap:1px 8px; font-size:12px; line-height:1.22;} #fiche i{width:11px; height:11px; margin-top:3px;} #fiche b{font-size:14px;}
     #vision span{font-size:12px; padding:4px 6px;} #vision div{border-width:2px;}
     #prise span{font-size:12px; padding:6px 12px;}
   }
   .dit p{translate:calc(var(--gx,0) * 7px) calc(var(--gy,0) * 4px);}
-  .panneau, #fiche li.active{rotate:calc(var(--gx,0) * .6deg);}
+  .panneau{rotate:calc(var(--gx,0) * .6deg);}
   body.vers-noir{background:#000; transition:background .45s;} body.vers-noir #scene{opacity:0; transition:opacity .4s;}
   @media (pointer:coarse){ #perso input[type=range]{height:30px;} #perso input.lumiere{height:28px;} }
   #vignettes i{width:min(100%,13vh); margin:0 auto;}
@@ -218,7 +252,7 @@
     .dit.gauche{top:22vh; font-size:clamp(22px,min(4vw,8vh),40px);}
     .dit.cote{top:12px; padding-left:80px; font-size:clamp(22px,min(4vw,8vh),40px);}
     .dit .suite.detail{font-size:13px; margin-top:6px;} .dit.cote .suite, .dit.compact .suite{display:none;}
-    #calme, #mouvement{font-size:11px; padding:0 10px; min-height:30px; top:4px;} #calme{right:4px;} #mouvement{left:4px;}
+    #calme, #menu, #mouvement{font-size:11px; padding:0 10px; min-height:30px;} #calme{right:4px; top:4px;} #coin{left:4px; top:4px; gap:5px;}
     .fleche{width:44px; height:44px; font-size:18px;} #suivant{right:10px;} #precedent{left:10px;}
     #etapes{bottom:4px;} #molette{display:none;}
     #perso{right:64px; width:min(400px,46vw); height:calc(100dvh - 60px); top:46px; translate:none; padding:10px; gap:8px;}
@@ -228,77 +262,48 @@
     #perso .couleur .billes{gap:4px;} #perso .couleur .billes .pastille{width:26px; height:26px;} #perso .couleur input.lumiere{height:20px;} #perso .couleur .image button{height:28px;}
     #boutique{right:64px; width:min(560px,50vw); top:46px; translate:none; max-height:calc(100dvh - 92px); padding:10px;}
     #vignettes{grid-template-columns:repeat(5,1fr); gap:6px;} #vignettes button{font-size:11px; padding:5px 4px 7px; gap:3px;} #vignettes i{width:min(100%,15vh);} #boutique p{display:none;}
-    #fiche{left:64px; right:auto; width:min(320px,40vw); top:auto; bottom:44px; display:block;}
-    #fiche li{display:none; grid-template-columns:16px 1fr; gap:2px 12px; font-size:13px; background:color-mix(in srgb, var(--c,#8a8a85) 16%, #fff); border-radius:20px; padding:10px 12px; animation:none;}
-    #fiche li.active{display:grid;}
-    #entree{bottom:40px;} #reserver{bottom:48px;}
+    #fiche{left:64px; right:auto; width:min(330px,38vw); top:auto; bottom:58px; gap:5px;}
+    #fiche li{grid-template-columns:10px 1fr; gap:0 8px; font-size:10.5px; line-height:1.18;} #fiche i{width:10px; height:10px; margin-top:2px;} #fiche b{font-size:12px;}
+    #entree{bottom:40px;}
   }
-  /* téléphone debout : la détection devient un viseur sombre, avec zoom sur la pièce repérée */
-  #viseur{position:absolute; left:8px; right:8px; top:17dvh; bottom:calc(212px + var(--sur-bas)); z-index:0; border-radius:30px; overflow:hidden;
-    background:radial-gradient(120% 90% at 50% 40%, #23262d, #0a0b0d 70%); animation:entre-viseur .45s cubic-bezier(.2,1.2,.4,1) backwards;}
-  #viseur[hidden], #pieces[hidden]{display:none;}
-  @keyframes entre-viseur{from{opacity:0; scale:.86}}
-  #viseur::before{content:""; position:absolute; inset:14px; border:2px solid #fff9; border-radius:18px;
-    -webkit-mask:conic-gradient(#000 0 0) top left/26px 26px no-repeat, conic-gradient(#000 0 0) top right/26px 26px no-repeat, conic-gradient(#000 0 0) bottom left/26px 26px no-repeat, conic-gradient(#000 0 0) bottom right/26px 26px no-repeat;
-    mask:conic-gradient(#000 0 0) top left/26px 26px no-repeat, conic-gradient(#000 0 0) top right/26px 26px no-repeat, conic-gradient(#000 0 0) bottom left/26px 26px no-repeat, conic-gradient(#000 0 0) bottom right/26px 26px no-repeat;}
-  #viseur i{position:absolute; left:0; right:0; top:0; height:70px; background:linear-gradient(transparent, #00e5ff26 80%, #00e5ff); animation:balaie 2.6s linear infinite;}
-  @keyframes balaie{from{translate:0 -70px} to{translate:0 70dvh}}
-  #viseur span, #viseur b{position:absolute; top:24px; color:#fff; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;}
-  #viseur span{left:28px;} #viseur b{right:28px; color:#00e5ff;}
-  #viseur span::before{content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:#ff3b3b; margin-right:7px; animation:clignote 1.2s steps(2) infinite;}
-  @keyframes clignote{50%{opacity:0}}
-  #pieces{position:absolute; left:8px; right:8px; bottom:calc(156px + var(--sur-bas)); z-index:9; display:flex; justify-content:space-between; padding:0 6px;}
-  #pieces button{width:48px; height:48px; padding:0; border-radius:50%; background:var(--c); display:grid; place-items:center; transition:scale .25s cubic-bezier(.3,2,.5,1), box-shadow .25s;
-    animation:surgit .45s cubic-bezier(.3,1.3,.5,1) backwards; animation-delay:calc(var(--n) * 55ms + .15s);}
-  #pieces button[aria-pressed="true"]{scale:1.14; box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--c);}
-  #pieces svg{width:26px; height:26px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
-  #scene.labo .badge{transition:scale .7s cubic-bezier(.3,1.15,.4,1), translate .7s cubic-bezier(.3,1.15,.4,1);}
-  #scene.labo #prise span{background:#fff; color:#0d0d0d;} #scene.labo #prise button{background:#2a2d33; color:#fff;}
-  #scene.labo #fiche{bottom:calc(70px + var(--sur-bas));}
-  #scene.labo #fiche li{height:76px; align-content:center; border:0; box-shadow:none; background:color-mix(in srgb, var(--c,#8a8a85) 16%, #fff); padding:8px 16px;}
-  #scene.labo #fiche li.active{animation:carte .35s cubic-bezier(.2,1.4,.4,1);}
-  @keyframes carte{from{translate:40px 0; opacity:0}}
-  #scene.labo #vision div{border-radius:10px;} #scene.labo #vision span{border-radius:6px; bottom:calc(100% + 4px);}
-  #scene.labo #vision div.bas span{bottom:auto; top:calc(100% + 4px);}
   .badge.dit-un-mot{animation:dit-un-mot .38s cubic-bezier(.3,1.7,.5,1);}
   @keyframes dit-un-mot{35%{scale:1.05 .95; translate:0 -8px}}
   /* message de réservation : au-dessus du bouton, jamais dessous */
   /* tablette couchée : les titres passent sous les boutons du haut et à gauche du panneau */
   @media (pointer:coarse) and (min-aspect-ratio:1/1) and (min-height:521px){ .dit, .dit.long, #reveil{top:max(60px,6vh);} .dit.decale{width:48vw;} }
   @media (min-aspect-ratio:1/1) and (max-height:520px){
-    .dit.cote{width:34vw; font-size:clamp(18px,3.2vw,30px); top:40px;} #scene #fiche li{font-size:12px; padding:8px 10px;} #fiche li b{font-size:1.15em;}
-    #fiche li.active{max-height:calc(100dvh - 200px); overflow:hidden;}
+    .dit.cote{width:34vw; font-size:clamp(18px,3.2vw,30px); top:40px;}
   }
   /* relief : épaisseur et inclinaison des menus, billes, ombres */
   #perso, #boutique{transform:perspective(1100px) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg));
     box-shadow:0 1px 0 #fff inset, 0 9px 0 color-mix(in srgb, var(--teinte) 30%, #fff),
-      calc(var(--mx, 0) * -22px) calc(26px - var(--my, 0) * 16px) 46px color-mix(in srgb, var(--teinte) 34%, #0000);}
-  #choix-forme button, #perso .pastille, #perso .oeil, #onglets i, #rayons i, #pieces button, #perso #hasard{
+      calc(var(--mx, 0) * -6.2px) calc(26px - var(--my, 0) * 4.5px) 46px color-mix(in srgb, var(--teinte) 34%, #0000);}
+  #choix-forme button, #perso .pastille, #perso .oeil, #onglets i, #rayons i, #perso #hasard{
     background-image:radial-gradient(circle at calc(34% + var(--mx, 0) * 16%) calc(26% + var(--my, 0) * 12%), #fffc 0, #fff5 14%, #fff0 42%), radial-gradient(circle at 50% 38%, #0000 55%, #0003 100%);}
   /* les bulles flottent à des profondeurs différentes : elles glissent un peu les unes par rapport aux autres */
   #choix-forme button, #vignettes button, #choix-peau .pastille{translate:calc(var(--mx, 0) * var(--z, 4px)) calc(var(--my, 0) * var(--z, 4px));
-    box-shadow:calc(var(--mx, 0) * -7px) calc(9px - var(--my, 0) * 5px) 12px #0000002e;}
+    box-shadow:calc(var(--mx, 0) * -2px) calc(9px - var(--my, 0) * 1.4px) 12px #00000019;}
   #choix-forme button:nth-child(3n), #vignettes button:nth-child(3n), #choix-peau .pastille:nth-child(odd){--z:8px;}
   #choix-forme button:nth-child(4n+1), #vignettes button:nth-child(2n){--z:2px;}
   #vignettes button{box-shadow:none;}
-  #vignettes i{box-shadow:0 0 0 5px var(--c), calc(var(--mx, 0) * -8px) calc(12px - var(--my, 0) * 6px) 16px #0004;}
-  #perso #valider{box-shadow:0 6px 0 #3b3b40, 0 14px 22px #0004; translate:0 0; transition:translate .1s, box-shadow .1s;}
-  #perso #valider:active{translate:0 5px; box-shadow:0 1px 0 #3b3b40, 0 4px 8px #0004;}
-  #perso #hasard{box-shadow:0 5px 0 #cfcfca, 0 10px 16px #0002;}
+  #vignettes i{box-shadow:0 0 0 5px var(--c), calc(var(--mx, 0) * -2.2px) calc(12px - var(--my, 0) * 1.7px) 16px #00000025;}
+  #perso #valider{box-shadow:0 6px 0 #3b3b40, 0 14px 22px #00000025; translate:0 0; transition:translate .1s, box-shadow .1s;}
+  #perso #valider:active{translate:0 5px; box-shadow:0 1px 0 #3b3b40, 0 4px 8px #00000025;}
+  #perso #hasard{box-shadow:0 5px 0 #cfcfca, 0 10px 16px #00000013;}
   /* quatre formes : quatre grandes billes, sur une ligne ou en carré selon la place */
   #scene #choix-forme{grid-template-columns:repeat(2,auto); align-content:center; row-gap:12px;}
   #scene #perso #choix-forme button{width:min(calc((100cqw - 40px) / 2), calc((100cqh - 30px) / 2));}
   @container (min-aspect-ratio:2.2/1){ #scene #choix-forme{grid-template-columns:repeat(4,auto);} #scene #perso #choix-forme button{width:min(calc((100cqw - 56px) / 4), calc(100cqh - 24px));} }
   @media (min-aspect-ratio:1/1) and (min-height:521px){ #perso{height:min(580px,68vh);} }
   @media (min-aspect-ratio:1/1) and (min-height:521px){ .dit.gauche{top:11vh;} }
-  @media (min-aspect-ratio:1/1) and (max-height:520px){ .dit.gauche{top:44px; font-size:clamp(18px,3.4vw,30px);} #scene #reserver{bottom:calc(10px + var(--sur-bas));} }
+  @media (min-aspect-ratio:1/1) and (max-height:520px){ .dit.gauche{top:44px; font-size:clamp(18px,3.4vw,30px);} #scene #fin{bottom:calc(10px + var(--sur-bas));} #reserver, #modifier{padding-block:11px;} }
   @media (max-aspect-ratio:1/1){ .dit .suite.detail{font-size:14px; line-height:1.28; margin-top:8px;} }
-  .calme .badge.dit-un-mot,
+  .calme .badge.dit-un-mot, .calme #fin #reserver,
   .calme .badge.secoue, .calme #suivant.appelle, .calme #fiche li{animation:none;}
 
   /* ---- menus : sobres et carrés, comme un instrument ; la couleur est dedans ---- */
   #perso, #boutique{background:#fff; border:2px solid #0d0d0d; border-radius:0; padding:0; gap:0;
-    box-shadow:calc(var(--mx, 0) * -10px) calc(9px - var(--my, 0) * 6px) 0 #0d0d0d12, calc(var(--mx, 0) * -20px) calc(24px - var(--my, 0) * 14px) 44px #00000014;}
+    box-shadow:calc(var(--mx, 0) * -2.8px) calc(9px - var(--my, 0) * 1.7px) 0 #0d0d0d0a, calc(var(--mx, 0) * -5.6px) calc(24px - var(--my, 0) * 3.9px) 44px #0000000b;}
   #perso #onglets, #boutique #rayons{gap:0; border-bottom:2px solid #0d0d0d; flex:none;}
   #perso #onglets button, #boutique #rayons button{border-radius:0; background:#fff; color:#0d0d0d; padding:11px 4px 9px; gap:7px; box-shadow:none; border-right:1px solid #e0e0dc; scale:1;}
   #perso #onglets button:last-child, #boutique #rayons button:last-child{border-right:0;}
@@ -313,11 +318,6 @@
   #boutique #vignettes{padding:18px 14px;}
   #boutique p{margin:auto 0 0; border-top:1px solid #e0e0dc; padding:10px 14px;}
   #perso .couleur input.lumiere, #perso .couleur input.lumiere::-webkit-slider-thumb{border-radius:0;}
-  @media (max-aspect-ratio:1/1), (max-height:520px){  /* la carte unique, sur téléphone ; la liste du grand écran reste nue */
-    #scene #fiche li.active, #scene.labo #fiche li{background:#fff; border:2px solid #0d0d0d; border-left:10px solid var(--c, #8a8a85); border-radius:0; box-shadow:none;}
-  }
-  #scene #pieces button{border-radius:0;} #scene #pieces button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff, 0 0 0 4px #0d0d0d;}
-  #viseur, #viseur::before{border-radius:0;}
   @media (max-aspect-ratio:1/1){
     #perso, #boutique{padding:0; gap:0; border-radius:0;}
     #perso #onglets button{padding:6px 0;} #perso #onglets i{width:32px; height:32px;} #boutique #rayons button{padding:6px 0;} #boutique #rayons i{width:30px; height:30px;}
@@ -326,54 +326,48 @@
   }
 
   /* ---- relief : tout est posé par-dessus, avec des ombres douces qui glissent avec le point de vue ---- */
-  #scene{--bas:0 1px 2px #0000002e, calc(var(--mx, 0) * -5px) calc(7px - var(--my, 0) * 3px) 12px -2px #00000040, calc(var(--mx, 0) * -10px) calc(18px - var(--my, 0) * 7px) 28px -8px #00000045;
-    --haut:0 2px 4px #0000002e, calc(var(--mx, 0) * -9px) calc(13px - var(--my, 0) * 6px) 20px -4px #0000004d, calc(var(--mx, 0) * -18px) calc(32px - var(--my, 0) * 13px) 46px -14px #00000059;}
+  #scene{--bas:0 1px 2px #00000019, calc(var(--mx, 0) * -1.4px) calc(7px - var(--my, 0) * 0.8px) 12px -2px #00000023, calc(var(--mx, 0) * -2.8px) calc(18px - var(--my, 0) * 2px) 28px -8px #00000026;
+    --haut:0 2px 4px #00000019, calc(var(--mx, 0) * -2.5px) calc(13px - var(--my, 0) * 1.7px) 20px -4px #0000002a, calc(var(--mx, 0) * -5px) calc(32px - var(--my, 0) * 3.6px) 46px -14px #00000031;}
   #perso, #boutique{border:1.5px solid #0d0d0d;
-    box-shadow:0 3px 8px #00000021, calc(var(--mx, 0) * -20px) calc(30px - var(--my, 0) * 14px) 50px -10px #00000042, calc(var(--mx, 0) * -38px) calc(66px - var(--my, 0) * 26px) 100px -22px #00000047;}
+    box-shadow:0 3px 8px #00000012, calc(var(--mx, 0) * -5.6px) calc(30px - var(--my, 0) * 3.9px) 50px -10px #00000024, calc(var(--mx, 0) * -10.6px) calc(66px - var(--my, 0) * 7.3px) 100px -22px #00000027;}
   /* les onglets sont des pavés posés sur la carte */
   #perso #onglets, #boutique #rayons{gap:10px; border:0; padding:12px 12px 6px;}
   #perso #onglets button, #boutique #rayons button, #perso #onglets button:last-child, #boutique #rayons button:last-child{border:1px solid #e6e6e2; box-shadow:var(--bas);
-    translate:calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px); text-shadow:0 2px 3px #00000030;}
-  #perso #onglets button[aria-selected="true"], #boutique #rayons button[aria-pressed="true"]{border-color:#0d0d0d; box-shadow:var(--haut); translate:calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 5px - 3px); text-shadow:0 2px 3px #0009;}
-  #perso #onglets i, #boutique #rayons i{box-shadow:0 2px 3px #0004, calc(var(--mx, 0) * -4px) calc(5px - var(--my, 0) * 2px) 8px -1px #0006;
+    translate:calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px); text-shadow:0 2px 3px #0000001a;}
+  #perso #onglets button[aria-selected="true"], #boutique #rayons button[aria-pressed="true"]{border-color:#0d0d0d; box-shadow:var(--haut); translate:calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 5px - 3px); text-shadow:0 2px 3px #00000054;}
+  #perso #onglets i, #boutique #rayons i{box-shadow:0 2px 3px #00000025, calc(var(--mx, 0) * -1.1px) calc(5px - var(--my, 0) * 0.6px) 8px -1px #00000038;
     translate:calc(var(--mx, 0) * 3px) calc(var(--my, 0) * 2px);}
   #perso .volet{padding:16px;}
   /* les billes et les écrans, à des hauteurs différentes */
   #perso #choix-forme button:not([aria-pressed="true"]), #perso #choix-peau .pastille:not([aria-pressed="true"]), #scene #perso .oeil:not([aria-pressed="true"]), #perso .couleur .billes .pastille{box-shadow:var(--bas);}
-  #choix-forme img{filter:drop-shadow(0 5px 4px #00000055);}
+  #choix-forme img{filter:drop-shadow(0 5px 4px #0000002f);}
   #vignettes i, #vignettes button[aria-pressed="true"] i{box-shadow:0 0 0 5px var(--c), var(--haut);}
   .couleur .roue{box-shadow:0 0 0 3px #fff, var(--haut);} .couleur .qui i, .couleur input.lumiere{box-shadow:var(--bas);}
-  #perso label span, #vignettes span, #perso .couleur .qui span, #boutique p{text-shadow:0 2px 3px #0000002b;}
+  #perso label span, #vignettes span, #perso .couleur .qui span, #boutique p{text-shadow:0 2px 3px #00000018;}
   /* les boutons du bas, posés eux aussi ; ils s'enfoncent quand on appuie */
   #perso .pied{gap:12px; border:0; padding:8px 14px 16px;}
   #perso #hasard{border:1px solid #e6e6e2; box-shadow:var(--haut); translate:calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px);}
-  #perso #valider{box-shadow:var(--haut); translate:calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px); text-shadow:0 2px 3px #000a;}
-  #perso #valider:active, #perso #hasard:active{translate:0 5px; box-shadow:0 1px 3px #0004;}
+  #perso #valider{box-shadow:var(--haut); translate:calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px); text-shadow:0 2px 3px #0000005e;}
+  #perso #valider:active, #perso #hasard:active{translate:0 5px; box-shadow:0 1px 3px #00000025;}
   /* le reste de la page */
-  .dit p, #reveil p{text-shadow:0 1px 1px #00000030, calc(var(--mx, 0) * -7px) calc(11px - var(--my, 0) * 5px) 18px #00000040;}
-  .dit .suite{text-shadow:0 1px 1px #00000021, 0 7px 12px #00000033;}
-  .fleche, #reserver, #calme, #mouvement, #prise span, #prise button, #entree button{box-shadow:var(--haut); text-shadow:0 1px 2px #0000002e;}
-  .bulle{filter:drop-shadow(0 9px 12px #00000047);}
+  .dit p, #reveil p{text-shadow:0 1px 1px #0000001a, calc(var(--mx, 0) * -2px) calc(11px - var(--my, 0) * 1.4px) 18px #00000023;}
+  .dit .suite{text-shadow:0 1px 1px #00000012, 0 7px 12px #0000001c;}
+  .fleche, #reserver, #calme, #mouvement, #prise span, #prise button, #entree button{box-shadow:var(--haut); text-shadow:0 1px 2px #00000019;}
+  .bulle{filter:drop-shadow(0 9px 12px #00000027);}
   @media (max-aspect-ratio:1/1), (max-height:520px){
-    #scene #fiche li.active, #scene.labo #fiche li, #scene #pieces button{box-shadow:var(--haut);}
     #perso #onglets, #boutique #rayons{gap:7px; padding:8px 8px 2px;} #perso .volet{padding:8px 10px;} #perso .pied{padding:6px 10px 10px; gap:9px;}
-  }
-  #scene.labo .ombre-badge{display:none;}
-  html[data-mise="debout"] #scene #choix-forme{grid-template-columns:repeat(2,minmax(0,1fr)); justify-items:center;}
-  html[data-mise="debout"] #scene #perso #choix-forme button{width:min(100%, calc(var(--lh) * .085px));}
-  @container (min-aspect-ratio:2.2/1){
-    html[data-mise="debout"] #scene #choix-forme{grid-template-columns:repeat(4,minmax(0,1fr));}
-    html[data-mise="debout"] #scene #perso #choix-forme button{width:min(100%, calc(var(--lh) * .13px));}
   }
   :root{--sur-haut:env(safe-area-inset-top, 0px); --sur-bas:env(safe-area-inset-bottom, 0px); --sur-gauche:env(safe-area-inset-left, 0px); --sur-droite:env(safe-area-inset-right, 0px);}
   /* rien sous l'encoche, l'îlot, la barre d'accueil ni dans les coins */
   @media (max-aspect-ratio:1/1){
-    html #calme, html #mouvement{top:calc(4px + var(--sur-haut));}
+    html #calme, html #coin{top:calc(4px + var(--sur-haut));}
     html .dit, html .dit.gauche, html .dit.decale, html #reveil{top:calc(max(48px, 6dvh) + var(--sur-haut));}
     html .dit.cote{top:calc(max(52px, 5dvh) + var(--sur-haut));} html .dit.compact{top:calc(max(48px, 4.5dvh) + var(--sur-haut));}
   }
+  /* grande fenêtre en hauteur : les boutons du haut y sont plus gros, les titres passent dessous */
+  @media (max-aspect-ratio:1/1) and (min-width:821px){ html .dit, html .dit.gauche, html .dit.decale, html .dit.cote, html .dit.compact, html #reveil{top:calc(max(74px, 6dvh) + var(--sur-haut));} }
   @media (min-aspect-ratio:1/1) and (max-height:520px){
-    html #calme{right:calc(4px + var(--sur-droite));} html #mouvement{left:calc(4px + var(--sur-gauche));}
+    html #calme{right:calc(4px + var(--sur-droite));} html #coin{left:calc(4px + var(--sur-gauche));}
     html #suivant{right:calc(10px + var(--sur-droite));} html #precedent{left:calc(10px + var(--sur-gauche));}
     html #perso, html #boutique{right:calc(64px + var(--sur-droite));}
     html #perso{height:calc(100dvh - 48px - var(--sur-bas));} html #boutique{max-height:calc(100dvh - 92px - var(--sur-bas));}
@@ -383,21 +377,18 @@
     html .fiches.bas.rang{left:calc(64px + var(--sur-gauche)); right:calc(64px + var(--sur-droite)); bottom:calc(58px + var(--sur-bas));}
     html #scene #fiche{left:calc(64px + var(--sur-gauche)); bottom:calc(58px + var(--sur-bas));}
     html .dit.gauche, html .dit.cote{padding-left:calc(64px + var(--sur-gauche));}
-    /* les deux boutons du labo à droite, l'un sur l'autre : la fiche garde la gauche */
-    html #prise{left:auto !important; top:auto !important; right:calc(64px + var(--sur-droite)); bottom:calc(8px + var(--sur-bas)); translate:none; flex-direction:column; align-items:flex-end; gap:6px;}
     html #entree{left:calc(150px + var(--sur-gauche));}  /* la pastille d'étape est à sa gauche */
     html #perso .couleur input.lumiere{height:24px;}
     html #scene #perso .oeil{width:42px; height:37px;}
-    html #entree, html #reserver{bottom:calc(10px + var(--sur-bas));}
+    html #entree, html #fin{bottom:calc(10px + var(--sur-bas));}
   }
   /* petits écrans : les trois boutons du haut tiennent sur une ligne */
   @media (max-width:430px), (max-height:520px){ #calme .long, #mouvement .long{display:none;} }
   @media (max-aspect-ratio:1/1){
     .dit.cote{top:max(52px,5dvh);}
-    #viseur{top:max(17dvh, calc(62px + 2.1 * clamp(28px, 8vw, 60px)));}  /* sous le titre, jamais dessus */
   }
   /* téléphone couché : les titres restent entre les boutons du haut */
-  @media (min-aspect-ratio:1/1) and (max-height:520px){ .dit, .dit.long, .dit.decale, #reveil{padding:0 190px 0 110px;} }
+  @media (min-aspect-ratio:1/1) and (max-height:520px){ .dit, .dit.long, .dit.decale, #reveil{padding:0 190px 0 160px;} }
 </style>
 <style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
 </head>
@@ -417,8 +408,8 @@
   <div class="dit cote"><p>tout ça, au creux de la main.</p><p class="suite detail">ce que la carte sait faire. son logiciel est encore en cours.</p></div>
   <div class="dit"><p>le tien t'attend.</p><p class="suite detail">ton réglage part avec ta commande. prix et date d'envoi annoncés à l'ouverture. rien n'est prélevé aujourd'hui.</p></div>
 
-  <div id="entree" hidden><button onclick="location.href='place.html'">la place</button><button id="mien">j'ai déjà le mien</button><button id="reprendre" hidden></button></div>
-  <button id="mouvement" hidden>bouger<span class="long"> avec le téléphone</span></button>
+  <div id="entree" hidden><div id="combien" role="group" aria-label="combien de badges"><span>combien ?</span><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button></div><button id="mien">j'ai déjà le mien</button><button id="reprendre" hidden></button></div>
+  <div id="coin"><a id="menu" href="index.html">← menu</a><button id="mouvement" hidden>bouger<span class="long"> avec le téléphone</span></button></div>
   <div id="memo" hidden role="status"></div>
   <div id="reveil" aria-live="polite"><p>il dormait.</p><p>tu l'as réveillé.</p></div>
   <div id="prise" hidden><span></span><button id="voir" type="button" aria-pressed="false">voir à travers</button><button id="face" hidden>revenir de face</button></div>
@@ -430,15 +421,13 @@
     <div class="volet" data-volet="peau"><div id="choix-peau"></div></div>
     <div class="volet" data-volet="yeux" id="choix-yeux"></div>
     <div class="volet" data-volet="couleur" id="choix-couleur"></div>
-    <div class="pied"><button id="hasard" aria-label="au hasard" title="au hasard"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg></button><button onclick="location.href='place.html'">place</button><button id="valider">c'est lui →</button></div>
+    <div class="pied"><button id="hasard" aria-label="au hasard" title="au hasard"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M16 8h.01M8 8h.01M8 16h.01M16 16h.01M12 12h.01"/></svg></button><button id="valider">c'est lui →</button></div>
   </div>
   <div id="boutique" class="panneau" hidden aria-label="ce qu'il y a dans le badge">
     <div id="rayons" class="rang"></div>
     <div id="vignettes"></div>
     <p>les images viennent du vrai logiciel, dans son simulateur. d'autres applis à installer : la boutique est en préparation.</p>
   </div>
-  <div id="viseur" hidden><span>analyse en direct</span><b></b><i></i></div>
-  <nav id="pieces" hidden aria-label="les pièces repérées"></nav>
   <ul id="fiche" hidden>
     <li style="--n:0; --c:#8e2de2"><i></i><b>son anneau</b><span>tu le pends à tes clés.</span></li>
     <li style="--n:1; --c:#ff9d00"><i></i><b>sa coque</b><span>six matières, quatre formes.</span></li>
@@ -449,7 +438,7 @@
   </ul>
   <button id="calme" aria-pressed="false">calmer<span class="long"> les animations</span></button>
   <div class="bulle" hidden></div>
-  <button id="reserver" hidden>commander le mien</button>
+  <div id="fin" hidden><button id="modifier">modifier</button><button id="reserver">commander le mien</button></div>
   <button class="fleche" id="precedent" aria-label="scène précédente">←</button>
   <button class="fleche appelle" id="suivant" aria-label="scène suivante">→</button>
   <nav id="etapes" aria-label="scènes"></nav>
@@ -458,7 +447,7 @@
 </main>
 
 <script src="habitants.js"></script>
-<script src="ecrans.js?v=4"></script>
+<script src="ecrans.js?v=8"></script>
 <script src="effets.js"></script>
 <script src="vision.js"></script>
 <script src="perso.js"></script>
@@ -467,8 +456,14 @@
 <script src="fusee.js"></script>
 <script src="version.js"></script>
 <script src="voisins.js"></script>
+<script src="troupe.js"></script>
+<script src="profondeur.js"></script>
+<script src="equipe.js"></script>
 <script src="details.js"></script>
+<script src="moteur.js"></script>
+<script src="solveur.js"></script>
 <script src="mise.js"></script>
+<script src="cadrage.js"></script>
 <script src="gestes.js"></script>
 <script src="nuage.js"></script>
 <script src="carton.js"></script>
@@ -480,6 +475,7 @@
   const choix = { forme:'N10_etoile', peau:'chrome', ...JSON.parse(localStorage.getItem('badge_choix') || '{}') };
   for (const [cle, valeur] of Object.entries(Perso.DEFAUT)) choix[cle] ??= valeur;
   if (!FORMES[choix.forme]) choix.forme = 'N10_etoile';  // une forme retirée, gardée d'une visite précédente
+  Equipe.installer(choix, FORMES, PEAUX);  // un ou plusieurs badges (equipe.js)
   const [PERSO, BOUTIQUE, RENCONTRE, DEDANS] = [1, 8, 9, 10];
 
   const scene = document.getElementById('scene');
@@ -498,7 +494,8 @@
   // à la première visite, personne ne dépasse « sur mesure » sans avoir dit « c'est lui »
   let persoFait = !!(localStorage.getItem('badge_perso') || localStorage.getItem('badge_mien'));
   let cible = Math.min(persoFait ? N - 1 : PERSO, Math.max(0, +location.hash.slice(1) || 0)), pos = cible;
-  let courante = -1, depuis = 0, tourne = 0, reaction = null, moment = 0, secoue = false, finParole = 0;
+  let dureeReveil = 2.7;
+  let demarre = false, courante = -1, depuis = 0, tourne = 0, reaction = null, moment = 0, secoue = false, finParole = 0;
   const souris = { x:innerWidth / 2, y:innerHeight / 2, t:-1e9 };
 
   function creer(forme) {
@@ -507,11 +504,13 @@
     el.forme = forme;
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', `badge ${FORMES[forme]}`);
-    scene.appendChild(el);
+    const loge = Object.assign(document.createElement('div'), { className:'loge' });
+    loge.appendChild(el);
+    scene.appendChild(loge);
     return Ecrans.badge(el);
   }
   const etoile = creer('N10_etoile'), fleur = creer('L'), trefle = creer('N1_galet');
-  const badges = [etoile, fleur, trefle];
+  const badges = [etoile, fleur, trefle, creer('G'), creer('N10_etoile')];  // jusqu'à cinq
   // ---- à la dernière scène : deux voisins de la famille de TON badge (voisins.js), nouveaux à chaque visite ----
   let tirage = null, pour = '';
   function compagnons() {
@@ -519,43 +518,13 @@
     if (cle !== pour) { pour = cle; tirage = Voisins.tirer(choix); }
     return tirage.voisins;
   }
-  const cartes = [...document.querySelectorAll('#fiche li')], PIECES = ['anneau', 'coque', 'ecran', 'yeux', 'micro', null];
-  let piece = 0, pieceChoisie = 0;
-  const choisirPiece = (k, duree = 0) => { piece = k; pieceChoisie = performance.now() + duree; };
-  for (const li of cartes) li.onclick = () => choisirPiece((piece + 1) % PIECES.length, 4000);
-  const ICONES_PIECES = ['<circle cx="12" cy="12" r="7"/>', '<path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/>', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',
-    '<path d="M8.5 8v8M15.5 8v8" style="stroke-width:4"/>', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-    '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'];
-  const boutonsPieces = cartes.map((li, k) => {
-    const b = Object.assign(document.createElement('button'), { type:'button', innerHTML:`<svg viewBox="0 0 24 24">${ICONES_PIECES[k]}</svg>` });
-    b.setAttribute('aria-label', li.querySelector('b').textContent);
-    b.style.setProperty('--c', li.style.getPropertyValue('--c') || '#6b6f78');
-    b.style.setProperty('--n', k);
-    b.onclick = () => { Object.assign(orbite, { az:0, el:5, base:{ az:0, el:5 } }); choisirPiece(k, 6000); };
-    document.getElementById('pieces').appendChild(b);
-    return b;
-  });
-  // zoom macro : la pièce repérée vient au milieu du viseur, en plus grand
-  const ZOOM = { anneau:1.75, coque:1, ecran:1.3, yeux:2.1, micro:2.3 };
-  function viser_piece(actif) {
-    const z = actif && Vision.zone(etoile, PIECES[piece]), k = z ? ZOOM[PIECES[piece]] ?? 1 : 1;
-    if (k === 1) { etoile.style.scale = etoile.style.translate = ''; return; }
-    const viseur = document.getElementById('viseur').getBoundingClientRect(), W = etoile.offsetWidth, H = etoile.offsetHeight;
-    let py = (z[1] + z[3]) / 2;
-    if (PIECES[piece] === 'micro') py = z[1] + (z[3] - z[1]) * .5;
-    const px = (z[0] + z[2]) / 2, ox = W * .5, oy = H * .08;
-    const tx = viseur.left + viseur.width / 2 - etoile.offsetLeft - ox - k * (px * W - ox - W / 2);
-    const ty = viseur.top + viseur.height / 2 - etoile.offsetTop - oy - k * (py * H - oy - H / 2);
-    etoile.style.scale = k;
-    etoile.style.translate = `${tx}px ${ty}px`;
-  }
 
   // ---- la boutique : ce que le logiciel fait déjà, par famille ----
   const RAYONS = {
-    'anti-stress':[['spinner', 'hand spinner'], ['bulles', 'bulles'], ['sable', 'sable'], ['kaleido', 'kaléidoscope'], ['orbites', 'orbites']],
-    'jeux':[['serpent', 'serpent'], ['briques', 'casse‑briques'], ['sudoku', 'sudoku'], ['demineur', 'démineur'], ['dames', 'dames à deux'], ['jeux', 'et 40 autres']],
+    'anti-stress':[['spinner', 'hand spinner'], ['bulles', 'bulles'], ['sable', 'sable'], ['kaleido', 'kaléido\u00adscope'], ['orbites', 'orbites']],
+    'jeux':[['serpent', 'serpent'], ['briques', 'casse-briques'], ['sudoku', 'sudoku'], ['demineur', 'démineur'], ['dames', 'dames à deux'], ['jeux', 'et 40 autres']],
     'applis':[['dictaphone', 'dictaphone'], ['lecteur', 'lecteur'], ['fichiers', 'fichiers'], ['compagnon', 'compagnon'], ['rencontres', 'rencontres'],
-      ['lampe', 'lampe'], ['niveau', 'niveau'], ['ia', 'assistant IA'], ['menu', 'le menu']],
+      ['lampe', 'lampe'], ['niveau', 'niveau'], ['ia', 'ton IA'], ['menu', 'le menu']],
   };
   const TEINTE_RAYON = { 'anti-stress':{ c:'#14b8a6', rang:6 }, jeux:{ c:'#ff7a1a', rang:0 }, applis:{ c:'#3b82f6', rang:3 } };
   const rayon = { nom:'anti-stress', ecran:'spinner', touche:-1e9 };
@@ -565,6 +534,8 @@
     document.getElementById('boutique').style.setProperty('--teinte', TEINTE_RAYON[nom].c);
     const zone = document.getElementById('vignettes');
     zone.textContent = '';
+    const deux = RAYONS[nom].length < 7;   // cinq ou six images : deux rangées de trois, un peu plus grandes
+    zone.style.setProperty('--rangee', deux ? 3 : 5); zone.style.setProperty('--rond', deux ? '72px' : '66px');
     for (const [cle, titre] of RAYONS[nom]) {
       const b = Object.assign(document.createElement('button'), { type:'button' });
       b.dataset.ecran = cle;
@@ -600,7 +571,7 @@
   Vision.installer(scene);
   Nuage.installer(scene);
   const CORPS = { [PERSO]:'perso', [BOUTIQUE]:'boutique', [DEDANS]:'fiche' };
-  Mise.installer(dits, i => CORPS[i] ? document.getElementById(CORPS[i]) : Details.bloc(i));
+  Mise.installer(dits, i => CORPS[i] ? document.getElementById(CORPS[i]) : Details.bloc(i), tailleDans);
 
   const ETAPES = [['réveil','#ffc42e'], ['sur mesure','#ff7a1a'], ['regard','#00c2ff'], ['tic‑tac','#14b8a6'], ['vertige','#8bd100'], ['murmures','#ff2bd6'],
     ['souvenirs','#8e6bff'], ['ondes','#48c2f6'], ['récré','#ff4d5a'], ['rencontres','#5ce08a'], ['sous la coque','#b06bff'], ['le tien','#f6c31c']];
@@ -624,7 +595,7 @@
     const ici = Math.round(pos);
     if (!persoFait && but > PERSO) { but = PERSO; rappeler(); }
     // pendant qu'il se réveille la page a l'air immobile : un coup de molette de plus ne saute pas sa page
-    else if (!net && but > PERSO && moment && performance.now() - moment < 2900) return;
+    else if (!net && but > PERSO && moment && performance.now() - moment < (dureeReveil + .2) * 1000) return;
     // depuis le début, le premier pas reste le réveil
     if (net && but !== ici && !reduit && courante >= 0 && !(ici === 0 && but === PERSO)) {
       saut = { t:performance.now(), sens:Math.sign(but - ici), de:[...badges].map(el => el.dernier && { ...el.dernier }) };
@@ -637,9 +608,10 @@
     history.replaceState(null, '', '#' + cible);
   }
 
+  const prevus = {};   // où le badge de chaque page était prévu : sert à mesurer la place autour
   // où se trouve chaque badge dans chaque scène (x, y, h en % de la fenêtre) : [le tien, les deux autres]
   function plan(i, age) {
-    const large = innerWidth > innerHeight;
+    const large = Mise.v.large;
     const droite = { x:135, y:58, h:46, o:0 }, gauche = { x:-35, y:58, h:46, o:0 };
     let a = { x:50, y:large ? 61 : 57, h:large ? 66 : 50, o:1, angle:0, peau:choix.peau, type:'perso' }, b = droite, c = gauche;
     switch (i) {
@@ -657,8 +629,7 @@
         b = { ...a, x:large ? 69 : 73, vue:'face', peau:'chrome', type:'yeux_bleus', bavard:1, regard:{ x:-1, y:0 } };
         break;
       case DEDANS: {
-        const haut = innerHeight * .17, pied = innerHeight - 212 * Mise.v.k;  // le viseur, sur téléphone debout
-        a = { ...a, x:large ? 68 : 50, y:large ? 49 : (haut + pied) / 2 / innerHeight * 100, h:large ? 70 : (pied - haut) * .84 / innerHeight * 100,
+        a = { ...a, x:large ? 68 : 50, y:49, h:large ? 70 : 40,
           peau:transparent ? 'cristal' : choix.peau, regard:{ x:0, y:0 }, detecte:true };
         break;
       }
@@ -669,13 +640,47 @@
         c = { ...b, x:large ? 26 : 19, regard:{ x:1, y:0 }, ...gauche_ };
     }
     Mise.poserPlan(i, a, b, c);  // grand écran et debout : la place se calcule d'après la fenêtre (mise.js)
-    return [a, b, c];
+    // puis on les range dans la place vraiment libre de la page (cadrage.js)
+    prevus[i] = { x:a.x / 100 * innerWidth, y:a.y / 100 * innerHeight };
+    if (Cadrage.zone(i)) {
+      const forme = k => ECRAN.N10_etoile[0] / ECRAN[k]?.[0] || 1.1;
+      const paire = i === RENCONTRE ? .5 : 1, demande = a.h;
+      a = Cadrage.ranger(i, a, i === N - 1 ? hauteurDe(a, true) : 1e4, forme(choix.forme), paire);   // aussi grand que la place le permet
+      const recul = Math.min(1, a.h / demande);   // les compagnons reculent d'autant
+      const suivre_ = e => i === RENCONTRE ? Cadrage.ranger(i, e, a.h / 100 * innerHeight, 1.1, paire)
+        : e.o && e.x > 0 && e.x < 100 ? Cadrage.ranger(i, e, hauteurDe(e, false) * Math.max(.6, recul), 1.1, .6) : e;
+      b = suivre_(b); c = suivre_(c);
+      if (i === RENCONTRE) { a.y = b.y = (a.y + b.y) / 2; const z = Cadrage.zone(i), m = (z.g + z.d) / 2, q = (z.d - z.g) / 4;
+        a.x = (m - q) / innerWidth * 100; b.x = (m + q) / innerWidth * 100; }
+    }
+    return Equipe.disposer(i, a, b, hauteurDe(a, true), Equipe.n > 1 ? placeLibre(i) : {}) ?? [a, b, c, droite, droite];  // à plusieurs, chacun sa place
+  }
+
+  // la taille d'un badge, d'une paire ou de la troupe dans une place donnée : sert à choisir la meilleure place
+  const jauges = {};
+  function tailleDans(i) {
+    const n = Equipe.n, cle = `${i}/${n}`;
+    return jauges[cle] ??= Object.assign(n > 1 ? (L, H) => Equipe.tailleDans(i, L, H) : (L, H) => Math.min(H, L / (i === RENCONTRE || i === N - 1 ? 1.7 : .82)), { cle });
+  }
+
+  // ce qui reste libre pour la rangée : à côté du texte, ou entre le titre et les boutons (pages centrées)
+  const solGarde = {};
+  function placeLibre(i) {
+    const mesuree = Cadrage.zone(i);
+    if (mesuree) return { x0:mesuree.g / innerWidth, x1:mesuree.d / innerWidth, haut:mesuree.haut, bas:mesuree.bas };
+    const libre = {};
+    if (i === 0 || i === N - 1) {
+      const bouton = document.getElementById(i ? 'fin' : 'combien').getBoundingClientRect();
+      if (bouton.height) solGarde[i] = bouton.top;          // caché pendant un mouvement : on garde la dernière mesure
+      if (solGarde[i]) libre.bas = solGarde[i] - 16;
+    }
+    return libre;
   }
 
   const melange = (u, v, f) => u + (v - u) * f;
 
   // en portrait, un badge seul peut prendre plus de largeur ; deux badges côte à côte, moins
-  const largeurDe = (e, seul) => e.l ?? (innerWidth > innerHeight || e.bavard !== undefined || !seul ? 1.05 : 2);
+  const largeurDe = (e, seul) => e.l ?? (Mise.v.large || e.bavard !== undefined || !seul ? 1.05 : 2);
   function hauteurDe(e, seul) { return Math.min(e.h * innerHeight / 100, e.h * largeurDe(e, seul) * innerWidth / 100); }
   function poser(el, etat, x, y, hauteur, o) {
     Object.assign(el.style, { left:x + '%', top:y + '%', height:hauteur + 'px', opacity:o, zIndex:etat.z || 1 });
@@ -697,35 +702,55 @@
     const tour = (catalogue[forme]?.[peau] ?? []).filter(v => v[0] === 'r');
     return tactile ? tour.filter(v => Math.abs(+v.slice(1)) % 8 === 0) : tour;  // moitié moins d'images sur téléphone
   }
-  // en mouvement : une image floue tous les 2 degrés (4 sur téléphone), assez pour 60 à 120 images par seconde
+  // à quatre et cinq sur téléphone : un angle sur deux, pour que les cinq tours restent en mémoire
+  const toursBande = (forme, peau) => toursDe(forme, peau).filter(v => !tactile || Equipe.n < 4 || Math.abs(+v.slice(1)) % 16 === 0);
+  // en mouvement : les tours en grand (render/blender_pipeline/nette.py). Pour une forme pas encore rendue en grand,
+  // le badge seul garde ses images de mouvement (un peu floues, mais mieux que des petites agrandies)
   const fluidesDe = (forme, peau) => (catalogue[forme]?.[peau] ?? []).filter(v => v[0] === 'v' && (!tactile || +v.slice(1) % 4 === 0));
   const FLUIDE_COMPLET = tactile ? 80 : 160;  // sur 90 et 180
-  const vuesDemandees = new Set();
+  let nettes = [];   // les formes dont les tours en grand sont livrés
+  const vuesDemandees = new Map();
   function demanderVue(forme, peau, vue) {
-    const cle = `${forme}/${peau}/${vue}`;
-    if (vuesDemandees.has(cle)) return;
-    vuesDemandees.add(cle);
+    const cle = `${forme}/${peau}/${vue}`, t = performance.now();
+    if (t - (vuesDemandees.get(cle) ?? -1e9) < 3000 || Ecrans.disponible(forme, peau, vue)) return;  // jetée de la mémoire : redemandée
+    vuesDemandees.set(cle, t);
     Ecrans.precharger(forme, peau, vue).catch(() => {});
   }
   // une seule photo à la fois : avec deux photos fondues, l'écran (collé sur une seule) semblait décrocher
-  function vueDe(angle, vitesse, vif) {
+  // forme, peau : le badge qu'on tourne ; plein : la photo tournante dès qu'il n'est pas sur un angle net (à plusieurs)
+  function vueDe(angle, vitesse, vif, forme = choix.forme, peau = choix.peau, plein = false) {
     angle = ((angle + 180) % 360 + 360) % 360 - 180;
     const ecart = a => Math.abs(((a - angle + 540) % 360) - 180);
     const proche = liste => liste.reduce((m, v) => ecart(v[1]) < ecart(m[1]) ? v : m);
     const nette = proche(ANGLES);
     if (!vif && ecart(nette[1]) < 6) return { vue:nette[0], fondu:null };
-    // entre deux photos nettes : les images tous les 2 degrés, grandes ; jamais les anciennes petites
-    const flous = fluidesDe(choix.forme, choix.peau);
+    const flous = plein || nettes.includes(forme) ? [] : fluidesDe(forme, peau);
     if (vif && flous.length >= FLUIDE_COMPLET) {
       const angles = flous.map(v => [v, +v.slice(1)]);
       const vue = proche(angles)[0];
-      demanderVue(choix.forme, choix.peau, vue);
-      demanderVue(choix.forme, choix.peau, proche(angles.map(v => [v[0], v[1] + 4]))[0]);
-      if (Ecrans.disponible(choix.forme, choix.peau, vue)) return { vue, fondu:null };
+      demanderVue(forme, peau, vue);
+      demanderVue(forme, peau, proche(angles.map(v => [v[0], v[1] + 4]))[0]);
+      if (Ecrans.disponible(forme, peau, vue)) return { vue, fondu:null };
     }
-    const tour = toursDe(choix.forme, choix.peau);
-    if (!vif || !tactile && !vitesse || tour.length < TOUR_COMPLET) return { vue:nette[0], fondu:null };
-    return { vue:proche(tour.map(v => [v, +v.slice(1)]))[0], fondu:null };
+    const tour = toursDe(forme, peau);
+    if (tour.length < TOUR_COMPLET || (plein ? ecart(nette[1]) < 6 : !vif || !tactile && !vitesse)) return { vue:nette[0], fondu:null };
+    const vue = proche((plein ? toursBande(forme, peau) : tour).map(v => [v, +v.slice(1)]))[0];
+    demanderVue(forme, peau, vue);
+    return { vue:Ecrans.disponible(forme, peau, vue) ? vue : nette[0], fondu:null };
+  }
+  // leurs tours complets, chargés d'avance en fond (une fois chacun) pour que la rotation ne saute pas
+  let prechargees = -1, inspecte = 0;
+  const toursCharges = new Set();
+  let hautTours = 0;
+  let fileTours = Promise.resolve();
+  function chargerTours() {
+    for (let m = 0; m < Equipe.n; m++) {
+      const { forme, peau } = Equipe.look(m), tour = toursBande(forme, peau), cle = forme + peau + tour.length;
+      if (!tour.length || toursCharges.has(cle)) continue;
+      toursCharges.add(cle);
+      for (let k = 0; k < tour.length; k += 5)
+        fileTours = fileTours.then(() => Promise.all(tour.slice(k, k + 5).map(v => Ecrans.precharger(forme, peau, v).catch(() => {}))));
+    }
   }
 
   // orbite : la coque cristal photographiée de partout ; repli sur le tour horizontal tant qu'elle n'est pas rendue
@@ -764,7 +789,7 @@
     const r = REPLI.find(v => v[0] === vue);
     return r ? [r[1], r[2]] : null;
   };
-  function dedans(el, ms, dt, seule) {
+  function dedans(el, ms, dt) {
     const [az, haut] = angleDe(el.vue?.vue) ?? [orbite.az, orbite.el], entiere = el.vue?.vue[0] === 'o';
     const ecart = Math.hypot(tour(orbite.az - az), orbite.el - haut);
     const vitesse = dt ? (Math.abs(tour(orbite.az - tourne3d.az)) + Math.abs(orbite.el - tourne3d.el)) / dt : 0;
@@ -796,7 +821,7 @@
        (carre.x + b[2] * carre.w - rect.left) / rect.width, (carre.y + b[3] * carre.h - rect.top) / rect.height]]));
     // posé : écran, yeux et micro sont lus sur la photo elle-même, verre compris
     if (zones?.ecran && !nuageux) Object.assign(zones, Vision.surPhoto(el.vue, choix) ?? {});
-    Vision.suivre(el, { ...choix, peau:peauDedans() }, ms, reduit, seule, zones || undefined);
+    Vision.suivre(el, { ...choix, peau:peauDedans() }, ms, reduit, zones || undefined);
   }
   function quitterDedans() {
     Nuage.cacher(); Vision.cacher();
@@ -822,7 +847,7 @@
     const suite = 1 - Math.exp(-dt * 7);
     tete.az += (az - tete.az) * suite;
     tete.el += (haut - tete.el) * suite;
-    const liste = [...vues, ...vuesSuivi('t')];  // t : les vues entre celles du suivi, une tous les 3,5°
+    const liste = vues;  // les vues entre deux (t) ont un flou de mouvement : l'écart est pris par l'inclinaison (±5°)
     const ecart = v => Math.abs(v[1] - tete.az) + Math.abs(v[2] - tete.el) * 1.3;
     const vue = liste.reduce((m, v) => ecart(v) < ecart(m) ? v : m)[0];
     demanderVue(choix.forme, choix.peau, vue);
@@ -834,11 +859,11 @@
     const borne = v => Math.max(-5, Math.min(5, v)).toFixed(2);
     el.toile.style.transform = m ? `perspective(1600px) rotateY(${borne(m[1] - el.tete.az)}deg) rotateX(${borne(m[2] - el.tete.el)}deg)` : '';
     // l'ombre tourne avec lui, et la lumière ne bouge pas avec la souris pendant qu'il la suit
-    if (el.ombre) Object.assign(el.ombre.style, { transform:el.toile.style.transform, translate:m ? '0 30px' : 'calc(var(--mx, 0) * -26px) calc(30px - var(--my, 0) * 18px)' });
+    if (el.ombre) Object.assign(el.ombre.style, { transform:el.toile.style.transform, translate:m ? '0 4%' : 'calc(var(--mx, 0) * -7.3px) calc(4% - var(--my, 0) * 5px)' });
   }
   let suiviCharge = '';
   async function prechargerSuivi() {
-    const liste = [...vuesSuivi(), ...vuesSuivi('t')], cle = choix.forme + choix.peau + liste.length;
+    const liste = vuesSuivi(), cle = choix.forme + choix.peau + liste.length;
     if (cle === suiviCharge || cible < 1 || cible > 3 || !liste.length) return;
     suiviCharge = cle;
     const { forme, peau } = choix;
@@ -864,7 +889,7 @@
   let jailli = -1e9;
   function jaillis(el, options, repit = 450) {
     const ms = performance.now();
-    if (reduit || ms - jailli < repit || !el || +el.style.opacity < .5 || scene.classList.contains('labo')) return;
+    if (reduit || ms - jailli < repit || !el || +el.style.opacity < .5) return;
     jailli = ms;
     const r = el.toile.getBoundingClientRect(), s = scene.getBoundingClientRect();
     Effets.jaillir(r.left + r.width / 2 - s.left, r.top + r.height * .58 - s.top, Math.min(r.width, r.height) * .52, options);
@@ -883,7 +908,7 @@
     etoile.azAvant = tete?.az;
     // et de temps en temps, tout seul
     if (pose && courante !== DEDANS && ms - jailli > 5200 + 3000 * Math.abs(Math.sin(ms / 1700)))
-      jaillis(etoile, { combien:7, angle:-Math.PI / 2 + Math.sin(ms / 900) * 1.4, ouverture:1.1 });
+      jaillis(badges[Math.floor(ms / 5200) % Equipe.n], { combien:7, angle:-Math.PI / 2 + Math.sin(ms / 900) * 1.4, ouverture:1.1 });
   }
   scene.addEventListener('pointerdown', e => {  // on le touche
     if (e.target.closest('button, a, input, #perso, #fiche, #boutique') || courante === DEDANS) return;
@@ -891,20 +916,87 @@
     if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) jaillis(etoile, { combien:20 }, 200);
   });
 
-  // bulle au-dessus d'un badge, gardée dans la fenêtre
+  // La bulle se pose à côté de celui qui parle : au-dessus d'abord ; si un titre, un bouton ou un autre badge y est
+  // déjà, à droite, à gauche ou en dessous. Le côté est choisi au début de la réplique et ne change que s'il se bouche.
+  const cotesBulle = {
+    haut:(r, w, h, e) => [r.left + r.width / 2 - w / 2, r.top - h - e],
+    droite:(r, w, h, e) => [r.right - r.width * .06 + e, r.top + r.height * .5 - h / 2],
+    gauche:(r, w, h, e) => [r.left + r.width * .06 - w - e, r.top + r.height * .5 - h / 2],
+    bas:(r, w, h, e) => [r.left + r.width / 2 - w / 2, r.bottom + e],
+  };
+  let bulleVue = 0;
+  function genes(el) {   // ce que la bulle ne doit pas couvrir, et combien ça compte
+    const liste = [];
+    for (const p of [...dits[courante].querySelectorAll('p'), ...document.querySelectorAll('#reveil p')]) {
+      if (+getComputedStyle(p).opacity < .3 || +p.parentNode.style.opacity === 0 && p.parentNode.id !== 'reveil') continue;
+      const s = document.createRange();
+      s.selectNodeContents(p);
+      for (const r of s.getClientRects()) liste.push([r, 4]);
+    }
+    for (const e of document.querySelectorAll('#coin > *, #calme, #etapes, .fleche:not([disabled]), #perso:not([hidden]), #boutique:not([hidden]), .fiches:not([hidden]) article, #fiche:not([hidden]) li, #reserver, #modifier, #prise:not([hidden]) > *, #entree:not([hidden]) button')) {
+      const r = e.getBoundingClientRect();
+      if (r.width) liste.push([r, 3]);
+    }
+    for (const b of badges) if (b.style.opacity > .4) {
+      const r = b.getBoundingClientRect();
+      liste.push([{ left:r.left + r.width * .1, right:r.right - r.width * .1, top:r.top + r.height * (b === el ? .1 : .05), bottom:r.bottom - r.height * .05 }, b === el ? 2 : 2.5]);
+    }
+    return liste;
+  }
   function dire(el, phrase) {
     bulle.hidden = !el;
-    if (!el) return;
-    if (bulle.textContent !== phrase) { bulle.textContent = phrase; bulle.style.animation = 'none'; void bulle.offsetWidth; bulle.style.animation = ''; }
-    const k = Mise.v.k, r = el.getBoundingClientRect(), demi = bulle.offsetWidth * k / 2 + 8;  // la bulle est agrandie : ses positions aussi
-    bulle.style.left = Math.max(demi, Math.min(innerWidth - demi, r.left + r.width / 2)) / k + 'px';
-    const titre = [...dits[courante].querySelectorAll('p')].filter(p => +getComputedStyle(p).opacity > .3 && p.offsetParent).pop().getBoundingClientRect();
-    bulle.style.top = Math.max(titre.bottom + bulle.offsetHeight * k + 4, r.top - 6) / k + 'px';
+    if (!el) { bulle.cote = null; return; }
+    if (bulle.textContent !== phrase || bulle.qui !== el) { bulle.textContent = phrase; bulle.qui = el; bulle.cote = null;
+      // une bulle peut aussi être plus étroite et plus haute : on garde celle qui gêne le moins
+      bulle.tailles = [1, .68, .46].map(f => { bulle.style.maxWidth = ''; const m = bulle.offsetWidth * f + 'px'; bulle.style.maxWidth = f === 1 ? '' : m; return [bulle.offsetWidth, bulle.offsetHeight, bulle.style.maxWidth]; });
+      bulle.style.animation = 'none'; void bulle.offsetWidth; bulle.style.animation = ''; }
+    const k = Mise.v.k, r = el.getBoundingClientRect(), ms = performance.now();
+    let w = 0, h = 0;
+    const prendre = t => { [w, h] = [t[0] * k, t[1] * k]; return t; };
+    const place = cote => {
+      const [x, y] = cotesBulle[cote](r, w, h, 10 * k);
+      return [Math.max(6, Math.min(innerWidth - w - 6, x)), Math.max(6, Math.min(innerHeight - h - 6, y))];
+    };
+    if (!bulle.cote || ms - bulleVue > 200) {
+      bulleVue = ms;
+      const tout = genes(el);
+      let mieux = null, note = Infinity;
+      const etalon = bulle.tailles[0][0] * bulle.tailles[0][1] * k * k, avant = bulle.cote, avecT = bulle.taille;
+      for (const taille of bulle.tailles) Object.keys(cotesBulle).forEach((cote, rang) => {
+        prendre(taille);
+        const [x, y] = place(cote);
+        let gene = (rang * .05 + bulle.tailles.indexOf(taille) * .12 - (cote === avant && taille === avecT ? .25 : 0)) * etalon;
+        for (const [b, poids] of tout) gene += poids * Math.max(0, Math.min(x + w, b.right) - Math.max(x, b.left)) * Math.max(0, Math.min(y + h, b.bottom) - Math.max(y, b.top));
+        if (gene < note) { note = gene; mieux = cote; bulle.taille = taille; }
+      });
+      bulle.cote = bulle.dataset.cote = mieux;
+      bulle.style.maxWidth = bulle.taille[2];
+    }
+    prendre(bulle.taille);
+    const [x, y] = place(bulle.cote);
+    bulle.style.left = x / k + 'px';
+    bulle.style.top = y / k + 'px';
+    // la pointe vise le badge, même quand la bulle est retenue par le bord de l'écran
+    const vertical = bulle.cote === 'haut' || bulle.cote === 'bas';
+    bulle.style.setProperty('--pointe', Math.max(18, Math.min((vertical ? w : h) / k - 18, (vertical ? r.left + r.width / 2 - x : r.top + r.height * .5 - y) / k)).toFixed(0) + 'px');
+  }
+  // les mots du titre arrivent un par un, par crans de pixels
+  function arriverTitre(k) {
+    if (reduit) return;
+    let n = 0;
+    for (const p of dits[k].querySelectorAll('p:not(.suite)')) {
+      const mots = p.textContent.split(' ');
+      p.replaceChildren(...mots.flatMap((m, j) => {
+        const e = Object.assign(document.createElement('span'), { className:'mot', textContent:m });
+        e.style.setProperty('--n', n++);
+        return j ? [' ', e] : [e];
+      }));
+    }
   }
   function reagir(phrase, secouer = true) {
     reaction = { phrase, t:performance.now() };
     if (!secouer) return;
-    etoile.classList.remove('secoue'); void etoile.offsetWidth; etoile.classList.add('secoue');
+    for (const el of courante === PERSO ? [etoile] : badges.slice(0, Equipe.n)) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
   }
 
   // on le laisse tranquille quelques secondes dès qu'on touche à un menu
@@ -961,23 +1053,28 @@
     if (cible === PERSO && pos < .02 && !moment && !reduit) moment = ms;
     if (cible !== PERSO) moment = 0;  // il a continué de défiler : on enchaîne
     const tm = moment ? (ms - moment) / 1000 : -1;
-    if (tm >= 0 && tm < 2.7) {
+    const prenoms = [...Array(Equipe.n).keys()].map(Equipe.nom);
+    dureeReveil = Equipe.n > 1 ? Troupe.duree('reveil', Equipe.n, Equipe.ici, prenoms) / 1000 : 2.7;
+    if (tm >= 0 && tm < dureeReveil) {
       const doux = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
-      pos = .5 * doux(tm / .6) + .5 * doux((tm - 2.1) / .6);
+      pos = .5 * doux(tm / .6) + .5 * doux((tm - dureeReveil + .6) / .6);
     } else pos = reduit || Math.abs(cible - pos) < .001 ? cible : pos + (cible - pos) * (1 - Math.exp(-dt * 6));
     let arrive = 1;  // part du saut déjà faite, 0 à 1
+    let finSaut = false;
     if (saut) {
-      const u = Math.min(1, Math.max(0, (ms - saut.t) / DUREE_SAUT));
-      arrive = 1 - (1 - u) ** 3;  // part vite, se pose doucement
-      if (u >= 1) saut = null;
+      const u = Math.min(1, Math.max(0, (ms - saut.t) / (saut.duree ?? DUREE_SAUT)));
+      arrive = saut.rebond ? 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2 : 1 - (1 - u) ** 3;  // part vite, se pose doucement
+      // en troupe, ils partent l'un après l'autre
+      if (ms - saut.t >= (saut.duree ?? DUREE_SAUT) + (Equipe.n > 1 && !saut.rebond ? 100 + 45 * (Equipe.n - 1) : 0)) finSaut = true;
     }
-    const eveille = tm >= 0 && tm < 2.7;
+    const eveille = tm >= 0 && tm < dureeReveil;
+    const bande_ = Equipe.n > 1;
     const [dormait, reveille] = document.querySelectorAll('#reveil p');
-    dormait.classList.toggle('visible', eveille && tm > .62 && tm < 2.15);
-    reveille.classList.toggle('visible', eveille && tm > 1.2 && tm < 2.15);
+    dormait.classList.toggle('visible', eveille && tm > .62 && tm < (bande_ ? 3.2 : 2.15));
+    reveille.classList.toggle('visible', eveille && tm > (bande_ ? dureeReveil - 1.9 : 1.2) && tm < dureeReveil - .55);
     if (dormait.classList.contains('visible') || reveille.classList.contains('visible')) finParole = ms + 420;
-    const parle = eveille && tm > .4 && tm < 2.15 || ms < finParole;  // « il dormait » parle : le titre de la page attend
-    if (eveille && tm > .95 && !secoue) { secoue = true; jaillis(etoile, { combien:28 }, 0); etoile.classList.remove('secoue'); void etoile.offsetWidth; etoile.classList.add('secoue'); }
+    const parle = eveille && tm > .4 && tm < dureeReveil - .55 || ms < finParole;  // « il dormait » parle : le titre de la page attend
+    if (eveille && !bande_ && tm > .95 && !secoue) { secoue = true; jaillis(etoile, { combien:28 }, 0); etoile.classList.remove('secoue'); void etoile.offsetWidth; etoile.classList.add('secoue'); }
     if (!eveille) secoue = false;
 
     const proche = Math.round(pos);
@@ -986,14 +1083,24 @@
       if (suite) Ecrans.anticiper(suite);
       if (proche === 5) Ecrans.anticiper('lecteur');
       if (courante >= 0 && !saut) Effets.balayer(Math.sign(proche - courante));
+      if (retourFin && courante === PERSO) { retourFin = false; textes(); }
       courante = proche;
+      arriverTitre(courante);
       depuis = ms;
       if (courante !== DEDANS) setTimeout(() => jaillis(etoile, { combien:16 }, 600), 200);  // il arrive
       reaction = null;
     }
     const age = (ms - depuis) / 1000;
     const pose = Math.abs(pos - courante) < .05;
-
+    Cadrage.avancer(dt);
+    if (Math.abs(pos - courante) < .25 && !saut && prevus[courante] && !(moment && ms - moment < dureeReveil * 1000)) {
+      const { k, mode } = Mise.v, scan = courante === DEDANS;
+      Cadrage.mesurer(courante, dits[courante], prevus[courante], ms, tailleDans(courante), { depart:Mise.prevoir(courante), net:!scene.classList.contains('pret'),
+        auMilieu:Mise.solution(courante)?.genre === 'pile',
+        // l'analyse : ses étiquettes au-dessus, les boutons « tourne-le » et « voir à travers » en dessous
+        reserve:scan ? mode === 'couche' ? { haut:30, bas:18, cote:10 } : { haut:40 * k, bas:70 * k, cote:18 * k } : null,
+        enPlus:scan && mode === 'couche' ? ', #prise button, #prise span' : '' });
+    }
     // la fiche de détection s'incline selon le pointeur
     const calmeSouris = ms - souris.t > 4000;
     // le menu s'incline vers le pointeur (ou suit le téléphone) : -1..1
@@ -1019,43 +1126,91 @@
     const de = plan(i, proche === i ? age : 0), vers = plan(j, proche === j ? age : 0);
     const actuel = f < .5 ? de : vers;
 
+    const bande = Equipe.n > 1;
+    let piece_ = null;       // ce que chacun joue en ce moment (troupe.js)
+    // le réveil à plusieurs quitte les cases : une scène à eux, et « poids » dit combien on y est (0 à 1)
+    let debout = null, poids = 0;
+    if (bande && eveille && !reduit) {
+      // entre la phrase du haut et la barre des étapes, avec la place d'une bulle au-dessus des têtes
+      const W = innerWidth, Ht = innerHeight, sous = document.getElementById('reveil').getBoundingClientRect().bottom, sol = document.getElementById('etapes').getBoundingClientRect().top;
+      const bord = Math.max(6, Mise.v.large ? W * .1 : 0, (W - Ht * 1.9) / 2), haut_ = Math.min(sous + 52 * Mise.v.k, Ht * .45), zone = { g:bord, d:W - bord, haut:haut_, bas:Math.max(haut_ + 110, sol - 10) };
+      const p = Troupe.places(Equipe.n, zone, Ht * .36);
+      debout = { p, zone:{ ...zone, t:p[0].t } };
+      const doux = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+      poids = doux(tm / .55) * (1 - doux((tm - dureeReveil + .6) / .6));
+    }
+    // la taille à laquelle les tours sont décodés : celle où on les voit, dans la limite de la mémoire
+    Ecrans.reglage.groupe = Equipe.n > 1;
+    const photos = Math.max(1, toursBande(choix.forme, choix.peau).length * Equipe.n);
+    const voulu = Math.min(tactile ? 900 : 1200, innerHeight * devicePixelRatio * (Equipe.n > 1 ? .62 : .8));
+    const haut = Math.round(Math.max(440, Math.min(voulu, Math.sqrt((tactile ? 150 : 520) * 1048576 / (photos * 3.2)))) / 40) * 40;
+    if (haut !== hautTours) { hautTours = haut; Ecrans.tours(haut); toursCharges.clear(); }
+    if (!reduit && courante >= 0 && ms - depuis > 900) chargerTours();   // seul aussi : sinon son premier tour saccade
+    if (debout) piece_ = Troupe.jouer('reveil', Equipe.n, Equipe.ici, prenoms, tm * 1000, debout.p, debout.zone);
+    else if (bande && !reduit) {
+      chargerTours();
+      const noms = [...Array(Equipe.n).keys()].map(Equipe.nom), places_ = [];
+      for (let k = 0; k < Equipe.n; k++) places_[Equipe.membreDe(k)] = { x:actuel[k].x / 100 * innerWidth, y:actuel[k].y / 100 * innerHeight };
+      if (courante !== prechargees) { prechargees = courante; for (const type of Troupe.ecrans(courante, Equipe.n, Equipe.ici, noms)) Ecrans.anticiper(type); }
+      if (pose && !eveille && !saut && ms > repos) piece_ = Troupe.jouer(courante, Equipe.n, Equipe.ici, noms, ms - depuis - 500, places_, courante === PERSO || courante === DEDANS ? null : Equipe.zoneDe(courante));
+    }
+    spectacle(piece_);
+    const volumes = [];      // les badges à départager devant / derrière (profondeur.js)
     badges.forEach((el, n) => {
       const u = de[n], v = vers[n];
+      const membre = bande && n < Equipe.n, comme = n === 0 || membre;  // à plusieurs, chacun se conduit comme le tien
       let etat = actuel[n].o ? actuel[n] : (u.o ? u : v);
       let y = melange(u.y, v.y, f);
       const manipule = n === 0 && courante === DEDANS && Math.abs(pos - DEDANS) < .05;
       // ses gestes : quand la scène est posée et que personne n'a besoin de lui (gestes.js)
       // il écoute (scène 5) : il fuit la souris et va se cacher ; ailleurs il revient doucement à sa place
-      const fuite = n === 0 ? Gestes.fuir(el, ms, dt, souris, courante === 5 && pose && !reduit) : Gestes.REPOS;
+      el.serre = bande && courante !== PERSO;
+      const role = membre ? piece_?.roles[Equipe.membreDe(n)] : null;
+      const fuite = n === 0 && !bande ? Gestes.fuir(el, ms, dt, souris, courante === 5 && pose && !reduit) : Gestes.REPOS;
       let geste = Gestes.avancer(el, ms, {
-        coupe:reduit,
+        coupe:reduit || bande,
         permis:pose && !eveille && etat.o > 0 && age > 1.1 && !(n === 0 && (mue || el.fuit || ms < repos)),
         liste:Gestes.PAR_SCENE[courante],
         photos:n === 0 && toursDe(choix.forme, choix.peau).length >= TOUR_COMPLET,
         calme:n > 0 ? [2600, 6500] : [3000, 6000],
       });
       if (fuite !== Gestes.REPOS) geste = Gestes.ajouter(geste, fuite);
-      if (n === 0 && !reduit && !saut) geste = Gestes.ajouter(geste, Gestes.passage(i, f));
+      if (n === 0 && !reduit && !saut && !bande) geste = Gestes.ajouter(geste, Gestes.passage(i, f));
+      if (role) geste = { ...Gestes.REPOS, p:role.p, sx:role.sx, sy:role.sy };
       if (n > 0) el.forme = etat.forme ?? (n === 1 ? 'L' : 'N1_galet');
+      // à plusieurs : l'angle de chacun vient de son rôle, avec les vraies photos tournantes
+      let angleRole = 0;
+      if (membre) {
+        el.penchant = penche.actif ? penche.x * (etat.penche ? 24 : 9) : 0;
+        if (role?.tourne) el.cap = role.a;
+        else { const reste = ((el.cap ?? 0) % 360 + 540) % 360 - 180; el.cap = Math.abs(reste) < 2 ? 0 : reste * Math.exp(-dt * 9); }  // il revient de face
+        angleRole = el.cap;
+      }
+      if (membre && n > 0) {
+        if (i > 0) y -= Math.sin(Math.PI * f) * 2 - (reduit ? 0 : Math.sin(ms / 700 + n * 1.3) * .5);
+        const angle = (etat.penche || etat.suit ? 0 : etat.angle ?? 0) + angleRole;
+        etat = { ...etat, ...vueDe(angle, 0, false, el.forme, etat.peau, true) };
+      }
       if (n === 0) {
         if (el.forme !== choix.forme) { el.forme = choix.forme; tourne = ms; }
         el.penchant = penche.actif ? penche.x * (etat.penche ? 24 : 9)
           : etat.penche ? Math.max(-1, Math.min(1, (souris.x / innerWidth - .5) * 2.4)) * 28 : 0;
         y -= Math.sin(Math.PI * f) * 2 - (reduit || etat.detecte ? 0 : Math.sin(ms / 700) * .7);  // saut en arc, puis flotte
-        const angle = melange(u.angle, v.angle, f) + geste.a;
+        const angle = bande ? angleRole : melange(u.angle, v.angle, f) + geste.a;
         el.vAngle = dt ? Math.abs(((angle - (el.angleAvant ?? angle)) % 360 + 540) % 360 - 180) / dt : 0;  // 360 → 0 n'est pas un mouvement
         el.angleAvant = angle;
         if (el.vAngle > 6) el.vifA = ms;  // il tourne ; 140 ms de marge pour ne pas clignoter entre net et flou
-        etat = { ...etat, ...vueDe(angle, el.vAngle, !reduit && ms - (el.vifA ?? -1e9) < 140) };
-        const tete = etat.suit && !reduit && Math.abs(pos - 2) < .25 ? suivre(el, ms, dt, angle) : null;
+        etat = { ...etat, ...vueDe(angle, el.vAngle, !reduit && ms - (el.vifA ?? -1e9) < 140, choix.forme, choix.peau, bande) };
+        const tete = !bande && etat.suit && !reduit && Math.abs(pos - 2) < .25 ? suivre(el, ms, dt, angle) : null;
         if (tete) etat = { ...etat, vue:tete, fondu:null };
         else el.tete = null;
         if (manipule) etat = { ...etat, fondu:null, ...(tourne3d.force > .02 && el.veut ? { vue:el.veut[2] } : vueOrbite(toursOrbite())) };  // tenu : la photo, cachée sous le nuage, ne change pas
       }
       const o = melange(u.o, v.o, f);
       // pendant le réveil il reste au centre, il ne part vers le panneau qu'à la fin
-      const g = i === 0 && n === 0 ? Math.min(1, Math.max(0, (f - .5) / .5)) : f;
+      const g = debout && membre && tm > .7 ? 1 : i === 0 && comme ? Math.min(1, Math.max(0, (f - .5) / .5)) : f;
       if (i === 0 && n === 0) y = melange(u.y, v.y, g);
+      else if (i === 0 && membre && g < 1) y = melange(u.y, v.y, g);
       // les vues tout autour ne sont pas rognées : on les agrandit d'autant, la taille ne change pas
       const cadrage = el.vue?.vue[0] === 'o' ? ECHELLE_ORBITE[el.forme] ?? 1.1 : /^[st]-?\d+_/.test(el.vue?.vue ?? '') ? MARGE_SUIVI : 1;
       const hauteur = melange(hauteurDe(u, n === 0), hauteurDe(v, n === 0), g) * cadrage;  // selon la photo réellement affichée
@@ -1063,36 +1218,85 @@
       const juste = hauteur * ECRAN.N10_etoile[0] / taille;
       let ici = { x:melange(u.x, v.x, g), y:y + (ECRAN.N10_etoile[1] * hauteur - centre * juste) / innerHeight * 100, h:juste, o };
       const depuisLa = saut?.de[n];
-      if (depuisLa) ici = Object.fromEntries(Object.entries(ici).map(([c, val]) => [c, melange(depuisLa[c], val, arrive)]));
+      if (depuisLa) {
+        const u = saut.rebond || !bande ? null : Math.min(1, Math.max(0, (ms - saut.t - 45 * n) / (DUREE_SAUT + 100)));
+        const la = u === null ? arrive : 1 - (1 - u) ** 3;
+        ici = Object.fromEntries(Object.entries(ici).map(([c, val]) => [c, melange(depuisLa[c], val, la)]));
+        if (!saut.rebond) ici.y -= Math.sin(Math.PI * (u ?? arrive)) * 3.5;   // il fait un petit bond d'une page à l'autre
+      }
+      if (debout && membre) {
+        const q = debout.p[Equipe.membreDe(n)], h = q.t * ECRAN.N10_etoile[0] / taille;
+        const la = { x:q.x / innerWidth * 100, y:(q.y + ECRAN.N10_etoile[1] * q.t - centre * h) / innerHeight * 100, h, o:1 };
+        ici = Object.fromEntries(Object.entries(ici).map(([c, val]) => [c, melange(val, la[c], poids)]));
+      }
       el.dernier = ici;
-      poser(el, etat, ici.x, ici.y, ici.h, ici.o);
+      // sa figure du moment s'ajoute à sa place de repos ; il y revient quand la scène s'arrête
+      const jeu = el.jeu ??= { x:0, y:0, s:1 }, suivi = 1 - Math.exp(-dt * (role ? 24 : 9));
+      jeu.x += ((role?.dx ?? 0) - jeu.x) * suivi;
+      jeu.y += ((role?.dy ?? 0) - jeu.y) * suivi;
+      jeu.s += ((role?.s ?? 1) - jeu.s) * suivi;
+      poser(el, etat, ici.x + jeu.x / innerWidth * 100, ici.y + jeu.y / innerHeight * 100, ici.h * jeu.s, ici.o);
+      if (role?.z) el.style.zIndex = role.z;
+      if (membre && i === 0 && g < .02) geste = { ...geste, p:geste.p * .5, x:geste.x * .4, y:geste.y * .5 };
       balancer(el, dt, geste);
+      // à la première page, rien ne dépasse de sa case
+      const loge = el.parentNode, carte = membre && i === 0 && g < .02 && poids < .02 ? Equipe.boite(Equipe.membreDe(n)) : null;
+      const coupe = carte ? `inset(${[carte.y / 100 * innerHeight - carte.h / 2 + 2, innerWidth - carte.x / 100 * innerWidth - carte.w / 2 + 2,
+        innerHeight - carte.y / 100 * innerHeight - carte.h / 2 + 32, carte.x / 100 * innerWidth - carte.w / 2 + 2].map(Math.round).join('px ')}px)` : '';
+      if (loge.coupe !== coupe) { loge.coupe = coupe; loge.style.clipPath = coupe; }
+      if (loge.style.zIndex !== el.style.zIndex) loge.style.zIndex = el.style.zIndex;
+      if (ici.o > .3 && !carte) volumes.push({ el, h:parseFloat(el.style.height), z:role?.z || etat.z || 1 });
 
       const info = actuel[n], actif = ms - souris.t < 5000;  // pointeur immobile : ils reprennent leur vie
       el.regard = info.regard === 'curseur' ? (penche.actif ? { x:penche.x, y:penche.y } : actif ? versPointeur(el) : null) : (info.regard ?? null);
       el.perso = n === 0 ? choix : info.perso ?? choix;
-      if (n === 0 && pos > .02 && pos < .9) el.type = 'reveil';
-      else if (n === 0 && pos < .02) el.type = 'eteint';
+      if (role?.regard) el.regard = role.regard;
+      const main = Equipe.n > 1 && courante !== DEDANS && el.style.opacity > 0 ? 'pointer' : '';
+      if (el.style.cursor !== main) el.style.cursor = main;
+      el.eveil = debout ? role?.eveil : undefined;
+      if (comme && pos > .02 && pos < .9) el.type = 'reveil';
+      else if (comme && pos < .02) el.type = 'eteint';
+      else if (role?.ecran) el.type = role.ecran;
+      else if (membre && el.typeRole) el.type = etat.type;
+      el.typeRole = !!role?.ecran;
       el.incline = info.penche ? { x:-(el.rot ?? 0) / 30, y:penche.actif ? penche.y : Math.max(-1, Math.min(1, (souris.y / innerHeight - .6) * 2)) } : null;
     });
 
+    if (finSaut) saut = null;
+    // ils ne se traversent pas : on ne passe devant qu'après s'être écarté
+    for (const { el, dx, dy, rang } of Profondeur.regler(volumes.map(v => {   // où ils sont vraiment, gestes compris (saut, poussée…)
+      const r = v.el.getBoundingClientRect();
+      return { ...v, x:r.left + r.width / 2, y:r.top + r.height / 2 };
+    }), dt, ms, innerWidth)) {
+      if (Math.abs(dx) + Math.abs(dy) > .3) {
+        el.style.left = parseFloat(el.style.left) + dx / innerWidth * 100 + '%';
+        el.style.top = parseFloat(el.style.top) + dy / innerHeight * 100 + '%';
+      }
+      el.style.zIndex = el.parentNode.style.zIndex = 2 + rang;
+    }
+
+    const part = debout ? Math.max(0, 1 - tm / .55) : i === 0 ? 1 - Math.min(1, Math.max(0, (f - .5) / .5)) : 0;
+    Equipe.poserCases(part, reduit);
+    scene.classList.toggle('range', bande && part > .5);
     moments(ms, dt, pose);
     Ecrans.reglage.perso = choix;
     Ecrans.reglage.eveil = moment ? Math.min(1, Math.max(0, ((ms - moment) / 1000 - 1) / .75)) : Math.min(1, Math.max(0, pos / .85));
 
     // qui parle
-    const causerie = courante === RENCONTRE && pose ? Discussions.ecouter(ms) : null;
+    const causerie = !bande && courante === RENCONTRE && pose ? Discussions.ecouter(ms) : null;
     if (causerie && causerie !== derniere) {  // un petit sursaut à chaque réplique
       const e = badges[causerie.qui];
       e.classList.remove('dit-un-mot'); void e.offsetWidth; e.classList.add('dit-un-mot');
     }
     derniere = causerie ?? derniere;
     const reagit = reaction && ms - reaction.t < 2200 && courante === PERSO && pose;
-    badges.forEach((el, n) => el.parle = (causerie && actuel[n].bavard === causerie.qui) || (reagit && n === 0 && ms - reaction.t < 900));
+    badges.forEach((el, n) => el.parle = (causerie && actuel[n].bavard === causerie.qui) || (reagit && n === 0 && ms - reaction.t < 900) || !!(bande && n < Equipe.n && piece_?.roles[Equipe.membreDe(n)].parle));
+    const replique = piece_?.bulle, orateur = replique && badges[[...Array(Equipe.n).keys()].find(k => Equipe.membreDe(k) === replique.qui)];
     for (const el of badges) if (el.style.opacity > 0) { Ecrans.peindre(el, ms / 1000); incliner_tete(el); }
     peindreMue(ms);
     Details.maj(pos, courante, ms, !!saut);
     if (reagit) dire(etoile, reaction.phrase);
+    else if (replique) dire(orateur, replique.texte);
     else dire(causerie ? badges[causerie.qui] : null, causerie?.texte);
 
     // fiche : boîtes de détection sur le badge
@@ -1103,15 +1307,28 @@
       orbite.el = Math.max(-35, Math.min(45, orbite.base.el + au_dela(penche.y) * 40));
     }
     etoile.classList.toggle('prenable', ici);
+    if (bande && ici && !reduit && !orbite.tenu && ms - orbite.lache > 6000 && ms > repos && ms - Math.max(depuis, inspecte) > 9000) {
+      inspecte = ms;
+      passerA((Equipe.ici + 1) % Equipe.n);
+    }
     const prise = document.getElementById('prise');
     prise.hidden = !ici;
     if (ici) {
-      const r = etoile.getBoundingClientRect(), large = innerWidth > innerHeight;
+      const r = etoile.getBoundingClientRect(), large = Mise.v.large;
       const k = Mise.v.k;
       const plancher = innerHeight - (Mise.v.mode === 'grand' ? 108 * k : 80 + innerHeight * .035);
-      prise.style.top = large ? Math.min(r.bottom + 6, plancher) / k + 'px'
-        : `calc(${innerHeight / k - 260}px - var(--sur-bas))`;
-      prise.style.left = large ? (r.left + r.width / 2) / k + 'px' : '50%';
+      prise.style.top = large ? Math.min(r.bottom + 20 * k, plancher) / k + 'px'
+        : r.bottom / k + 14 + 'px';
+      if (Mise.v.mode === 'couche') {   // peu de hauteur : sous lui, dans sa colonne, l'un sur l'autre si elle est étroite
+        const z = Mise.prevoir(DEDANS);
+        prise.style.flexDirection = z.d - z.g < 285 ? 'column' : 'row';
+        prise.style.top = z.bas - prise.offsetHeight + 'px';
+        prise.style.left = (z.g + z.d) / 2 + 'px';
+      } else {
+      prise.style.flexDirection = '';
+      const demi = prise.offsetWidth / 2 + 6;   // sous le badge, sans sortir de l'écran
+      prise.style.left = Math.max(demi, Math.min(innerWidth / k - demi, (r.left + r.width / 2) / k)) + 'px';
+      }
       prise.firstChild.textContent = deFace() ? (tactile ? 'fais-le tourner avec ton doigt' : 'attrape-le et tourne-le') : nomVue();
       document.getElementById('face').hidden = deFace();
       const voir = document.getElementById('voir');
@@ -1120,29 +1337,8 @@
       if (voir.textContent !== dit) voir.textContent = dit;
     } else if (courante !== DEDANS) Object.assign(orbite, { az:0, el:5, tenu:null, base:{ az:0, el:5 } });
     document.getElementById('fiche').hidden = !ici || !!saut;
-    if (Mise.v.mode !== 'grand') document.getElementById('fiche').style.top = '';  // en bas ; sur grand écran, mise.js le place
-    const etroit = innerWidth < innerHeight || innerHeight < 520;
-    if (etroit && ici && ms - pieceChoisie > 3200) choisirPiece((piece + 1) % PIECES.length);
-    if (!ici) choisirPiece(0);
-    cartes.forEach((li, k) => li.classList.toggle('active', k === piece));
-    const labo = ici && innerWidth < innerHeight;
-    scene.classList.toggle('labo', labo);
-    document.getElementById('viseur').hidden = document.getElementById('pieces').hidden = !labo;
-    if (labo) {
-      boutonsPieces.forEach((b, k) => b.setAttribute('aria-pressed', k === piece));
-      document.querySelector('#viseur b').textContent = `${piece + 1} / ${PIECES.length}`;
-    }
-    viser_piece(labo && deFace() && !orbite.tenu);
-    // agrandi, il ne sort pas du viseur (recalculé à chaque image : il suit le zoom en cours)
-    if (labo) {
-      const v = document.getElementById('viseur').getBoundingClientRect(), r = etoile.getBoundingClientRect(), k = r.width / etoile.offsetWidth || 1;
-      const bord = (d) => Math.max(0, d / k).toFixed(1) + 'px';
-      etoile.style.clipPath = `inset(${bord(v.top - r.top)} ${bord(r.right - v.right)} ${bord(r.bottom - v.bottom)} ${bord(v.left - r.left)} round ${30 / k}px)`;
-    } else etoile.style.clipPath = '';
-    if (ici) dedans(etoile, ms, dt, etroit ? PIECES[piece] : undefined);
+    if (ici) dedans(etoile, ms, dt);
     else quitterDedans();
-    const nuageux = document.getElementById('nuage');
-    if (nuageux) nuageux.style.clipPath = labo ? (v => `inset(${v.top}px ${innerWidth - v.right}px ${innerHeight - v.bottom}px ${v.left}px round 30px)`)(document.getElementById('viseur').getBoundingClientRect()) : '';
 
     dits.forEach((d, k) => d.classList.toggle('compact', k === PERSO || k === BOUTIQUE));
     dits.forEach((d, k) => {
@@ -1151,6 +1347,17 @@
       d.style.transform = `translateX(${ecart * 14}vw)`;
       d.style.opacity = parle ? 0 : Math.max(0, 1 - Math.abs(ecart) * 2.4);
     });
+    if (!demarre) {   // première image posée : on montre tout dès que la photo du badge est là (au pire après 0,9 s)
+      demarre = true;
+      const debut = performance.now();
+      let photo = false;
+      const montrer = () => {
+        if (performance.now() - debut < 1200 && !(photo && Cadrage.posee())) return setTimeout(montrer, 30);
+        requestAnimationFrame(() => { scene.classList.add('pret'); arriverTitre(courante); });
+      };
+      Ecrans.precharger(choix.forme, choix.peau, 'face').catch(() => {}).then(() => document.fonts.ready).then(() => photo = true);
+      montrer();
+    }
     const suite = dits[courante].querySelector('.suite');
     if (suite) {
       const montre = age > 1;
@@ -1161,7 +1368,7 @@
     document.getElementById('entree').hidden = !(courante === 0 && pose && !moment);
     if (ms > memoJusqua || (courante !== PERSO && courante !== N - 1)) document.getElementById('memo').hidden = true;
     document.getElementById('boutique').hidden = !(courante === BOUTIQUE && pose);
-    document.getElementById('reserver').hidden = !(courante === N - 1 && pose);
+    document.getElementById('fin').hidden = !(courante === N - 1 && pose);
     etapes.forEach((b, k) => { k === courante ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.classList.toggle('verrou', !persoFait && k > PERSO); });
     document.getElementById('precedent').disabled = courante === 0;
     const suivant = document.getElementById('suivant');
@@ -1198,15 +1405,15 @@
     cumul += d;
     // le pavé tactile continue d'envoyer des signaux après le geste : on les ignore
     if (t - dernierPas > 550 && Math.abs(cumul) > 30 && (calme || Math.abs(d) >= 80)) {
-      aller(cible + Math.sign(cumul));
+      pas(Math.sign(cumul));
       dernierPas = t;
       cumul = 0;
     }
   }, { passive:false });
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
-    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key) && e.target.tagName !== 'BUTTON') aller(cible + 1);
-    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) aller(cible - 1);
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key) && e.target.tagName !== 'BUTTON') pas(1);
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) pas(-1);
     if (e.key === 'Home') aller(0);
     if (e.key === 'End') aller(N - 1);
   });
@@ -1228,7 +1435,7 @@
     orbite.tenu = null;
     if (!appui) return;
     const dx = e.clientX - appui.x, dy = e.clientY - appui.y, vif = !tactile || courante !== 4 || performance.now() - appui.t < 300;
-    if (vif && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) aller(cible + (dx < 0 ? 1 : -1));
+    if (vif && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) pas(dx < 0 ? 1 : -1);
     appui = null;
   });
   addEventListener('pointercancel', () => appui = orbite.tenu = null);
@@ -1241,16 +1448,33 @@
   });
   document.getElementById('face').onclick = () => Object.assign(orbite, { az:0, el:5, base:{ az:0, el:5 } });
 
-  document.getElementById('suivant').onclick = () => aller(cible + 1, true);
-  document.getElementById('precedent').onclick = () => aller(cible - 1, true);
+  // Un pas en avant ou en arrière (flèches, molette, clavier, doigt). Sur la page de réglage, « suivant » veut dire
+  // « celui-là est bon » : badge suivant, puis page suivante. Pendant le réveil, il abrège l'animation sans rien sauter.
+  function pas(sens, net) {
+    if (cible === PERSO) {
+      if (sens > 0 && moment && performance.now() - moment < dureeReveil * 1000) { moment = performance.now() - dureeReveil * 1000; return; }
+      if (sens > 0 && !versPlace) return valider.onclick();
+      if (sens < 0 && retourFin) return aller(N - 1, net);
+      if (sens < 0 && !retourFin && Equipe.n > 1 && Equipe.ici > 0) return passerA(Equipe.ici - 1);
+    }
+    if (cible === 0 && sens > 0 && Equipe.n > 1 && Equipe.ici) { Equipe.vers(0, choix); rafraichirPanneau(); }
+    aller(cible + sens, net);
+  }
+  document.getElementById('suivant').onclick = () => pas(1, true);
+  document.getElementById('precedent').onclick = () => pas(-1, true);
+  // modifier depuis la fin : on règle, puis « c'est bon » ramène directement à la fin (pas de deuxième tour du récit)
+  let retourFin = new URLSearchParams(location.search).has('modifier');   // « modifier » depuis la page de commande
+  document.getElementById('modifier').onclick = () => { retourFin = true; textes(); aller(PERSO, true); };
   // commander : il part dans son carton, puis le paiement
   document.getElementById('reserver').onclick = async () => {
+    if (garde?.reserve) return location.href = 'commande.html';
     garder(false);
     if (!await Carton.emballer({ ...choix }, etoile)) return;
     // Stripe garde la référence avec le paiement : la commande dit quel badge fabriquer
     const reference = [choix.forme, choix.peau, choix.oeil, choix.couleur, choix.iris, choix.larg, choix.haut, choix.ecart]
       .join('_').replace(/[^\w-]/g, '');
-    location.href = STRIPE_PAYMENT_LINK ? `${STRIPE_PAYMENT_LINK}?client_reference_id=${reference}` : 'paiement.html';
+    if (Equipe.n > 1) Equipe.sauver(choix);
+    location.href = STRIPE_PAYMENT_LINK ? `${STRIPE_PAYMENT_LINK}?client_reference_id=${reference}` : Equipe.n > 1 ? 'paiement.html?lot' : 'paiement.html';
   };
 
   // tout ce que montre le badge choisi est chargé et décodé d'avance : rien n'apparaît flou puis net
@@ -1287,9 +1511,10 @@
   async function lireCatalogue() {
     const r = await fetch('img/catalogue.json', { cache:'no-store' }).catch(() => null);
     if (!r?.ok) return;
-    const avant = toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length;
+    const avant = toursDe(choix.forme, choix.peau).length;
     catalogue = await r.json();
-    if (avant && toursDe(choix.forme, choix.peau).length + fluidesDe(choix.forme, choix.peau).length !== avant) { await Ecrans.lister(); precharger(); }
+    nettes = await fetch('img/nettes.json', { cache:'no-store' }).then(x => x.json()).catch(() => nettes);
+    if (avant && toursDe(choix.forme, choix.peau).length !== avant) { await Ecrans.lister(); precharger(); }
   }
   setInterval(lireCatalogue, 15000);
 
@@ -1320,6 +1545,7 @@
   let memoire = { ...choix }, attenteAvis = 0;
   function enregistrer() {
     localStorage.setItem('badge_choix', JSON.stringify(choix));
+    Equipe.sauver(choix);
     clearTimeout(attenteAvis);
     attenteAvis = setTimeout(() => {  // on attend la fin du geste avant de donner son avis
       const change = cle => memoire[cle] !== choix[cle];
@@ -1332,6 +1558,7 @@
         : change('larg') || change('haut') || change('ecart') ? 'hé, ça chatouille !' : null;
       memoire = { ...choix };
       if (phrase) reagir(phrase, false);
+      if (phrase && courante === PERSO) badges.slice(1, Equipe.n).forEach((el, j) => sauter(el, 160 + 110 * j));   // les autres applaudissent
     }, 300);
   }
 
@@ -1446,7 +1673,7 @@
 
   // ---- ce qu'il a fait, gardé dans ce navigateur : reprendre, modifier, retrouver sa réservation ----
   let garde = JSON.parse(localStorage.getItem('badge_mien') || 'null');  // { date, choix, reserve }
-  let mien = false, memoJusqua = 0;
+  let memoJusqua = 0;
   const jour = d => new Date(d).toLocaleString('fr-FR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
   function garder(reserve) {
     garde = { date:Date.now(), choix:{ ...choix }, reserve:reserve || !!garde?.reserve };
@@ -1456,21 +1683,15 @@
     Object.assign(document.getElementById('memo'), { textContent:texte, hidden:false });
     memoJusqua = performance.now() + 6000;
   }
-  function ouvrirMien() {
-    mien = true;
-    dits[PERSO].querySelector('p').textContent = 'te revoilà.';
-    dits[PERSO].querySelector('.suite').textContent = 'ton badge est gardé. change ce que tu veux.';
-    document.getElementById('valider').textContent = 'enregistrer';
-    aller(PERSO);
-  }
   // qui l'a déjà entre les mains passe sur la page de réglage, en noir, par USB
   document.getElementById('mien').onclick = () => {
     document.body.classList.add('vers-noir');
     setTimeout(() => location.href = 'configurer.html', 450);
   };
-  document.getElementById('reprendre').onclick = ouvrirMien;
+  // reprendre : il est déjà réglé, on va droit à la fin, où l'on peut commander ou modifier
+  document.getElementById('reprendre').onclick = () => aller(N - 1, true);
   if (garde) Object.assign(document.getElementById('reprendre'),
-    { hidden:false, textContent:`${garde.reserve ? 'reprendre ma réservation' : 'reprendre le mien'} · ${jour(garde.date)}` });
+    { hidden:false, textContent:`${garde.reserve ? 'voir ma réservation' : 'reprendre le mien'} · ${jour(garde.date)}` });
 
   // on a voulu passer sans le faire : le bouton à toucher se manifeste
   let rappele = -1e9;
@@ -1489,7 +1710,13 @@
   const valider = document.getElementById('valider');
   if (versPlace) valider.textContent = 'ajouter +';
   valider.onclick = async () => {
-    if (!mien) {
+    if (valider.disabled) return;
+    if (retourFin) {
+      enregistrer();
+      if (garde) garder(false);
+      return aller(N - 1, true);
+    }
+    {
       valider.disabled = true;
       try {
         const id = await Habitants.ajouter({...choix});
@@ -1504,11 +1731,15 @@
         if (versPlace) return;
       } finally { valider.disabled = false; }
     }
+    if (Equipe.n > 1) {
+      Equipe.faits.add(Equipe.ici);
+      sauter(etoile); jaillis(etoile, { combien:24 }, 0);
+      if (Equipe.ici < Equipe.n - 1) return passerA(Equipe.ici + 1);
+      Equipe.sauver(choix);
+    }
     persoFait = true;
     localStorage.setItem('badge_perso', '1');
-    if (!mien) return aller(PERSO + 1, true);
-    garder();
-    reagir('c\'est gardé !');
+    aller(PERSO + 1, true);
   };
   document.getElementById('hasard').onclick = ({ currentTarget:de }) => {
     de.classList.remove('lance'); void de.offsetWidth; de.classList.add('lance');
@@ -1522,6 +1753,101 @@
     enregistrer();
   };
 
+  // ---- à plusieurs ----
+  // ce qui accompagne le numéro : gerbes de pixels aux chocs, flash de la photo, nom de la vedette, colis qui vole
+  const accessoire = id => { const e = document.createElement('div'); e.id = id; e.hidden = id !== 'eclair'; e.setAttribute('aria-hidden', 'true'); scene.appendChild(e); return e; };
+  let pancarte = null, eclair = null, colis = null;
+  const booms = new Set();
+  const badgeDe = k => badges[[...Array(Equipe.n).keys()].find(j => Equipe.membreDe(j) === k)];
+  function spectacle(piece) {
+    pancarte ??= accessoire('pancarte'); eclair ??= accessoire('eclair'); colis ??= accessoire('colis');
+    Equipe.honorer(piece?.honneur ?? -1);
+    for (const b of piece?.boums ?? []) if (!booms.has(b.cle)) {
+      booms.add(b.cle);
+      if (booms.size > 80) booms.delete(booms.values().next().value);
+      jaillis(badgeDe(b.qui), { combien:16 }, 0);
+    }
+    const voile = (piece?.eclair ?? 0).toFixed(2);
+    if (eclair.style.opacity !== voile) eclair.style.opacity = voile;
+    const c = piece?.colis;
+    colis.hidden = !c;
+    if (c) Object.assign(colis.style, { left:c.x + 'px', top:c.y + 'px', rotate:`${Math.round(c.v * 360)}deg` });
+    const k = piece?.nom, el = k == null ? null : badgeDe(k);
+    pancarte.hidden = !el;
+    if (!el) return;
+    if (pancarte.textContent !== Equipe.nom(k)) pancarte.textContent = Equipe.nom(k);
+    const r = el.getBoundingClientRect();
+    Object.assign(pancarte.style, { left:r.left + r.width / 2 + 'px', top:Math.min(r.bottom - 14, (Equipe.zoneDe(courante)?.bas ?? innerHeight) - 30) + 'px' });
+  }
+
+  // chacun garde sa place à l'écran : on part de là où était chaque membre ; les nouveaux tombent du ciel
+  function regrouper(appliquer) {
+    const avant = new Map(badges.slice(0, Equipe.n).map((el, j) => [Equipe.membreDe(j), el.dernier && { ...el.dernier }]));
+    appliquer();
+    if (!reduit && courante >= 0) saut = { t:performance.now(), sens:0, duree:620, rebond:true,
+      de:badges.map((el, j) => j < Equipe.n ? avant.get(Equipe.membreDe(j)) ?? { x:50, y:-25, h:12, o:1 } : el.dernier && { ...el.dernier }) };
+  }
+  function sauter(el, delai = 0) {
+    if (!reduit) el.toile.animate([{ transform:'none' }, { transform:'scale(1.07,.92)', offset:.16 }, { transform:'translateY(-11%) scale(.95,1.06)', offset:.5 }, { transform:'scale(1.06,.94)', offset:.8 }, { transform:'none' }], { duration:620, delay:delai, easing:'ease-out' });
+  }
+  // les phrases de la page parlent d'un badge ou de plusieurs
+  const phrase = (e, texte) => { e.dataset.un ??= e.textContent; e.textContent = texte ?? e.dataset.un; };
+  function textes() {
+    const k = Equipe.n, des = k > 1;
+    phrase(dits[0].querySelector('p'), des ? 'quelque chose pend à vos clés.' : null);
+    phrase(dits[0].querySelector('.suite'), des ? `${k} porte‑clés à écran rond : ils te regardent, t'écoutent et se repèrent entre eux.` : null);
+    phrase(document.querySelector('#reveil p:first-child'), des ? 'ils dormaient.' : null);
+    phrase(document.querySelector('#reveil p:last-child'), des ? 'tous debout.' : null);
+    {
+      phrase(dits[PERSO].querySelector('p'), des ? `${choix.nom}, ${Equipe.ici + 1} sur ${k}.` : null);
+      valider.textContent = retourFin ? 'c\'est bon →' : versPlace ? 'ajouter +' : !des ? 'c\'est lui →' : Equipe.ici < k - 1 ? `suivant : ${Equipe.nom(Equipe.ici + 1)} →` : 'c\'est eux →';
+    }
+    const garde_ = garde?.reserve;   // déjà réservé : la fin le dit, au lieu de proposer de commander une deuxième fois
+    phrase(dits[N - 1].querySelector('p'), garde_ ? (des ? 'les tiens sont gardés.' : 'le tien est gardé.') : des ? 'les tiens t\'attendent.' : null);
+    phrase(dits[N - 1].querySelector('.suite'), garde_ ? 'rien n\'a été payé : la précommande n\'est pas encore ouverte. tu peux encore tout changer.' : des ? 'vos réglages partent ensemble, en une seule commande. prix et date d\'envoi annoncés à l\'ouverture. rien n\'est prélevé aujourd\'hui.' : null);
+    phrase(document.getElementById('reserver'), garde_ ? 'voir ma réservation' : des ? `commander les ${k}` : null);
+    document.querySelectorAll('#combien button').forEach(b => b.setAttribute('aria-pressed', +b.textContent === k));
+  }
+  // le panneau montre les réglages du badge qu'on vient de prendre
+  function rafraichirPanneau() {
+    for (const [id, cle, valeurs] of [['choix-forme', 'forme', Object.keys(FORMES)], ['choix-peau', 'peau', PEAUX]])
+      [...document.getElementById(id).children].forEach((b, i) => {
+        b.setAttribute('aria-pressed', valeurs[i] === choix[cle]);
+        b.querySelector('canvas')?.remove();
+        const image = b.querySelector('img');
+        if (image) image.style.visibility = '';
+      });
+    majVisage();
+    memoire = { ...choix };
+    textes();
+  }
+  function passerA(k) {
+    if (k === Equipe.ici) return;
+    regrouper(() => Equipe.vers(k, choix));
+    rafraichirPanneau();
+    if (!reduit) document.getElementById('perso').animate([{ translate:'60px 0', opacity:0 }, { translate:'0 0', opacity:1 }], { duration:340, easing:'cubic-bezier(.3,1.3,.5,1)' });
+    setTimeout(() => { sauter(etoile); jaillis(etoile, { combien:18 }, 0); reagir(`moi, c'est ${Equipe.nom(k)} !`, false); }, reduit ? 0 : 560);
+  }
+  function toucherMembre(k, el) {
+    if (Equipe.n < 2 || k >= Equipe.n) return;
+    if (courante === PERSO || courante === DEDANS) {
+      if (k !== Equipe.ici) return passerA(k);
+    }
+    if (el && courante !== DEDANS) { sauter(el); jaillis(el, { combien:14 }, 0); }
+  }
+  badges.forEach((el, j) => el.addEventListener('click', () => { if (el.style.opacity !== '0') toucherMembre(Equipe.membreDe(j), el); }));
+  Equipe.installerCases(scene, k => toucherMembre(k));
+  for (const b of document.querySelectorAll('#combien button')) b.onclick = () => {
+    const k = +b.textContent;
+    if (k === Equipe.n) return;
+    const plus = k > Equipe.n;
+    regrouper(() => Equipe.compter(k, choix));
+    if (garde?.reserve) { garde.reserve = false; localStorage.setItem('badge_mien', JSON.stringify(garde)); }   // un autre nombre : c'est une nouvelle commande
+    rafraichirPanneau();
+    if (!reduit) b.animate([{ scale:1 }, { scale:1.3 }, { scale:1 }], { duration:260 });
+    setTimeout(() => { if (plus) for (const el of badges.slice(1, Equipe.n)) jaillis(el, { combien:14 }, 0); }, reduit ? 0 : 640);
+  };
+
   const calme = document.getElementById('calme');
   function calmer(oui) {
     reduit = oui;
@@ -1533,6 +1859,7 @@
   }
   calme.onclick = () => calmer(!reduit);
   calmer(reduit);
+  textes();
   requestAnimationFrame(image);
 
   // taille de la fenêtre, écrite dans ecran.json par serveur.py

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge — rencontres</title>
+<link rel="stylesheet" href="fiche.css">
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<div class="haut">
+  <a href="index.html">← menu</a>
+  <nav class="onglets"><a href="mapage.html">ma page</a><a href="rencontres.html" aria-current="page">rencontres</a></nav>
+</div>
+<main>
+  <h1>rencontres.</h1>
+  <p class="sous">les pages des badges que le tien a croisés. la liste est dans le badge : branche-le pour la lire.</p>
+  <div id="liaison" role="status"></div>
+  <div id="liste" class="cartes" aria-live="polite"></div>
+  <div id="pied" class="actions" style="margin-top:20px"></div>
+  <section id="bloques"></section>
+  <p class="bientot">bientôt : la rencontre entre deux badges n'est pas encore sur la carte. en mode test, ce sont des exemples inventés.</p>
+</main>
+<script src="badge-usb.js"></script>
+<script src="fiche.js"></script>
+<script src="version.js"></script>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id), el = Fiche.el;
+  const vide = phrase => el('p', { className:'vide', textContent:phrase });
+  const bouton = (textContent, onclick, className = 'clair') => el('button', { type:'button', textContent, onclick, className });
+  const quand = le => {
+    const d = typeof le === 'string' ? new Date(le.replace(' ', 'T')) : null;
+    return d && !isNaN(d) ? d.toLocaleString('fr-FR', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }) : 'date inconnue';
+  };
+  // l'heure du lieu, à donner au badge à chaque branchement
+  const maintenant = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ');
+  let tour = 0;
+
+  async function lire() {
+    const moi = ++tour, e = BadgeUSB.etat();
+    $('pied').replaceChildren(); $('bloques').replaceChildren();
+    if (!(e.branche && e.info)) return $('liste').replaceChildren(vide('branche ton badge pour voir qui il a croisé.'));
+    await BadgeUSB.demander({ op:'heure', t:maintenant() });
+    const tout = [];
+    for (let apres = 0, n = 0; n < 40; n++) {   // 200 rencontres au plus, 8 par réponse
+      const r = await BadgeUSB.demander({ op:'rencontres', apres }, 4000);
+      if (moi !== tour) return;
+      if (!r?.ok || !Array.isArray(r.liste)) return $('liste').replaceChildren(vide('ce badge ne sait pas encore garder les rencontres : son logiciel doit être mis à jour.'));
+      tout.push(...r.liste);
+      if (!(apres = r.suite)) break;
+    }
+    if (!tout.length) $('liste').replaceChildren(vide('personne pour l\'instant. active le partage dans « ma page », puis promène ton badge.'));
+    else $('liste').replaceChildren(...tout.map(p => {
+      const carte = Fiche.carte(p, { exemple:e.test });
+      carte.append(el('div', { className:'quand' }, p.nouveau ? el('span', { className:'neuf', textContent:'nouveau' }) : null,
+        el('span', { textContent:quand(p.le) + (p.fois > 1 ? ` · croisé ${Math.floor(p.fois)} fois` : '') })),
+        el('div', { className:'actions' },
+          bouton('oublier', () => confirm('oublier cette rencontre ? elle sera effacée du badge.') && agir({ op:'oublier', id:p.id })),
+          bouton('bloquer', () => confirm('bloquer ce badge ? il sera oublié et vos pages ne s\'échangeront plus.') && agir({ op:'bloquer', id:p.id }))));
+      return carte;
+    }));
+    if (tout.length) $('pied').append(bouton('tout oublier', () => confirm(`effacer les ${tout.length} rencontres du badge ?`) && agir({ op:'oublier', tout:true })));
+    const b = await BadgeUSB.demander({ op:'bloques' });
+    if (moi !== tour) return;
+    if (b?.ok && b.liste?.length) $('bloques').replaceChildren(el('h2', { textContent:'bloqués' }), ...b.liste.map(x =>
+      el('div', { className:'actions' }, el('span', { textContent:String(x.nom ?? 'sans nom').slice(0, 24) }), bouton('débloquer', () => agir({ op:'debloquer', id:x.id })))));
+    if (tout.some(p => p.nouveau)) BadgeUSB.demander({ op:'vu' });   // elles resteront marquées jusqu'à la prochaine lecture
+  }
+  async function agir(message) {
+    const r = await BadgeUSB.demander(message);
+    if (!r?.ok) alert('le badge n\'a pas répondu : rien n\'a changé.');
+    lire();
+  }
+
+  Fiche.pret.then(() => { lire(); Fiche.liaison($('liaison'), lire); });
+  document.body.append(BadgeUSB.panneauTest());
+</script>
+</body>
+</html>

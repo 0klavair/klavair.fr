@@ -96,9 +96,8 @@ const Vision = (() => {
   }
 
   // badge : l'élément photographié ; choix : ce que le visiteur a réglé (taille et écart des yeux)
-  // seule : sur petit écran, une seule pièce encadrée à la fois
   // zones : les rectangles calculés d'après la 3D (nuage.js), justes sous n'importe quel angle
-  function suivre(badge, choix, ms, calme, seule, zones) {
+  function suivre(badge, choix, ms, calme, zones) {
     if (!badge.vue) return cacher();
     if (!ouvert) { ouvert = true; debut = ms; }
     boite.hidden = false;
@@ -113,18 +112,18 @@ const Vision = (() => {
       bruit = elements.map(() => [(Math.random() - .5) * .3, (Math.random() - .5) * .3, Math.random() - .5]);  // le score tremble, la boîte à peine
     }
     elements.forEach((d, i) => {
-      const zone = r[d.cle], vu = zone && (seule !== undefined ? d.cle === seule : t > 250 + i * 260);
+      const zone = r[d.cle], vu = zone && t > 250 + i * 260;
       d.classList.toggle('vu', !!vu);
       if (!vu) return;
       const [nom, , , score] = CLASSES[d.cle], [bx, by, bs] = calme ? [0, 0, 0] : bruit[i] ?? [0, 0, 0];
-      const marge = d.cle === 'badge' ? 14 : 3, elan = seule !== undefined ? 1 : 1 + Math.max(0, 1 - (t - 250 - i * 260) / 220) * .25;
+      const marge = d.cle === 'badge' ? 14 : 3, elan = 1 + Math.max(0, 1 - (t - 250 - i * 260) / 220) * .25;
       const w = (zone[2] - zone[0]) * rect.width + marge * 2, h = (zone[3] - zone[1]) * rect.height + marge * 2;
       Object.assign(d.style, {
         left:rect.left + (zone[0] + zone[2]) / 2 * rect.width - w * elan / 2 + bx * 3 + 'px',
         top:rect.top + (zone[1] + zone[3]) / 2 * rect.height - h * elan / 2 + by * 3 + 'px',
         width:w * elan + 'px', height:h * elan + 'px',
       });
-      d.classList.toggle('bas', d.cle === 'micro' || d.cle === 'badge' || d.cle === 'batterie');
+      d.classList.toggle('bas', d.cle === 'micro' || d.cle === 'batterie');
       d.classList.toggle('droite', d.cle === 'coque' || d.cle === 'yeux' || d.cle === 'puce');
       d.firstChild.textContent = `${d.cle === 'coque' ? 'coque ' + choix.peau : nom} ${Math.min(.99, score + bs * .03).toFixed(2)}`;
     });
@@ -136,8 +135,5 @@ const Vision = (() => {
     boite.hidden = true;
   }
 
-  // rectangle d'une pièce sur la photo affichée, en proportion [x0, y0, x1, y1]
-  const zone = (badge, cle) => badge.vue ? analyser(badge.vue)[cle === 'yeux' ? 'ecran' : cle] : null;
-
-  return { installer:scene => scene.appendChild(boite), suivre, surPhoto, cacher, zone, CLASSES };
+  return { installer:scene => scene.appendChild(boite), suivre, surPhoto, cacher, CLASSES };
 })();

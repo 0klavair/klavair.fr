@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge — ma page</title>
+<link rel="stylesheet" href="fiche.css">
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<div class="haut">
+  <a href="index.html">← menu</a>
+  <nav class="onglets"><a href="mapage.html" aria-current="page">ma page</a><a href="rencontres.html">rencontres</a></nav>
+</div>
+<main>
+  <h1>ma page.</h1>
+  <p class="sous">ton nom, un petit mot, tes réseaux. elle reste dans ton badge : rien n'est envoyé sur internet.</p>
+  <div id="liaison" role="status"></div>
+  <div class="colonnes">
+    <form id="forme" novalidate>
+      <label>ton nom <small>24 caractères</small><input type="text" id="nom" maxlength="24" autocomplete="off"></label>
+      <label>un petit mot <small>80 caractères</small><input type="text" id="mot" maxlength="80" autocomplete="off"></label>
+      <div id="reseaux"></div>
+      <label class="partage"><input type="checkbox" id="partage"><span>partager ma page avec les badges que je croise<br><small>coupé tant que tu ne l'actives pas. les badges à portée la reçoivent, même si vous ne vous voyez pas.</small></span></label>
+      <button type="submit" id="garder">enregistrer dans mon badge</button>
+      <p id="message" role="status"></p>
+    </form>
+    <section aria-label="ce que les autres voient">
+      <h2 style="margin-top:0">ce que les autres voient</h2>
+      <div id="apercu"></div>
+    </section>
+  </div>
+  <p class="bientot">bientôt : le logiciel du badge apprend encore à garder ta page et à l'échanger. le mode test montre comment ça marchera.</p>
+</main>
+<script src="badge-usb.js"></script>
+<script src="fiche.js"></script>
+<script src="version.js"></script>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const brouillon = JSON.parse(localStorage.getItem('badge_fiche') || 'null');
+  let touchee = !!brouillon;   // ce qu'on a commencé à écrire n'est pas écrasé par la page du badge
+
+  const champs = () => [...$('reseaux').querySelectorAll('input')];
+  // « @léo » est accepté, une adresse entière non : le badge ne garde que le pseudo
+  const pseudo = i => i.value.trim().replace(/^@/, '');
+  const lue = () => ({ partage:$('partage').checked, nom:$('nom').value.trim(), mot:$('mot').value.trim(),
+    liens:champs().filter(i => pseudo(i)).map(i => ({ ou:i.dataset.ou, pseudo:pseudo(i) })) });
+
+  function montrer() {
+    let faux = 0;
+    for (const i of champs()) {
+      const mauvais = !!pseudo(i) && !Fiche.valide({ ou:i.dataset.ou, pseudo:pseudo(i) });
+      faux += mauvais;
+      i.setAttribute('aria-invalid', mauvais);
+      i.nextElementSibling.textContent = mauvais ? (/[/:]/.test(i.value) ? 'juste le pseudo, pas l\'adresse.' : 'ce pseudo n\'est pas possible sur ce réseau.') : '';
+    }
+    $('apercu').replaceChildren(Fiche.carte(lue()));
+    const e = BadgeUSB.etat(), pret = e.branche && e.info && !faux;
+    $('garder').disabled = !pret;
+    if (!pret) $('message').textContent = faux ? 'corrige le pseudo en rouge.' : 'branche ton badge pour enregistrer. ce que tu écris reste ici en attendant.';
+    else if (/^(corrige|branche)/.test($('message').textContent)) $('message').textContent = '';
+  }
+  function remplir(f) {
+    $('nom').value = f?.nom ?? ''; $('mot').value = f?.mot ?? ''; $('partage').checked = !!f?.partage;
+    for (const i of champs()) i.value = f?.liens?.find(l => l.ou === i.dataset.ou)?.pseudo ?? '';
+  }
+
+  Fiche.pret.then(() => {
+    for (const r of Fiche.reseaux) {
+      const saisie = Fiche.el('input', { type:'text', maxLength:40, autocomplete:'off', spellcheck:false, placeholder:'ton pseudo' });
+      saisie.dataset.ou = r.id; saisie.setAttribute('autocapitalize', 'none');
+      $('reseaux').append(Fiche.el('label', {}, r.nom, saisie, Fiche.el('span', { className:'erreur' })));
+    }
+    $('reseaux').style.cssText = 'display:grid; gap:14px';
+    remplir(brouillon);
+    montrer();
+    Fiche.liaison($('liaison'), e => { if (!touchee && e.info?.fiche) remplir(e.info.fiche); montrer(); });
+  });
+  BadgeUSB.ecouter(() => Fiche.pret.then(montrer));
+  $('forme').addEventListener('input', () => { touchee = true; $('message').textContent = ''; localStorage.setItem('badge_fiche', JSON.stringify(lue())); montrer(); });
+  $('forme').addEventListener('submit', async x => {
+    x.preventDefault();
+    $('garder').disabled = true; $('message').textContent = 'envoi au badge…';
+    const f = lue(), r = await BadgeUSB.demander({ op:'fiche', fiche:f });
+    if (r?.ok) { localStorage.removeItem('badge_fiche'); touchee = false; }
+    $('message').textContent = r?.ok ? (f.partage ? 'enregistrée. les badges croisés la recevront.' : 'enregistrée. le partage est coupé : personne ne la reçoit.') : 'le badge n\'a pas répondu. rien n\'est perdu : réessaie.';
+    $('garder').disabled = false;
+  });
+  document.body.append(BadgeUSB.panneauTest());
+</script>
+</body>
+</html>

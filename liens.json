@@ -1,0 +1,8 @@
+{
+  "_": "Les seuls liens permis sur une page perso. Le badge ne garde que « où » et « pseudo », jamais une adresse : c'est le site qui fabrique le lien. Un inconnu croisé dans la rue ne peut donc pas glisser un lien piégé. Pour ajouter un réseau : une ligne ici, rien d'autre.",
+  "liens": [
+    { "id": "instagram", "nom": "Instagram", "motif": "^[A-Za-z0-9._]{1,30}$", "url": "https://www.instagram.com/{pseudo}/" },
+    { "id": "tiktok", "nom": "TikTok", "motif": "^[A-Za-z0-9._]{2,24}$", "url": "https://www.tiktok.com/@{pseudo}" },
+    { "id": "youtube", "nom": "YouTube", "motif": "^[A-Za-z0-9._-]{3,30}$", "url": "https://www.youtube.com/@{pseudo}" }
+  ]
+}

@@ -1,4 +1,4 @@
-// Ce que raconte chaque scène en plus du titre : de petites cartes, à côté du badge (une à la fois sur téléphone).
+// Ce que raconte chaque scène en plus du titre : de petites cartes, à côté du badge.
 //
 // Étiquettes, à tenir à jour avec le logiciel (sim_pc) :
 //   'logiciel' : codé et essayé dans le simulateur ; 'reglage' : codé, encore à régler sur la carte ;
@@ -75,30 +75,35 @@ const Details = (() => {
     .fiches article{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-content:start; background:#fff; border:1.5px solid #0d0d0d; padding:14px 16px 12px; pointer-events:auto;
       box-shadow:var(--bas); translate:calc(var(--mx, 0) * 7px) calc(var(--my, 0) * 5px); opacity:0; transform:translateY(22px); transition:opacity .35s, transform .45s cubic-bezier(.2,1.4,.4,1);}
     .fiches.la article{opacity:1; transform:none; transition-delay:calc(var(--n) * .12s + .25s);}
-    .fiches i{grid-row:span 3; width:clamp(36px,2.7vw,48px); height:clamp(36px,2.7vw,48px); background:var(--c); display:grid; place-items:center; box-shadow:0 3px 6px #0004; translate:calc(var(--mx, 0) * 3px) calc(var(--my, 0) * 2px);}
+    .fiches i{grid-row:span 3; width:clamp(36px,2.7vw,48px); height:clamp(36px,2.7vw,48px); background:var(--c); display:grid; place-items:center; box-shadow:0 3px 6px #00000025; translate:calc(var(--mx, 0) * 3px) calc(var(--my, 0) * 2px);}
     .fiches svg{width:60%; height:60%; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
-    .fiches b{font-weight:900; font-size:clamp(17px,1.45vw,26px); line-height:1.15; text-shadow:0 2px 3px #00000024;}
+    .fiches b{font-weight:900; font-size:clamp(17px,1.45vw,26px); line-height:1.15; text-shadow:0 2px 3px #00000014;}
     .fiches span{font-size:clamp(14px,1.15vw,20px); line-height:1.35; color:#55554f;}
     .fiches em{justify-self:start; font-style:normal; font-weight:700; font-size:clamp(11px,.8vw,14px); padding:3px 8px; background:#f0f0ee; color:#55554f; margin-top:2px;}
     .fiches em.logiciel{background:#dcf6e5; color:#0f6b33;} .fiches em.reglage{background:#fff0c7; color:#7a5500;} .fiches em.bientot{background:#e4ecff; color:#23489c;}
-    .fiches p{display:none;}
     @media (min-aspect-ratio:1/1) and (max-height:820px){
       .fiches{top:27vh; gap:8px;} .fiches article{padding:9px 12px;} .fiches span{font-size:13px; line-height:1.28;} .fiches i{width:30px; height:30px;}
-      .fiches.gauche.bas{top:54vh;} html:not([data-mise="grand"]) .fiches.gauche.bas article:nth-child(3){display:none;}
+      .fiches.gauche.bas{top:54vh;} 
     }
     @media (min-aspect-ratio:1/1) and (max-height:520px){
-      .fiches, .fiches.gauche.bas{top:96px; width:38vw; gap:6px;} .fiches.droite{right:62px;} .fiches.gauche{left:62px;}
-      .fiches.bas.rang{left:62px; right:62px; width:auto; top:auto; bottom:38px;} .fiches article{padding:6px 9px; gap:2px 9px;} .fiches article:nth-child(n+3){display:none;}
-      .fiches.gauche.bas{top:auto; bottom:34px;} .fiches.gauche.bas article:nth-child(n+2){display:none;} .fiches.bas.rang{bottom:30px;} .fiches.rang span{display:none;} .fiches.rang i{grid-row:span 2;}
-      .fiches i{width:24px; height:24px;} .fiches b{font-size:13px;} .fiches span{font-size:11px; line-height:1.2;} .fiches em{font-size:9px; padding:1px 5px;}
+      .fiches, .fiches.gauche.bas{top:auto; bottom:58px; width:38vw; gap:5px;} .fiches.droite{right:62px;} .fiches.gauche{left:62px;}
+      .fiches.bas.rang{left:62px; right:62px; width:auto; top:auto; bottom:38px;} .fiches article{padding:5px 8px; gap:1px 8px;}
+      .fiches.rang span{display:none;} .fiches:not(.rang) em{display:none;}
+      .fiches i{width:24px; height:24px;} .fiches b{font-size:13px;} .fiches span{font-size:10.5px; line-height:1.18;} .fiches em{font-size:9px; padding:1px 5px;}
+      @media (max-height:350px){ .fiches span{display:none;} }
     }
-    /* téléphone debout : une carte à la fois, en bas */
+    /* téléphone debout : toutes les cartes, comme sur ordinateur, en plus serré ; l'étiquette passe à droite du titre */
     @media (max-aspect-ratio:1/1){
       .fiches, .fiches.gauche, .fiches.droite, .fiches.gauche.bas, .fiches.bas.rang{left:8px; right:8px; width:auto; top:auto; bottom:calc(70px + var(--sur-bas, 0px)); flex-direction:column;}
-      .fiches article{display:none; padding:11px 13px 9px;} .fiches article.active{display:grid;} .fiches i{width:34px; height:34px;} .fiches b{font-size:16px;} .fiches span{font-size:13.5px; line-height:1.3;}
-      .fiches p{display:flex; justify-content:center; gap:6px; margin:0 0 -4px; order:-1;}
-      .fiches p i{width:18px; height:4px; background:#d8d8d4; box-shadow:none; translate:0 0;} .fiches p i.ici{background:#0d0d0d;}
-    }`;
+      .fiches{max-width:560px; margin:0 auto; gap:7px;}
+      .fiches article{grid-template-columns:auto 1fr auto; padding:8px 10px 7px; gap:1px 9px; align-items:center;} .fiches i{width:30px; height:30px; grid-row:span 2;} .fiches b{font-size:14.5px;}
+      .fiches em{order:1; margin:0; font-size:10px; padding:2px 6px;} .fiches span{order:2; grid-column:2 / -1; font-size:12px; line-height:1.25;}
+      .fiches.bas.rang{display:grid; grid-template-columns:1fr 1fr;} .fiches.bas.rang[hidden]{display:none;} .fiches.rang em{display:none;} .fiches.rang span{font-size:11.5px;} .fiches.rang article{align-content:start;}
+      @media (max-height:640px){ .fiches span{display:none;} .fiches article{padding:6px 9px;} .fiches i{width:24px; height:24px; grid-row:auto;} }
+    }
+    /* de temps en temps une icône bat, l'une après l'autre */
+    .fiches.la svg{animation:bat 7s ease-in-out infinite; animation-delay:calc(var(--n) * 2s + 1.4s);} .calme .fiches svg{animation:none;}
+    @keyframes bat{0%, 14%, 100%{transform:none} 4%{transform:scale(1.28) rotate(-12deg)} 9%{transform:scale(.92) rotate(7deg)}}`;
   document.head.appendChild(style);
 
   const blocs = new Map();
@@ -107,28 +112,20 @@ const Details = (() => {
       const bloc = document.createElement('section');
       bloc.className = 'fiches ' + cote;
       bloc.hidden = true;
-      bloc.innerHTML = cartes.map((d, n) => `<article style="--n:${n}; --c:${d.couleur}"><i><svg viewBox="0 0 24 24">${ICONES[d.ico]}</svg></i><b>${d.titre}</b><span>${d.texte}</span><em class="${d.etat}">${ETIQUETTES[d.etat]}</em></article>`).join('')
-        + `<p aria-hidden="true">${cartes.map(() => '<i></i>').join('')}</p>`;
-      const etat = { bloc, rang:0, depuis:0 };
-      for (const a of bloc.querySelectorAll('article')) a.onclick = () => { etat.rang = (etat.rang + 1) % cartes.length; etat.depuis = performance.now() + 3000; };
+      bloc.innerHTML = cartes.map((d, n) => `<article style="--n:${n}; --c:${d.couleur}"><i><svg viewBox="0 0 24 24">${ICONES[d.ico]}</svg></i><b>${d.titre}</b><span>${d.texte}</span><em class="${d.etat}">${ETIQUETTES[d.etat]}</em></article>`).join('');
       scene.appendChild(bloc);
-      blocs.set(+k, etat);
+      blocs.set(+k, { bloc });
     }
   }
-  // à chaque image : les cartes glissent avec leur scène ; sur téléphone elles défilent
+  // à chaque image : les cartes glissent avec leur scène
   function maj(pos, courante, ms, enVol = false) {
     for (const [k, e] of blocs) {
       const loin = Math.abs(k - pos), la = !enVol && k === courante && loin < .2;
       e.bloc.hidden = loin > .6;
-      if (e.bloc.hidden) { e.rang = 0; e.depuis = 0; continue; }
+      if (e.bloc.hidden) continue;
       e.bloc.style.transform = `translateX(${(k - pos) * 16}vw)`;
       e.bloc.style.opacity = Math.max(0, 1 - loin * 2.2);
       e.bloc.classList.toggle('la', la);
-      const cartes = e.bloc.querySelectorAll('article'), points = e.bloc.querySelectorAll('p i');
-      if (!e.depuis) e.depuis = ms;
-      if (ms - e.depuis > 4200) { e.rang = (e.rang + 1) % cartes.length; e.depuis = ms; }
-      cartes.forEach((a, n) => a.classList.toggle('active', n === e.rang));
-      points.forEach((p, n) => p.classList.toggle('ici', n === e.rang));
     }
   }
   return { installer, maj, SCENES, bloc:k => blocs.get(k)?.bloc };

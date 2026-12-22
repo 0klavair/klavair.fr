@@ -1,10 +1,10 @@
 /* tout est posé par-dessus la page, avec des ombres douces qui glissent avec le point de vue (--mx, --my : relief.js) */
-:root{--bas:0 1px 2px #0000002e, calc(var(--mx, 0) * -5px) calc(7px - var(--my, 0) * 3px) 12px -2px #00000040, calc(var(--mx, 0) * -10px) calc(18px - var(--my, 0) * 7px) 28px -8px #00000045;
-  --haut:0 2px 4px #0000002e, calc(var(--mx, 0) * -9px) calc(13px - var(--my, 0) * 6px) 20px -4px #0000004d, calc(var(--mx, 0) * -18px) calc(32px - var(--my, 0) * 13px) 46px -14px #00000059;}
-h1{text-shadow:0 1px 1px #00000030, calc(var(--mx, 0) * -7px) calc(11px - var(--my, 0) * 5px) 18px #00000040;}
-h2, h1 + p, .sous, .chapeau{text-shadow:0 2px 4px #00000026;}
+:root{--bas:0 1px 2px #00000019, calc(var(--mx, 0) * -1.4px) calc(7px - var(--my, 0) * 0.8px) 12px -2px #00000023, calc(var(--mx, 0) * -2.8px) calc(18px - var(--my, 0) * 2px) 28px -8px #00000026;
+  --haut:0 2px 4px #00000019, calc(var(--mx, 0) * -2.5px) calc(13px - var(--my, 0) * 1.7px) 20px -4px #0000002a, calc(var(--mx, 0) * -5px) calc(32px - var(--my, 0) * 3.6px) 46px -14px #00000031;}
+h1{text-shadow:0 1px 1px #0000001a, calc(var(--mx, 0) * -2px) calc(11px - var(--my, 0) * 1.4px) 18px #00000023;}
+h2, h1 + p, .sous, .chapeau{text-shadow:0 2px 4px #00000015;}
 #lien, #acheter, .bouton, button:not(:disabled), .appli .etiquette, #message{box-shadow:var(--haut);}
-nav i{box-shadow:var(--haut);} nav a span{text-shadow:0 2px 4px #00000033;}
+nav i{box-shadow:var(--haut);} nav a span{text-shadow:0 2px 4px #0000001c;}
 nav a{translate:calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 4px);}
 #acheter{translate:calc(var(--mx, 0) * 8px) calc(var(--my, 0) * 5px);}
 .appli .vue{box-shadow:0 0 0 6px var(--c, #ff7a1a), var(--haut);}
