@@ -37,6 +37,12 @@
   .appli .action{margin-top:auto; display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap;}
   .appli .action button{background:#0d0d0d; color:#fff; padding:10px 16px; font-size:14px; min-height:40px;}
   .appli .action button.retirer{background:#e4e4e1; color:#0d0d0d;}
+  .appli .action a{font-weight:700; font-size:14px; color:#fff; background:#0d0d0d; padding:10px 14px; min-height:40px; display:inline-flex; align-items:center; text-decoration:none;}
+  .appli .action a.clair{color:#0d0d0d; background:#e4e4e1;}
+  .appli .vue strong{color:#f4f2ea; font-weight:900; font-size:44px;}
+  .publier{display:inline-flex; align-items:center; gap:8px; font-weight:700; color:#0d0d0d; border:2px solid #0d0d0d; padding:11px 16px; text-decoration:none; margin:0 0 6px;}
+  .vide{border:1.5px dashed #9a9a94; padding:22px 16px; text-align:center; color:#55554f; line-height:1.5; margin:0 0 14px;}
+  .vide a{color:#0d0d0d; font-weight:700;}
   .appli .action button:disabled{background:#e4e4e1; color:#8a8a85; cursor:default;}
   .appli .etiquette{font-size:12px; font-weight:700; color:#6b6b66; background:#e9e9e6; border-radius:100px; padding:6px 10px;}
   .appli .etiquette.ok{background:#d9f7e3; color:#127a3c;}
@@ -68,6 +74,7 @@
 <p id="message" role="status" hidden></p>
 
 <script src="badge-usb.js"></script>
+<script src="catalogue.js"></script>
 <script>
   'use strict';
   const ICONES = {
@@ -95,7 +102,8 @@
     'suite de nombres', 'paires', 'lumières', 'taquin', 'sommes', 'picross', 'bâton par bâton', 'reversi', 'quatre en ligne',
     'points et cases', 'flotte', 'hexagone', 'isolement', 'calcul mental', 'plus haut, plus bas', 'intrus', 'tir sur cible',
     'chrono à l\'aveugle', 'ordre croissant', 'chemin secret', 'mélange RVB', 'réflexe', 'bille', 'taupe', 'duel', 'morpion'];
-  const RAYONS = ['tout', 'anti-stress', 'jeux', 'outils', 'à installer'];
+  const RAYONS = ['tout', 'anti-stress', 'jeux', 'outils', 'à installer', 'partagées'];
+  let communes = null;   // null : en cours ; false : GitHub injoignable
   let rayon = 'tout', lien = BadgeUSB.etat();
 
   const $ = id => document.getElementById(id);
@@ -136,12 +144,38 @@
     return d;
   }
 
+  // ---- partagées par d'autres : tout vient d'inconnus, donc textContent seulement ----
+  const el = (balise, a, ...enfants) => { const e = Object.assign(document.createElement(balise), a); e.append(...enfants); return e; };
+  function carteCommune(f, k) {
+    const vue = el('div', { className:'vue' }, el('strong', { textContent:f.nom.trim()[0].toUpperCase() }));
+    vue.setAttribute('aria-hidden', 'true');
+    const action = el('div', { className:'action' });
+    if (f.fichier) action.append(el('a', { href:f.fichier, textContent:'télécharger', rel:'noopener noreferrer' }));
+    action.append(el('a', { href:f.source, textContent:'le code', className:f.fichier ? 'clair' : '', target:'_blank', rel:'noopener noreferrer' }));
+    const carte_ = el('article', { className:'appli' }, vue, el('b', { textContent:f.nom }), el('span', { textContent:f.detail }),
+      el('span', { textContent:`par ${f.auteur}` }), el('span', { textContent:f.permissions.length ? 'demande : ' + f.permissions.join(', ') : 'ne demande rien' }), action);
+    carte_.style.setProperty('--c', ['#ffd23f', '#ff5c8a', '#4ea8ff', '#2fd3a6'][k % 4]);
+    return carte_;
+  }
+  function partagees(zone) {
+    zone.append(el('h2', { textContent:'partagées' }), el('p', { textContent:'faites par d\'autres. télécharger ne demande aucun compte.' }),
+      el('a', { className:'publier', href:'publier.html', textContent:'publier la mienne' }));
+    if (communes === null) zone.append(el('p', { className:'vide', textContent:'je lis le catalogue…' }));
+    else if (communes === false) zone.append(el('p', { className:'vide' }, 'le catalogue ne répond pas. ', el('a', { href:Catalogue.page, textContent:'le voir sur GitHub' }), '.'));
+    else if (!communes.length) zone.append(el('p', { className:'vide', textContent:'aucune pour l\'instant. la première peut être la tienne.' }));
+    else {
+      zone.append(el('div', { className:'grille' }, ...communes.map(carteCommune)));
+      zone.append(el('p', { className:'raison', textContent:'les envoyer sur le badge depuis cette page : bientôt. une application non signée t\'avertit à sa première ouverture.' }));
+    }
+  }
+
   function afficher() {
     for (const b of $('rayons').children) b.setAttribute('aria-pressed', b.textContent === rayon);
     const zone = $('contenu');
     zone.textContent = '';
-    const groupes = rayon === 'tout' ? ['anti-stress', 'jeux', 'outils', 'à installer'] : [rayon];
+    const groupes = rayon === 'tout' ? ['anti-stress', 'jeux', 'outils', 'à installer', 'partagées'] : [rayon];
     for (const g of groupes) {
+      if (g === 'partagées') { partagees(zone); continue; }
       const titres = { 'anti-stress':['anti-stress', 'à toucher sans réfléchir.'], jeux:['jeux', 'des parties courtes, au doigt.'],
         outils:['outils', 'ce qui sert tous les jours.'], 'à installer':['à installer', 'les premières applis du kit de développement. d\'autres arriveront avec la boutique.'] };
       zone.insertAdjacentHTML('beforeend', `<h2>${titres[g][0]}</h2><p>${titres[g][1]}</p>`);
@@ -160,6 +194,7 @@
     afficher();
   });
   document.body.append(BadgeUSB.panneauTest());
+  Catalogue.lire().then(f => communes = f, () => communes = false).then(afficher);
 </script>
 <script src="relief.js"></script>
 <script src="ombres.js"></script>

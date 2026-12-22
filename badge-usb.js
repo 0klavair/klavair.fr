@@ -5,7 +5,7 @@
 //   {"op":"visage","visage":{...}}      -> {"ok":true}
 //   {"op":"installer","id":"..."}        -> {"ok":true}      {"op":"retirer","id":"..."} -> {"ok":true}
 // Page perso et rencontres : contrat commun avec le logiciel du badge, badge3/contrat/echange.md.
-//   fiche, rencontres, oublier, bloquer. Proposés par le site et pas encore confirmés : heure, vu, bloques, debloquer.
+//   fiche, rencontres, oublier, bloquer, heure, vu, bloques, debloquer.
 // Le logiciel du badge ne répond pas encore à ces messages : seul le mode test les joue en entier.
 'use strict';
 const BadgeUSB = (() => {

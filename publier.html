@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>badge — publier une application</title>
+<link rel="stylesheet" href="fiche.css">
+<style>
+  select{font:inherit; font-weight:700; border:1.5px solid #0d0d0d; border-radius:0; background:#fff; padding:13px 14px; font-size:16px;}
+  fieldset{border:1.5px solid #0d0d0d; margin:0; padding:10px 14px 14px; display:flex; flex-wrap:wrap; gap:8px 18px;}
+  legend{font-weight:900; padding:0 6px;}
+  fieldset label{display:flex; grid-auto-flow:column; align-items:center; gap:8px; font-weight:700; min-height:32px;}
+  fieldset input{width:20px; height:20px; accent-color:#0d0d0d; margin:0;}
+  pre{border:1.5px solid #0d0d0d; padding:14px; margin:0; overflow:auto; font-size:13px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere;}
+</style>
+<style>html:not([data-preview-unlocked]) body{visibility:hidden!important}#badge-access{visibility:visible!important;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#fff;color:#111;font:500 16px Arial,sans-serif;padding:24px}#badge-access *{box-sizing:border-box}#badge-access form{width:min(100%,390px);display:grid;gap:14px}#badge-access .mark{font-size:34px;font-weight:900;letter-spacing:-.05em}#badge-access .mark span{display:inline-flex;gap:3px;margin-left:10px}#badge-access .mark i{width:7px;height:7px;background:#ff25c9}#badge-access .mark i:nth-child(2){background:#12a9ff}#badge-access .mark i:nth-child(3){background:#89c900}#badge-access .mark i:nth-child(4){background:#ffc229}#badge-access h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:40px 0 0}#badge-access p{margin:0;color:#666}#badge-access label{font-weight:700;margin-top:14px}#badge-access input{width:100%;padding:14px;border:2px solid #222;border-radius:8px;font:inherit}#badge-access button{border:0;border-radius:8px;padding:15px;background:#111;color:#fff;text-align:left;font:700 16px Arial,sans-serif;cursor:pointer}#badge-access button span{float:right}#badge-access .error{color:#bd1747}</style><script src="acces.js"></script>
+</head>
+<body>
+<div class="haut">
+  <a href="index.html">← menu</a>
+  <a href="applis.html">les applications</a>
+</div>
+<main>
+  <h1>publier.</h1>
+  <p class="sous">il faut un compte GitHub. ta proposition est relue avant d'apparaître dans le catalogue. tout ce que tu publies est public.</p>
+  <div class="colonnes">
+    <form id="forme" novalidate>
+      <label>ton pseudo GitHub<input type="text" name="auteur" maxlength="39" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="erreur"></span></label>
+      <label>nom de l'application <small>14 caractères</small><input type="text" name="nom" maxlength="14" autocomplete="off"><span class="erreur"></span></label>
+      <label>identifiant <small>rempli tout seul, tu peux le changer</small><input type="text" name="id" maxlength="23" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="erreur"></span></label>
+      <label>en une phrase <small>60 caractères</small><input type="text" name="detail" maxlength="60" autocomplete="off"><span class="erreur"></span></label>
+      <label>rayon<select name="rayon"></select><span class="erreur"></span></label>
+      <fieldset id="permissions"><legend>elle a besoin de</legend></fieldset>
+      <label>le code, sur GitHub<input type="text" name="source" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://github.com/toi/ton-appli"><span class="erreur"></span></label>
+      <label>le fichier .fapp <small>facultatif, sur GitHub</small><input type="text" name="fichier" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://github.com/toi/ton-appli/raw/main/appli.fapp"><span class="erreur"></span></label>
+      <label>version<input type="text" name="version" inputmode="numeric" value="1"><span class="erreur"></span></label>
+      <button type="submit">proposer sur GitHub</button>
+      <p id="message" role="status"></p>
+    </form>
+    <section aria-label="la fiche qui sera envoyée">
+      <h2 style="margin-top:0">la fiche envoyée</h2>
+      <pre id="apercu"></pre>
+      <div class="actions" style="margin-top:12px"><button type="button" class="clair" id="copier">copier la fiche</button></div>
+      <p class="bientot">GitHub s'ouvre avec la fiche déjà remplie : connecte-toi, valide, puis « propose changes » et « create pull request ».
+        pour changer une fiche déjà publiée, modifie son fichier dans <a id="depot" target="_blank" rel="noopener">le catalogue</a>.</p>
+    </section>
+  </div>
+</main>
+<script src="catalogue.js"></script>
+<script src="version.js"></script>
+<script>
+  'use strict';
+  const forme = document.getElementById('forme'), $ = id => document.getElementById(id), champ = n => forme.elements[n];
+  const NOMS_P = { fichiers:'mes fichiers', micro:'le micro', mouvement:'le mouvement', proches:'les badges proches', pile:'la pile', wifi:'le wi-fi' };
+  const el = (balise, a, ...enfants) => { const e = Object.assign(document.createElement(balise), a); e.append(...enfants); return e; };
+  for (const r of Catalogue.RAYONS) champ('rayon').append(new Option(r, r));
+  for (const p of Catalogue.PERMISSIONS) $('permissions').append(el('label', {}, el('input', { type:'checkbox', value:p }), NOMS_P[p]));
+  $('depot').href = Catalogue.page + '/tree/main/applis';
+
+  const simple = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  let idTouche = false;
+  const fiche = () => {
+    const f = { id:champ('id').value.trim(), nom:champ('nom').value.trim(), detail:champ('detail').value.trim(), auteur:champ('auteur').value.trim().replace(/^@/, ''),
+      rayon:champ('rayon').value, permissions:[...$('permissions').querySelectorAll('input:checked')].map(i => i.value), source:champ('source').value.trim() };
+    if (champ('fichier').value.trim()) f.fichier = champ('fichier').value.trim();
+    f.version = /^\d+$/.test(champ('version').value.trim()) ? Number(champ('version').value.trim()) : 0;
+    return f;
+  };
+  // tout = montrer aussi les champs encore vides (au moment d'envoyer)
+  function montrer(tout) {
+    if (!idTouche) champ('id').value = [simple(champ('auteur').value), simple(champ('nom').value)].filter(Boolean).join('.').slice(0, 23).replace(/[.-]+$/, '');
+    const f = fiche(), x = Catalogue.fautes(f);
+    for (const i of forme.querySelectorAll('input[name], select')) {
+      const faute = (tout || (i.value && i.name !== 'id') || idTouche && i.name === 'id') ? x[i.name] ?? '' : '';
+      i.setAttribute('aria-invalid', !!faute);
+      i.nextElementSibling.textContent = faute;
+    }
+    $('apercu').textContent = JSON.stringify(f, null, 2);
+    return x;
+  }
+
+  const brouillon = JSON.parse(localStorage.getItem('badge_publier') || 'null');
+  if (brouillon) {
+    for (const [nom, v] of Object.entries(brouillon.champs)) if (champ(nom)) champ(nom).value = v;
+    for (const i of $('permissions').querySelectorAll('input')) i.checked = brouillon.permissions.includes(i.value);
+    idTouche = brouillon.idTouche;
+  }
+  forme.addEventListener('input', e => {
+    if (e.target.name === 'id') idTouche = !!e.target.value;
+    $('message').textContent = '';
+    montrer(false);
+    localStorage.setItem('badge_publier', JSON.stringify({ idTouche, permissions:fiche().permissions,
+      champs:Object.fromEntries([...forme.querySelectorAll('input[name], select')].map(i => [i.name, i.value])) }));
+  });
+  forme.addEventListener('submit', async e => {
+    e.preventDefault();
+    const x = montrer(true);
+    if (Object.keys(x).length) {
+      $('message').textContent = 'corrige ce qui est en rouge.';
+      forme.querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
+    const f = fiche(), lien = Catalogue.lienPublier(f);
+    // l'onglet s'ouvre dans le clic ; « noopener » : GitHub n'a pas la main sur cette page
+    window.open(lien, '_blank', 'noopener');
+    $('message').replaceChildren('GitHub s\'ouvre dans un autre onglet. rien ? ', el('a', { href:lien, target:'_blank', rel:'noopener', textContent:'ouvre-le ici' }), '.');
+  });
+  $('copier').onclick = async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(fiche(), null, 2) + '\n'); $('copier').textContent = 'copiée'; }
+    catch { $('copier').textContent = 'sélectionne la fiche à la main'; }
+    setTimeout(() => $('copier').textContent = 'copier la fiche', 1800);
+  };
+  montrer(false);
+</script>
+</body>
+</html>
